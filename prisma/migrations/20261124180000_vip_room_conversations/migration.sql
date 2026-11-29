@@ -1,0 +1,10 @@
+CREATE TYPE "VipRoomPostKind" AS ENUM ('TEXT', 'VOICE', 'IMAGE', 'MIXED');
+
+ALTER TABLE "VipRoomPost"
+ADD COLUMN "authorId" TEXT,
+ADD COLUMN "kind" "VipRoomPostKind" NOT NULL DEFAULT 'TEXT';
+
+ALTER TABLE "VipRoomPost"
+ADD CONSTRAINT "VipRoomPost_authorId_fkey"
+FOREIGN KEY ("authorId") REFERENCES "User"("id")
+ON DELETE SET NULL ON UPDATE CASCADE;

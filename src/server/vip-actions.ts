@@ -1,7 +1,7 @@
 "use server";
 
 import { createCipheriv, createHash, randomBytes } from "node:crypto";
-import { ManualPaymentService, Prisma, PrivateRoomRequestStatus, UserRole, VipBrokerOption } from "@prisma/client";
+import { BrokerRegistrationType, CopyTradingStatus, ManualPaymentService, Prisma, PrivateRoomRequestStatus, UserRole, VipBrokerOption } from "@prisma/client";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { clearDashboardSession, getActiveAdmin, setDashboardSession } from "./dashboard-auth";
@@ -17,7 +17,7 @@ import {
 import { sendVipVerificationEmail } from "./vip-email";
 
 export type VipAuthActionState = { success: boolean; message: string };
-export type CopyTradingRequestState = { success: boolean; message: string };
+export type CopyTradingRequestState = { success: boolean; message: string; reference?: string; whatsappUrl?: string; field?: "tradingPlatform" };
 
 function formString(data: FormData, key: string, label: string, maxLength: number) {
   const value = data.get(key);
@@ -43,40 +43,68 @@ export async function submitCopyTradingRequest(_state: CopyTradingRequestState, 
     const client = await getVipClient();
     if (!client) return { success: false, message: "Sign in to submit copy-trading access." };
 
+    const availability = await prisma.vipPlatformSetting.findUnique({ where: { key: "copyTradingApplicationsEnabled" } });
+    if (availability?.value === "false") return { success: false, message: "New copy-trading applications are temporarily closed." };
+
     const brokerName = formString(data, "brokerName", "Broker name", 120);
-    const brokerLogin = formString(data, "brokerLogin", "Broker login", 120);
-    const brokerPassword = formString(data, "brokerPassword", "Broker password", 256);
-    const serverName = formString(data, "serverName", "Trading server", 120);
-    const serverIp = formString(data, "serverIp", "Server IP", 80);
+    const rawTradingPlatform = data.get("tradingPlatform");
+    if (typeof rawTradingPlatform !== "string" || !rawTradingPlatform.trim() || rawTradingPlatform.trim().length > 120) {
+      return { success: false, field: "tradingPlatform", message: "Enter your trading platform or broker name." };
+    }
+    const tradingPlatform = rawTradingPlatform.trim();
+    const accountLogin = formString(data, "accountLogin", "Account login", 120);
+    const tradingServer = formString(data, "tradingServer", "Trading server", 120);
+    const brokerPassword = formString(data, "brokerPassword", "Investor password", 256);
+    const registrationType = formString(data, "registrationType", "Broker registration type", 30);
+    if (!["REFERRAL", "EXISTING_BROKER"].includes(registrationType)) throw new Error("Choose a valid broker registration type.");
+    if (data.get("balanceConfirmed") !== "on") throw new Error("Confirm that your account contains the required minimum balance.");
+    if (data.get("riskConfirmed") !== "on") throw new Error("Confirm that you understand trading risk.");
+
+    const minimumSetting = await prisma.vipPlatformSetting.findUnique({ where: { key: "copyTradingMinimumBalance" }, select: { value: true } });
+    const minimumBalance = Number(minimumSetting?.value ?? "20");
 
     const existing = await prisma.copyTradingApplication.findFirst({
-      where: { customerId: client.id, status: { in: ["NEW", "UNDER_REVIEW", "AUTHORIZATION_PENDING", "AUTHORIZED", "ACTIVE"] } },
+      where: { customerId: client.id, status: { in: [CopyTradingStatus.PENDING, CopyTradingStatus.NEW, CopyTradingStatus.UNDER_REVIEW, CopyTradingStatus.AUTHORIZATION_PENDING, CopyTradingStatus.AUTHORIZED, CopyTradingStatus.APPROVED, CopyTradingStatus.ACTIVE] } },
       select: { id: true },
     });
     if (existing) return { success: false, message: "You already have a copy-trading request in progress." };
 
-    await prisma.$transaction(async (transaction) => {
-      const application = await transaction.copyTradingApplication.create({
+    const application = await prisma.$transaction(async (transaction) => {
+      const created = await transaction.copyTradingApplication.create({
         data: {
           customerId: client.id,
           brokerName,
+          tradingPlatform,
           accountBalance: new Prisma.Decimal("0"),
-          brokerLogin,
+          brokerLogin: accountLogin,
+          accountLogin,
           brokerPasswordEncrypted: encryptCopyTradingSecret(brokerPassword),
-          serverName,
-          serverIp,
+          serverName: tradingServer,
+          tradingServer,
+          registrationType: registrationType as BrokerRegistrationType,
+          minimumBalanceRequired: new Prisma.Decimal(minimumBalance),
+          status: CopyTradingStatus.PENDING,
+          submittedAt: new Date(),
         },
         select: { id: true },
       });
       await transaction.vipNotification.create({
-        data: { customerId: client.id, title: "Copy trading submitted", message: "Your request is under review. We will notify you after the administrator checks it." },
+        data: { customerId: client.id, title: "Copy trading submitted", message: "Your request is pending manual verification. No Private Rooms access or copy-trading activation is granted yet." },
       });
       await transaction.vipAuditLog.create({
-        data: { actorId: null, action: "COPY_TRADING_REQUEST_SUBMITTED", subjectId: application.id, details: { customerId: client.id, brokerName, serverName } },
+        data: { actorId: null, action: "COPY_TRADING_REQUEST_SUBMITTED", subjectId: created.id, details: { customerId: client.id, brokerName, tradingPlatform, registrationType } },
       });
+      return created;
     });
+
+    const whatsappSetting = await prisma.vipPlatformSetting.findUnique({ where: { key: "whatsappNumber" }, select: { value: true } });
+    const whatsappNumber = (whatsappSetting?.value || process.env.AYOUB_WHATSAPP_NUMBER || "").replace(/[^\d]/g, "");
+    const text = encodeURIComponent(`Hello Ayoub, I have submitted my Copy Trading application through the Ayoub Trader platform. Please review my request and confirm my account. Customer: ${client.name}. Reference: ${application.id}`);
+    const whatsappUrl = whatsappNumber ? `https://wa.me/${whatsappNumber}?text=${text}` : "";
+
     revalidatePath("/app/copy-trading");
-    return { success: true, message: "Request submitted successfully. Copy trading will unlock after administrator approval." };
+    revalidatePath("/dashboard/copy-trading");
+    return { success: true, reference: application.id, whatsappUrl, message: "Your Copy Trading request has been submitted successfully. Please contact Ayoub on WhatsApp to confirm your application." };
   } catch (error) {
     return { success: false, message: error instanceof Error ? error.message : "We could not submit the request." };
   }
@@ -188,11 +216,12 @@ export async function signInVipClient(_state: VipAuthActionState, data: FormData
     } else {
     const account = await prisma.tradingCustomerAccount.findFirst({
       where: { OR: [{ email: identifier }, { username: identifier }] },
-      select: { customerId: true, passwordHash: true, emailVerifiedAt: true, failedLoginCount: true, lockedUntil: true },
+      select: { customerId: true, passwordHash: true, emailVerifiedAt: true, failedLoginCount: true, lockedUntil: true, accountStatus: true },
     });
     if (!account) {
       return { success: false, message: "Email, username, or password did not match." };
     }
+    if (account.accountStatus !== "ACTIVE") return { success: false, message: "This customer account is inactive or suspended." };
     if (account.lockedUntil && account.lockedUntil > new Date()) return { success: false, message: "Too many attempts. Wait 15 minutes before trying again." };
     if (!(await verifyVipPassword(password, account.passwordHash))) {
       const failures = account.failedLoginCount + 1;
@@ -359,6 +388,76 @@ export async function markVipNotificationRead(id: string) {
   await prisma.vipNotification.updateMany({ where: { id, customerId: client.id, readAt: null }, data: { readAt: new Date() } });
   revalidatePath("/vip/dashboard");
   revalidatePath("/vip/dashboard/notifications");
+  revalidatePath("/app");
+}
+
+export async function markCustomerRoomRead(roomId: string) {
+  const client = await getVipClient();
+  if (!client || !/^[A-Za-z0-9_-]{1,40}$/.test(roomId)) return null;
+  const now = new Date();
+  const assignment = await prisma.vipRoomAssignment.findFirst({
+    where: {
+      customerId: client.id,
+      roomId,
+      revokedAt: null,
+      room: { isPublished: true },
+      membership: { status: "ACTIVE", expiresAt: { gt: now } },
+    },
+    select: { room: { select: { slug: true } } },
+  });
+  if (!assignment) return null;
+  await prisma.vipRoomReadState.upsert({
+    where: { customerId_roomId: { customerId: client.id, roomId } },
+    create: { customerId: client.id, roomId, lastReadAt: now },
+    update: { lastReadAt: now },
+  });
+  revalidatePath("/app/rooms");
+  revalidatePath(`/app/rooms/${assignment.room.slug}`);
+  return now.toISOString();
+}
+
+export async function getCustomerNotificationsPage(query: string, offset: number) {
+  const client = await getVipClient();
+  if (!client) return { notifications: [], hasMore: false, nextOffset: 0 };
+
+  const search = typeof query === "string" ? query.trim().slice(0, 100) : "";
+  const safeOffset = Number.isSafeInteger(offset) ? Math.max(0, Math.min(offset, 100_000)) : 0;
+  const where: Prisma.VipNotificationWhereInput = { customerId: client.id };
+  if (search) {
+    where.OR = [
+      { title: { contains: search, mode: "insensitive" } },
+      { message: { contains: search, mode: "insensitive" } },
+      { titleFr: { contains: search, mode: "insensitive" } },
+      { titleAr: { contains: search, mode: "insensitive" } },
+      { messageFr: { contains: search, mode: "insensitive" } },
+      { messageAr: { contains: search, mode: "insensitive" } },
+    ];
+  }
+
+  const rows = await prisma.vipNotification.findMany({
+    where,
+    orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+    skip: safeOffset,
+    take: 11,
+    select: { id: true, title: true, message: true, titleFr: true, titleAr: true, messageFr: true, messageAr: true, kind: true, roomSlug: true, createdAt: true, readAt: true },
+  });
+  const hasMore = rows.length > 10;
+  const notifications = rows.slice(0, 10).map((notification) => ({
+    ...notification,
+    createdAt: notification.createdAt.toISOString(),
+    readAt: notification.readAt?.toISOString() ?? null,
+  }));
+
+  return { notifications, hasMore, nextOffset: safeOffset + notifications.length };
+}
+
+export async function updateRoomNotificationPreference(data: FormData) {
+  const client = await getVipClient();
+  if (!client) return;
+  const enabled = data.get("roomNotificationsEnabled") === "on";
+  await prisma.tradingCustomer.update({ where: { id: client.id }, data: { roomNotificationsEnabled: enabled } });
+  revalidatePath("/app");
+  revalidatePath("/app/profile");
 }
 
 export type VipProfileActionState = { success: boolean; message: string };
@@ -531,10 +630,12 @@ export async function updateVipMembership(data: FormData) {
   }
   await prisma.$transaction(async (transaction) => {
     await transaction.vipMembership.update({ where: { id }, data: { status: nextStatus, expiresAt } });
-    await transaction.privateRoomRequest.update({
-      where: { id: membership.applicationId },
-      data: { status: nextStatus === "SUSPENDED" ? PrivateRoomRequestStatus.SUSPENDED : nextStatus === "EXPIRED" ? PrivateRoomRequestStatus.EXPIRED : PrivateRoomRequestStatus.VIP_ACTIVE, vipExpiresAt: expiresAt },
-    });
+    if (membership.applicationId) {
+      await transaction.privateRoomRequest.update({
+        where: { id: membership.applicationId },
+        data: { status: nextStatus === "SUSPENDED" ? PrivateRoomRequestStatus.SUSPENDED : nextStatus === "EXPIRED" ? PrivateRoomRequestStatus.EXPIRED : PrivateRoomRequestStatus.VIP_ACTIVE, vipExpiresAt: expiresAt },
+      });
+    }
     await transaction.vipNotification.create({
       data: { customerId: membership.customerId, title: decision === "suspend" ? "Membership suspended" : decision === "extend" ? "Membership extended" : "Membership reactivated", message: decision === "suspend" ? "Your room access is temporarily suspended. Contact support if you need help." : `Your membership is active through ${expiresAt.toLocaleDateString("en-US", { dateStyle: "long" })}.` },
     });
@@ -581,6 +682,8 @@ export async function publishVipRoomPost(data: FormData) {
   const roomId = adminValue(data, "roomId", "Room", 40);
   const title = adminValue(data, "title", "Post title", 180);
   const body = adminValue(data, "body", "Post content", 20000);
+  const notificationMessageFr = adminValue(data, "notificationMessageFr", "French notification", 20000, true);
+  const notificationMessageAr = adminValue(data, "notificationMessageAr", "Arabic notification", 20000, true);
   const isPinned = data.get("isPinned") === "on";
   const publish = data.get("publish") === "on";
   const uploadedFiles = data.getAll("attachments").filter((entry): entry is File => entry instanceof File && entry.size > 0);
@@ -605,7 +708,7 @@ export async function publishVipRoomPost(data: FormData) {
     });
   }
   if (totalBytes > 5_000_000) throw new Error("All post attachments together must be 5 MB or smaller.");
-  const room = await prisma.vipRoom.findUnique({ where: { id: roomId }, select: { id: true, isPublished: true } });
+  const room = await prisma.vipRoom.findUnique({ where: { id: roomId }, select: { id: true, slug: true, name: true, isPublished: true } });
   if (!room?.isPublished) throw new Error("Publish the room before publishing content.");
   await prisma.$transaction(async (transaction) => {
     const post = await transaction.vipRoomPost.create({
@@ -615,11 +718,21 @@ export async function publishVipRoomPost(data: FormData) {
     await transaction.vipAuditLog.create({ data: { actorId: admin.id, action: publish ? "VIP_ROOM_POST_PUBLISHED" : "VIP_ROOM_POST_DRAFTED", subjectId: post.id, details: { roomId } } });
     if (publish) {
       const recipients = await transaction.vipRoomAssignment.findMany({
-        where: { roomId, revokedAt: null, membership: { status: "ACTIVE", expiresAt: { gt: new Date() } } },
+        where: { roomId, revokedAt: null, customer: { is: { roomNotificationsEnabled: true } }, membership: { status: "ACTIVE", expiresAt: { gt: new Date() } } },
         select: { customerId: true },
         distinct: ["customerId"],
       });
-      if (recipients.length) await transaction.vipNotification.createMany({ data: recipients.map(({ customerId }) => ({ customerId, title: "New room post", message: `New content is available in one of your VIP rooms: ${title}.` })) });
+      if (recipients.length) await transaction.vipNotification.createMany({ data: recipients.map(({ customerId }) => ({
+        customerId,
+        title: `New message in ${room.name}`,
+        titleFr: `Nouveau message dans ${room.name}`,
+        titleAr: `رسالة جديدة في ${room.name}`,
+        message: body.replace(/\s+/g, " ").slice(0, 160) || (attachments.length ? "Photo" : title),
+        messageFr: notificationMessageFr || body.replace(/\s+/g, " ").slice(0, 160) || (attachments.length ? "Photo" : title),
+        messageAr: notificationMessageAr || body.replace(/\s+/g, " ").slice(0, 160) || (attachments.length ? "Photo" : title),
+        kind: attachments.some(({ mimeType }) => mimeType.startsWith("image/")) ? "ROOM_MIXED" : "ROOM_TEXT",
+        roomSlug: room.slug,
+      })) });
     }
   });
   refreshVipViews();

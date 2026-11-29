@@ -3,11 +3,12 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
+import { ArrowRight, LogIn } from "lucide-react";
 import { MENU_LINKS, NAV_LINKS } from "../content";
 import { useLocale } from "./LocaleProvider";
 import Logo from "./Logo";
 
-export default function Nav() {
+export default function Nav({ isCustomerLoggedIn }: { isCustomerLoggedIn: boolean }) {
   const pathname = usePathname();
   const { locale, setLocale, t } = useLocale();
   const [open, setOpen] = useState(false);
@@ -60,8 +61,9 @@ export default function Nav() {
                 <li key={l.href}><Link href={homeHref(l.href)} className="hover:text-signal">{t(l.label)}</Link></li>
               ))}
             </ul>
-            <Link href={homeHref("#coaching")} className="site-nav__book hidden whitespace-nowrap bg-signal px-4 py-3 text-[11px] font-bold uppercase tracking-wide text-paper transition hover:bg-paper hover:text-ink sm:inline-flex">
-              {t("Coaching plans")} <span className="ml-3" aria-hidden="true">↗</span>
+            <Link href={isCustomerLoggedIn ? "/app" : "/vip/login"} className="site-nav__book hidden whitespace-nowrap uppercase tracking-wide sm:inline-flex">
+              {isCustomerLoggedIn ? t("Access account") : t("Log in to platform")}
+              <span aria-hidden="true">{isCustomerLoggedIn ? <ArrowRight size={15} /> : <LogIn size={15} />}</span>
             </Link>
             <div className="site-language-switch" role="group" aria-label={t("Choose language")}>
               {(["en", "fr", "ar"] as const).map((option) => (

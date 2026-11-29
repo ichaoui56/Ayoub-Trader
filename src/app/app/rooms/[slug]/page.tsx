@@ -1,7 +1,8 @@
 import { getCustomerAppData } from "../../../../server/platform-queries";
-import { CustomerRoomDetailPage } from "../../../../components/CustomerPages";
+import CustomerRoomsExperience from "../../../../components/CustomerRoomsExperience";
 
 export default async function CustomerRoomRoute({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  return <CustomerRoomDetailPage data={await getCustomerAppData()} slug={slug} />;
+  const data = await getCustomerAppData();
+  return <CustomerRoomsExperience rooms={data.assignedRooms} initialSlug={slug} />;
 }

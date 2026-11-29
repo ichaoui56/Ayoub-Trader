@@ -1,6 +1,7 @@
 import { getCustomerAppData } from "../../../server/platform-queries";
-import { CustomerRoomsPage } from "../../../components/CustomerPages";
+import CustomerRoomsExperience from "../../../components/CustomerRoomsExperience";
 
 export default async function CustomerRoomsRoute() {
-  return <CustomerRoomsPage data={await getCustomerAppData()} />;
+  const data = await getCustomerAppData();
+  return <CustomerRoomsExperience rooms={data.assignedRooms} />;
 }

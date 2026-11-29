@@ -13,38 +13,102 @@ async function requirePlatformAdmin() {
   return admin;
 }
 
-export async function getPlatformUsers(search?: string) {
+export type PlatformCustomerFilters = {
+  q?: string;
+  status?: string;
+  privateRooms?: string;
+  copyTrading?: string;
+  membership?: string;
+  meetings?: string;
+  sort?: string;
+  page?: number;
+  pageSize?: number;
+};
+
+export async function getPlatformUsers(filters: PlatformCustomerFilters = {}) {
   await requirePlatformAdmin();
-  const query = search?.trim();
-  const customers = await prisma.tradingCustomer.findMany({
-    where: query ? {
-      OR: [
-        { name: { contains: query, mode: "insensitive" } },
-        { clientId: { contains: query, mode: "insensitive" } },
-        { phone: { contains: query, mode: "insensitive" } },
-        { email: { contains: query, mode: "insensitive" } },
-        { account: { is: { email: { contains: query, mode: "insensitive" } } } },
-      ],
-    } : undefined,
-    orderBy: { createdAt: "desc" },
-    take: 1000,
+  const query = filters.q?.trim();
+  const pageSize = [10, 20, 50, 100].includes(filters.pageSize ?? 20) ? (filters.pageSize ?? 20) : 20;
+  const page = Math.max(1, filters.page ?? 1);
+  const now = new Date();
+
+  const where: import("@prisma/client").Prisma.TradingCustomerWhereInput = {};
+  if (query) where.OR = [
+    { name: { contains: query, mode: "insensitive" } },
+    { clientId: { contains: query, mode: "insensitive" } },
+    { phone: { contains: query, mode: "insensitive" } },
+    { email: { contains: query, mode: "insensitive" } },
+    { account: { is: { email: { contains: query, mode: "insensitive" } } } },
+  ];
+  if (["ACTIVE", "INACTIVE", "SUSPENDED"].includes(filters.status ?? "")) {
+    where.account = { is: { accountStatus: filters.status as "ACTIVE" | "INACTIVE" | "SUSPENDED" } };
+  }
+  if (filters.privateRooms === "enabled") where.memberships = { some: { status: "ACTIVE", expiresAt: { gt: now } } };
+  if (filters.privateRooms === "disabled") where.memberships = { none: { status: "ACTIVE", expiresAt: { gt: now } } };
+  if (filters.membership && filters.membership !== "all") {
+    if (filters.membership === "OTHER") {
+      where.memberships = { none: { application: { brokerOption: { in: ["OUR_BROKER", "OWN_BROKER"] } } } };
+    } else if (filters.membership === "PRO") {
+      where.memberships = { some: { brokerOption: "OUR_BROKER" } };
+    } else if (filters.membership === "STANDARD") {
+      where.memberships = { some: { assignments: { some: { room: { category: "Standard" } } } } };
+    } else if (filters.membership === "VIP") {
+      where.memberships = { some: { assignments: { some: { room: { category: "VIP" } } } } };
+    }
+  }
+  if (filters.copyTrading === "active") where.copyTradingApplications = { some: { status: "ACTIVE" } };
+  if (filters.copyTrading === "inactive") where.copyTradingApplications = { none: { status: "ACTIVE" } };
+  if (filters.meetings === "upcoming") where.coachingBookings = { some: { sessions: { some: { status: "SCHEDULED", date: { gte: now } } } } };
+  if (filters.meetings === "completed") where.coachingBookings = { some: { sessions: { some: { status: "COMPLETED" } } } };
+  if (filters.meetings === "none") where.coachingBookings = { none: {} };
+
+  const orderBy: import("@prisma/client").Prisma.TradingCustomerOrderByWithRelationInput =
+    filters.sort === "oldest" || filters.sort === "oldest_registration"
+      ? { createdAt: "asc" }
+      : filters.sort === "name"
+        ? { name: "asc" }
+        : { createdAt: "desc" };
+
+  const [customers, total, activeAccounts, privateRoomMembers, copyTradingAccounts, upcomingMeetings] = await Promise.all([
+    prisma.tradingCustomer.findMany({
+      where,
+      orderBy,
+      skip: (page - 1) * pageSize,
+      take: pageSize,
     select: {
       id: true, clientId: true, name: true, phone: true, email: true, createdAt: true,
-      account: { select: { email: true, emailVerifiedAt: true } },
+      account: { select: { email: true, emailVerifiedAt: true, accountStatus: true } },
+      copyTradingApplications: { select: { status: true, activatedAt: true }, orderBy: { createdAt: "desc" }, take: 1 },
+      coachingBookings: { select: { sessions: { select: { date: true, status: true, startMinute: true, durationMinutes: true }, orderBy: { date: "asc" }, take: 100 } } },
       memberships: {
         orderBy: { createdAt: "desc" }, take: 1,
         include: { assignments: { where: { revokedAt: null }, include: { room: { select: { id: true, slug: true, name: true } } } } },
       },
     },
-  });
-  return customers.map((customer) => ({
+    }),
+    prisma.tradingCustomer.count({ where }),
+    prisma.tradingCustomer.count({ where: { account: { is: { accountStatus: "ACTIVE" } } } }),
+    prisma.tradingCustomer.count({ where: { memberships: { some: { status: "ACTIVE", expiresAt: { gt: now } } } } }),
+    prisma.tradingCustomer.count({ where: { copyTradingApplications: { some: { status: "ACTIVE" } } } }),
+    prisma.coachingSession.count({ where: { status: "SCHEDULED", date: { gte: now } } }),
+  ]);
+
+  const items = customers.map((customer) => ({
     ...customer,
     email: customer.account?.email ?? customer.email,
     createdAt: customer.createdAt.toISOString(),
     rooms: customer.memberships.flatMap((membership) => membership.assignments.map(({ room }) => room)),
     activeMembership: customer.memberships.some((membership) => membership.status === VipMembershipStatus.ACTIVE && membership.expiresAt > new Date()),
+    accountStatus: customer.account?.accountStatus ?? "INACTIVE",
+    copyTradingStatus: customer.copyTradingApplications[0]?.status ?? null,
+    upcomingMeeting: customer.coachingBookings.flatMap((booking) => booking.sessions).filter((session) => session.status === "SCHEDULED" && session.date >= now).sort((a, b) => a.date.getTime() - b.date.getTime())[0]?.date.toISOString() ?? null,
     emailVerified: Boolean(customer.account?.emailVerifiedAt),
   }));
+  return {
+    items,
+    stats: { total, activeAccounts, privateRoomMembers, copyTradingAccounts, upcomingMeetings },
+    pagination: { page, pageSize, total, pageCount: Math.max(1, Math.ceil(total / pageSize)) },
+  };
 }
 
 export async function getPlatformUserDetail(id: string) {
@@ -52,10 +116,10 @@ export async function getPlatformUserDetail(id: string) {
   const customer = await prisma.tradingCustomer.findUnique({
     where: { id },
     include: {
-      account: { select: { email: true, emailVerifiedAt: true, createdAt: true } },
+      account: { select: { email: true, emailVerifiedAt: true, accountStatus: true, createdAt: true } },
       memberships: {
         orderBy: { createdAt: "desc" },
-        include: { application: { select: { status: true, brokerOption: true, createdAt: true } }, assignments: { include: { room: { select: { id: true, name: true, slug: true } } } } },
+        include: { application: { select: { status: true, brokerOption: true, createdAt: true } }, copyTradingApplication: { select: { id: true, status: true, createdAt: true } }, assignments: { include: { room: { select: { id: true, name: true, slug: true } } } } },
       },
       payments: { orderBy: { createdAt: "desc" }, take: 100 },
       financialTransactions: { orderBy: { createdAt: "desc" }, take: 100, include: { room: { select: { name: true } } } },
@@ -68,7 +132,7 @@ export async function getPlatformUserDetail(id: string) {
     ...customer,
     email: customer.account?.email ?? customer.email,
     createdAt: customer.createdAt.toISOString(),
-    memberships: customer.memberships.map((membership) => ({ ...membership, startsAt: membership.startsAt.toISOString(), expiresAt: membership.expiresAt.toISOString(), createdAt: membership.createdAt.toISOString() })),
+    memberships: customer.memberships.map((membership) => ({ ...membership, application: membership.application ?? { status: "VIP_ACTIVE" as const, brokerOption: "COPY_TRADING" as const, createdAt: membership.copyTradingApplication?.createdAt ?? membership.createdAt }, startsAt: membership.startsAt.toISOString(), expiresAt: membership.expiresAt.toISOString(), createdAt: membership.createdAt.toISOString() })),
     payments: customer.payments.map((payment) => ({ ...payment, amount: Number(payment.amount), createdAt: payment.createdAt.toISOString() })),
     financialTransactions: customer.financialTransactions.map((transaction) => ({ ...transaction, amount: Number(transaction.amount), createdAt: transaction.createdAt.toISOString() })),
     copyTradingApplications: customer.copyTradingApplications.map((application) => ({ ...application, accountBalance: Number(application.accountBalance), createdAt: application.createdAt.toISOString() })),
@@ -79,50 +143,51 @@ export async function getPlatformUserDetail(id: string) {
 export async function getPlatformRoomData(slug: string) {
   await requirePlatformAdmin();
   if (!/^[a-z0-9][a-z0-9-]{0,59}$/.test(slug)) notFound();
+  const now = new Date();
   const room = await prisma.vipRoom.findUnique({
     where: { slug },
     include: {
       _count: { select: { assignments: true, transactions: true, posts: true } },
       assignments: {
-        where: { revokedAt: null, membership: { status: VipMembershipStatus.ACTIVE, expiresAt: { gt: new Date() } } },
+        where: { revokedAt: null },
         orderBy: { assignedAt: "desc" },
+        take: 8,
         include: { customer: { select: { id: true, clientId: true, name: true, phone: true, email: true, createdAt: true, account: { select: { email: true } } } }, membership: { select: { id: true, status: true, startsAt: true, expiresAt: true } } },
       },
       transactions: { where: { type: FinancialTransactionType.PROFIT, status: "COMPLETED" }, orderBy: { createdAt: "asc" }, take: 5000, include: { customer: { select: { name: true } } } },
-      posts: { where: { publishedAt: { not: null } }, orderBy: { publishedAt: "desc" }, take: 12, select: { id: true, title: true, publishedAt: true } },
+      posts: {
+        where: { publishedAt: { not: null } },
+        orderBy: [{ isPinned: "desc" }, { publishedAt: "desc" }],
+        take: 100,
+        include: {
+          author: { select: { username: true } },
+          attachments: { select: { id: true, filename: true, mimeType: true, createdAt: true } },
+        },
+      },
     },
   });
   if (!room) notFound();
-  const eligibleMemberships = await prisma.vipMembership.findMany({
-    where: {
-      status: "ACTIVE",
-      expiresAt: { gt: new Date() },
-      assignments: { none: { roomId: room.id, revokedAt: null } },
-      customer: { roomAssignments: { none: { roomId: room.id, revokedAt: null } } },
-    },
-    orderBy: [{ customer: { name: "asc" } }, { createdAt: "desc" }],
-    select: {
-      id: true,
-      expiresAt: true,
-      customer: { select: { id: true, clientId: true, name: true, email: true, account: { select: { email: true } } } },
-    },
-  });
-  const eligibleCustomerIds = new Set<string>();
-  const assignableCustomers = eligibleMemberships.flatMap((membership) => {
-    if (eligibleCustomerIds.has(membership.customer.id)) return [];
-    eligibleCustomerIds.add(membership.customer.id);
-    return [{
-      membershipId: membership.id,
-      customerId: membership.customer.id,
-      clientId: membership.customer.clientId,
-      name: membership.customer.name,
-      email: membership.customer.account?.email ?? membership.customer.email,
-      expiresAt: membership.expiresAt.toISOString(),
-    }];
-  });
-  const { _count, ...roomData } = room;
+  const [membersCount, activeMembersCount, eligibleCustomersCount] = await Promise.all([
+    prisma.vipRoomAssignment.count({ where: { roomId: room.id, revokedAt: null } }),
+    prisma.vipRoomAssignment.count({ where: { roomId: room.id, revokedAt: null, membership: { is: { status: VipMembershipStatus.ACTIVE, expiresAt: { gt: now } } } } }),
+    prisma.tradingCustomer.count({
+      where: {
+        roomAssignments: { none: { roomId: room.id, revokedAt: null } },
+        memberships: { some: { status: VipMembershipStatus.ACTIVE, expiresAt: { gt: now }, assignments: { none: { roomId: room.id, revokedAt: null } } } },
+      },
+    }),
+  ]);
+  const { _count, posts, ...roomData } = room;
   return {
     ...roomData,
+    updatedAt: room.updatedAt.toISOString(),
+    posts: posts.map((post) => ({
+      ...post,
+      createdAt: post.createdAt.toISOString(),
+      updatedAt: post.updatedAt.toISOString(),
+      publishedAt: post.publishedAt?.toISOString() ?? null,
+      attachments: post.attachments.map((attachment) => ({ ...attachment, createdAt: attachment.createdAt.toISOString() })),
+    })),
     createdAt: room.createdAt.toISOString(),
     members: room.assignments.map((assignment) => ({
       id: assignment.customer.id,
@@ -135,9 +200,13 @@ export async function getPlatformRoomData(slug: string) {
       createdAt: assignment.customer.createdAt.toISOString(),
       status: assignment.membership.status,
       expiresAt: assignment.membership.expiresAt.toISOString(),
+      assignedAt: assignment.assignedAt.toISOString(),
+      isEligible: assignment.membership.status === VipMembershipStatus.ACTIVE && assignment.membership.expiresAt > now,
     })),
+    membersCount,
+    activeMembersCount,
     transactions: room.transactions.map((transaction) => ({ ...transaction, amount: Number(transaction.amount), createdAt: transaction.createdAt.toISOString() })),
-    eligibleCustomers: assignableCustomers,
+    eligibleCustomersCount,
     deletionBlockers: _count,
   };
 }
@@ -207,10 +276,34 @@ export async function getPlatformCoachingSchedule() {
   }));
 }
 
+export async function getCustomerAppShellData(customerId: string) {
+  const [settings, notifications, unreadNotificationCount] = await Promise.all([
+    getVipPublicSettings(),
+    prisma.vipNotification.findMany({
+      where: { customerId },
+      orderBy: { createdAt: "desc" },
+      take: 5,
+      select: { id: true, title: true, message: true, titleFr: true, titleAr: true, messageFr: true, messageAr: true, kind: true, roomSlug: true, createdAt: true, readAt: true },
+    }),
+    prisma.vipNotification.count({ where: { customerId, readAt: null } }),
+  ]);
+
+  return {
+    supportEmail: settings.supportEmail,
+    whatsappNumber: settings.whatsappNumber,
+    unreadNotificationCount,
+    notifications: notifications.map((notification) => ({
+      ...notification,
+      createdAt: notification.createdAt.toISOString(),
+      readAt: notification.readAt?.toISOString() ?? null,
+    })),
+  };
+}
+
 export async function getCustomerAppData() {
   const client = await getVipClient();
   if (!client) throw new Error("Sign in required.");
-  const [memberships, transactions, bookings, notifications, rooms, applications, assignedRooms, copyTradingApplications, settings] = await Promise.all([
+  const [memberships, transactions, bookings, notifications, rooms, applications, assignedRooms, copyTradingApplications, copyTradingEntitlements, settings, roomReadStates] = await Promise.all([
     prisma.vipMembership.findMany({
       where: { customerId: client.id }, orderBy: { createdAt: "desc" },
       include: { assignments: { where: { revokedAt: null }, include: { room: { select: { id: true, slug: true, name: true, description: true, coverImage: true } } } } },
@@ -221,9 +314,24 @@ export async function getCustomerAppData() {
     prisma.vipRoom.findMany({ where: { isPublished: true }, orderBy: { name: "asc" }, select: { id: true, slug: true, name: true, category: true, description: true, coverImage: true, _count: { select: { posts: { where: { publishedAt: { not: null } } } } } } }),
     prisma.privateRoomRequest.findMany({ where: { customerId: client.id }, orderBy: { createdAt: "desc" }, take: 30, select: { id: true, status: true, brokerOption: true, createdAt: true, proofReportedAt: true, adminFeedback: true, payments: { orderBy: { createdAt: "desc" }, take: 1, select: { status: true, amount: true, currency: true } } } }),
     prisma.vipRoomAssignment.findMany({ where: { customerId: client.id, revokedAt: null, room: { isPublished: true }, membership: { status: "ACTIVE", expiresAt: { gt: new Date() } } }, include: { room: { include: { posts: { where: { publishedAt: { not: null } }, orderBy: [{ isPinned: "desc" }, { publishedAt: "desc" }], take: 30, include: { attachments: { select: { id: true, filename: true, mimeType: true } } } } } } } }),
-    prisma.copyTradingApplication.findMany({ where: { customerId: client.id }, orderBy: { createdAt: "desc" }, take: 20, select: { id: true, brokerName: true, serverName: true, status: true, reviewedAt: true, authorizedAt: true, activatedAt: true, createdAt: true } }),
+    prisma.copyTradingApplication.findMany({ where: { customerId: client.id }, orderBy: { createdAt: "desc" }, take: 20, select: { id: true, brokerName: true, tradingPlatform: true, accountLogin: true, tradingServer: true, serverName: true, registrationType: true, status: true, reviewedAt: true, authorizedAt: true, approvedAt: true, rejectedAt: true, rejectionReason: true, activatedAt: true, submittedAt: true, createdAt: true } }),
+    prisma.copyTradingRoomEntitlement.findMany({ where: { customerId: client.id, revokedAt: null, application: { status: { in: ["APPROVED", "ACTIVE", "AUTHORIZED"] } } }, include: { room: { include: { posts: { where: { publishedAt: { not: null } }, orderBy: [{ isPinned: "desc" }, { publishedAt: "desc" }], take: 30, include: { attachments: { select: { id: true, filename: true, mimeType: true } } } } } } } }),
     getVipPublicSettings(),
+    prisma.vipRoomReadState.findMany({ where: { customerId: client.id }, select: { roomId: true, lastReadAt: true } }),
   ]);
+  const roomReadAtById = new Map(roomReadStates.map(({ roomId, lastReadAt }) => [roomId, lastReadAt]));
+  const now = new Date();
+  const activeCopyTradingApplicationIds = new Set(copyTradingApplications.filter(({ status }) => ["APPROVED", "ACTIVE", "AUTHORIZED"].includes(status)).map(({ id }) => id));
+  const copyTradingMembershipRoomIds = memberships
+    .filter((membership) => membership.copyTradingApplicationId && activeCopyTradingApplicationIds.has(membership.copyTradingApplicationId) && membership.status === "ACTIVE" && membership.expiresAt > now)
+    .flatMap((membership) => membership.assignments.map(({ roomId }) => roomId));
+  const entitlementRooms = copyTradingEntitlements.map((entitlement) => ({ room: entitlement.room }));
+  const mergedAssignedRooms = [...assignedRooms, ...entitlementRooms.filter(({ room }) => !assignedRooms.some((assignment) => assignment.room.id === room.id))];
+  const assignedRoomIds = [...new Set(mergedAssignedRooms.map(({ room }) => room.id))];
+  const unreadRoomCounts = await Promise.all(assignedRoomIds.map((roomId) => prisma.vipRoomPost.count({
+    where: { roomId, publishedAt: roomReadAtById.has(roomId) ? { gt: roomReadAtById.get(roomId)! } : { not: null } },
+  })));
+  const unreadCountByRoomId = new Map(assignedRoomIds.map((roomId, index) => [roomId, unreadRoomCounts[index]]));
   return {
     client,
     memberships: memberships.map((membership) => ({ ...membership, startsAt: membership.startsAt.toISOString(), expiresAt: membership.expiresAt.toISOString(), assignments: membership.assignments.map((assignment) => ({ ...assignment, room: assignment.room })) })),
@@ -232,8 +340,9 @@ export async function getCustomerAppData() {
     notifications: notifications.map((notification) => ({ ...notification, createdAt: notification.createdAt.toISOString() })),
     rooms,
     applications: applications.map((application) => ({ ...application, createdAt: application.createdAt.toISOString(), proofReportedAt: application.proofReportedAt?.toISOString() ?? null, payments: application.payments.map((payment) => ({ ...payment, amount: Number(payment.amount) })) })),
-    assignedRooms: assignedRooms.map(({ room }) => ({ ...room, createdAt: room.createdAt.toISOString(), updatedAt: room.updatedAt.toISOString(), posts: room.posts.map((post) => ({ ...post, createdAt: post.createdAt.toISOString(), updatedAt: post.updatedAt.toISOString(), publishedAt: post.publishedAt?.toISOString() ?? null })) })),
-    copyTradingApplications: copyTradingApplications.map((application) => ({ ...application, reviewedAt: application.reviewedAt?.toISOString() ?? null, authorizedAt: application.authorizedAt?.toISOString() ?? null, activatedAt: application.activatedAt?.toISOString() ?? null, createdAt: application.createdAt.toISOString() })),
+    assignedRooms: mergedAssignedRooms.map(({ room }) => ({ ...room, unreadCount: unreadCountByRoomId.get(room.id) ?? 0, lastReadAt: roomReadAtById.get(room.id)?.toISOString() ?? null, createdAt: room.createdAt.toISOString(), updatedAt: room.updatedAt.toISOString(), posts: room.posts.map((post) => ({ ...post, createdAt: post.createdAt.toISOString(), updatedAt: post.updatedAt.toISOString(), publishedAt: post.publishedAt?.toISOString() ?? null })) })),
+    copyTradingApplications: copyTradingApplications.map((application) => ({ ...application, reviewedAt: application.reviewedAt?.toISOString() ?? null, approvedAt: application.approvedAt?.toISOString() ?? null, rejectedAt: application.rejectedAt?.toISOString() ?? null, authorizedAt: application.authorizedAt?.toISOString() ?? null, activatedAt: application.activatedAt?.toISOString() ?? null, submittedAt: application.submittedAt.toISOString(), createdAt: application.createdAt.toISOString() })),
+    copyTradingFreeRoomIds: [...new Set([...copyTradingEntitlements.map((entitlement) => entitlement.roomId), ...copyTradingMembershipRoomIds])],
     settings,
   };
 }

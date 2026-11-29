@@ -10,12 +10,16 @@ export async function getVipPublicSettings() {
     brokerName: values.brokerName ?? "Ayoub Trader Broker",
     brokerLogo: values.brokerLogo ?? "",
     brokerReferralUrl: values.brokerReferralUrl ?? process.env.AYOUB_BROKER_REFERRAL_URL ?? "",
+    supportEmail: values.supportEmail ?? "",
     depositRequirements: values.depositRequirements ?? "Complete the broker deposit required for VIP eligibility. Keep your confirmation screenshot for WhatsApp verification.",
     whatsappNumber: values.whatsappNumber ?? process.env.AYOUB_WHATSAPP_NUMBER ?? process.env.NEXT_PUBLIC_WHATSAPP_NUMBER ?? "",
     ownBrokerPrice: values.ownBrokerPrice ?? "80",
     ownBrokerCurrency: values.ownBrokerCurrency ?? "USD",
     ownBrokerPaymentInstructions: values.ownBrokerPaymentInstructions ?? "",
     membershipDurationMonths: "2",
+    copyTradingMinimumBalance: values.copyTradingMinimumBalance ?? "20",
+    copyTradingApplicationsEnabled: values.copyTradingApplicationsEnabled !== "false",
+    copyTradingBrokerPromo: values.copyTradingBrokerPromo ?? "Register through Ayoub's official broker referral link and benefit from a 100% bonus according to the broker's applicable promotional terms.",
   };
 }
 
@@ -33,7 +37,9 @@ export async function maintainVipMemberships() {
         data: { status: VipMembershipStatus.EXPIRED },
       });
       if (!changed.count) return;
-      await transaction.privateRoomRequest.updateMany({ where: { id: membership.applicationId, status: "VIP_ACTIVE" }, data: { status: "EXPIRED" } });
+      if (membership.applicationId) {
+        await transaction.privateRoomRequest.updateMany({ where: { id: membership.applicationId, status: "VIP_ACTIVE" }, data: { status: "EXPIRED" } });
+      }
       await transaction.vipNotification.create({ data: { customerId: membership.customerId, title: "Membership expired", message: "Your VIP membership has expired and room access has ended. Submit a new application to renew." } });
       await transaction.vipAuditLog.create({ data: { action: "VIP_MEMBERSHIP_EXPIRED", subjectId: membership.id, details: { expiredAt: membership.expiresAt.toISOString() } } });
     });

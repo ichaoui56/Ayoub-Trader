@@ -73,10 +73,11 @@ export async function getVipClient() {
     select: {
       email: true,
       emailVerifiedAt: true,
-      customer: { select: { id: true, clientId: true, name: true, phone: true, createdAt: true } },
+      accountStatus: true,
+      customer: { select: { id: true, clientId: true, name: true, phone: true, createdAt: true, roomNotificationsEnabled: true } },
     },
   });
-  if (!account?.emailVerifiedAt || !account.customer) return null;
+  if (!account?.emailVerifiedAt || account.accountStatus !== "ACTIVE" || !account.customer) return null;
   return { ...account.customer, email: account.email };
 }
 

@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import "../index.css";
 import "../trading-app.css";
+import "../customer-dark-theme.css";
 import { LocaleProvider } from "../components/LocaleProvider";
 import BrokerSignupButton from "../components/BrokerSignupButton";
 import { getBrokerReferralUrl } from "../lib/utils/broker-referral";
@@ -28,7 +29,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en">
+    <html lang="en" data-scroll-behavior="smooth">
       <head>
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />

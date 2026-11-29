@@ -12,12 +12,12 @@ import {
   TradingHomeFooter,
 } from "./components/TradingHomeSections";
 
-export default function App() {
+export default function App({ isCustomerLoggedIn }: { isCustomerLoggedIn: boolean }) {
   const { locale } = useLocale();
   return (
     <>
       <PageLoader />
-      <Nav />
+      <Nav isCustomerLoggedIn={isCustomerLoggedIn} />
       <main className="min-h-screen bg-paper text-ink">
         <ScrollFilm locale={locale} />
         <OpenAccountSection signupHref={getBrokerReferralUrl()} />

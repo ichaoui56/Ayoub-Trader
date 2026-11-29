@@ -1,0 +1,227 @@
+.customer-app-shell .customer-room-hub::before {
+    display: none;
+}
+
+.customer-app-shell[data-customer-theme="dark"] {
+    background: url("/HERO/Emerald%20Global%20Market%20Waves.png") center / cover no-repeat fixed;
+}
+
+.customer-app-shell[data-customer-theme="light"] {
+    background: url("/HERO/Soft%20Mint%20Global%20Finance%20Waves.png") center / cover no-repeat fixed;
+}
+
+.customer-app-shell[data-customer-theme="dark"] .customer-room-hub {
+    --hub-page: #081710;
+    --hub-panel: #0d2118;
+    --hub-raised: #132d20;
+    --hub-line: #244634;
+    --hub-text: #e7f2eb;
+    --hub-muted: #a0b2a7;
+    --hub-green: #35d493;
+}
+
+.customer-app-shell[data-customer-theme="dark"] .customer-room-hub-toolbar h1,
+.customer-app-shell[data-customer-theme="dark"] .customer-room-list-heading h2,
+.customer-app-shell[data-customer-theme="dark"] .customer-room-list-item,
+.customer-app-shell[data-customer-theme="dark"] .customer-room-item-title,
+.customer-app-shell[data-customer-theme="dark"] .customer-room-conversation-title h2,
+.customer-app-shell[data-customer-theme="dark"] .customer-room-post-card h3,
+.customer-app-shell[data-customer-theme="dark"] .customer-room-post-meta>strong {
+    color: var(--hub-text);
+}
+
+.customer-app-shell[data-customer-theme="dark"] .customer-room-hub-toolbar>div>p:last-child,
+.customer-app-shell[data-customer-theme="dark"] .customer-room-item-preview,
+.customer-app-shell[data-customer-theme="dark"] .customer-room-item-trailing time,
+.customer-app-shell[data-customer-theme="dark"] .customer-room-conversation-title p,
+.customer-app-shell[data-customer-theme="dark"] .customer-room-post-card>p,
+.customer-app-shell[data-customer-theme="dark"] .customer-room-readonly {
+    color: var(--hub-muted);
+}
+
+.customer-app-shell[data-customer-theme="dark"] .customer-room-search,
+.customer-app-shell[data-customer-theme="dark"] .customer-room-list-panel,
+.customer-app-shell[data-customer-theme="dark"] .customer-room-conversation-head,
+.customer-app-shell[data-customer-theme="dark"] .customer-room-post-card,
+.customer-app-shell[data-customer-theme="dark"] .customer-room-info-panel,
+.customer-app-shell[data-customer-theme="dark"] .customer-room-info-button,
+.customer-app-shell[data-customer-theme="dark"] .customer-room-readonly,
+.customer-app-shell[data-customer-theme="dark"] .client-room-audio-player {
+    border-color: var(--hub-line);
+    background: var(--hub-panel);
+    color: var(--hub-text);
+}
+
+.customer-app-shell[data-customer-theme="dark"] .customer-room-conversation {
+    border-color: var(--hub-line);
+    background-color: var(--hub-page);
+}
+
+.customer-app-shell[data-customer-theme="dark"] .customer-room-search input {
+    color: var(--hub-text);
+}
+
+.customer-app-shell[data-customer-theme="dark"] .customer-room-search input::placeholder {
+    color: var(--hub-muted);
+}
+
+.customer-app-shell[data-customer-theme="dark"] .customer-room-list-item.is-selected {
+    border-color: var(--hub-green);
+    background: #123b29;
+    box-shadow: inset 3px 0 var(--hub-green);
+}
+
+.customer-app-shell[data-customer-theme="dark"] .customer-room-list-item:hover,
+.customer-app-shell[data-customer-theme="dark"] .customer-room-info-button:hover {
+    background: var(--hub-raised);
+}
+
+.customer-app-shell[data-customer-theme="dark"] .customer-room-list-foot {
+    border-color: var(--hub-line);
+    background: var(--hub-raised);
+    color: var(--hub-muted);
+}
+
+.customer-app-shell[data-customer-theme="dark"] .customer-room-post-avatar,
+.customer-app-shell[data-customer-theme="dark"] .customer-room-post-meta time,
+.customer-app-shell[data-customer-theme="dark"] .customer-room-info-panel strong {
+    color: var(--hub-text);
+}
+
+.customer-app-shell[data-customer-theme="dark"] .customer-room-info-panel p,
+.customer-app-shell[data-customer-theme="dark"] .customer-room-info-button {
+    color: var(--hub-muted);
+}
+
+.customer-app-shell[data-customer-theme="dark"] .customer-sidebar-profile summary,
+.customer-app-shell[data-customer-theme="dark"] .customer-profile-menu summary {
+    border-color: var(--customer-line);
+    background: var(--customer-surface-raised);
+    color: var(--customer-text);
+}
+
+.customer-app-shell[data-customer-theme="dark"] .customer-theme-selector.is-profile>div {
+    border-color: var(--customer-line);
+    background: var(--customer-surface-raised);
+}
+
+.customer-app-shell[data-customer-theme="dark"] .customer-theme-selector.is-profile>span {
+    color: var(--customer-text);
+}
+
+.customer-app-shell[data-customer-theme="dark"] .customer-theme-selector.is-profile button {
+    color: var(--customer-muted);
+}
+
+.customer-app-shell[data-customer-theme="dark"] .customer-theme-selector.is-profile button[aria-pressed="true"] {
+    background: #12392a;
+    color: #9de7c2;
+    box-shadow: none;
+}
+
+.customer-app-shell[data-customer-theme] .customer-room-post-meta>strong .customer-room-verified-badge {
+    color: #0095f6 !important;
+}
+
+.customer-app-shell .customer-room-verified-badge path {
+    fill: #0083f9 !important;
+}
+
+.customer-app-shell .customer-room-verified-badge polygon:not(:last-child) {
+    fill: #0077e3 !important;
+}
+
+.customer-app-shell .customer-room-verified-badge polygon:last-child {
+    fill: #fff !important;
+}
+
+.customer-app-shell[data-customer-theme="dark"] .customer-language-switch,
+.customer-app-shell[data-customer-theme="dark"] .customer-theme-selector.is-header>button {
+    border-color: var(--customer-line);
+    background: var(--customer-surface-raised);
+    color: var(--customer-text);
+}
+
+.customer-app-shell[data-customer-theme="dark"] .customer-language-switch button {
+    color: var(--customer-muted);
+}
+
+.customer-app-shell[data-customer-theme="dark"] .customer-language-switch button[aria-pressed="true"],
+.customer-app-shell[data-customer-theme="dark"] .customer-theme-selector.is-header>button[aria-pressed="true"] {
+    background: #12392a;
+    color: #9de7c2;
+    box-shadow: none;
+}
+
+.customer-app-shell[data-customer-theme="dark"] .client-copy-page {
+    --copy-text: #f0faf4;
+    --copy-muted: #a0b6aa;
+    --copy-line: rgba(94, 207, 151, .17);
+    --copy-line-strong: rgba(89, 231, 163, .38);
+    --copy-panel: rgba(5, 23, 16, .9);
+    --copy-panel-raised: rgba(9, 34, 24, .96);
+    --copy-modal: #071811;
+    --copy-accent: #45e6a3;
+    --copy-accent-alt: #00c984;
+    --copy-accent-wash: rgba(0, 219, 137, .1);
+    --copy-accent-wash-strong: rgba(0, 219, 137, .17);
+    --copy-glow: rgba(0, 255, 170, .65);
+    --copy-button-text: #032116;
+    --copy-button-shadow: rgba(0, 217, 139, .2);
+    --copy-input: rgba(3, 18, 12, .92);
+    --copy-input-line: rgba(132, 177, 150, .24);
+    --copy-placeholder: #738a7d;
+    --copy-success-line: rgba(46, 204, 126, .28);
+    --copy-success-wash: rgba(37, 183, 109, .1);
+    --copy-success-text: #9ce8bd;
+    --copy-error-line: rgba(244, 110, 110, .3);
+    --copy-error-wash: rgba(184, 50, 50, .1);
+    --copy-error-text: #ffaaaa;
+    --copy-shadow: 0 12px 30px rgba(0, 0, 0, .17);
+    --copy-hero-image: url("/HERO/Emerald%20Global%20Market%20Waves.png");
+    --copy-promo-image: url("/HERO/Ayoub%20Trader%20Neon%20Trading%20Showcase.png");
+    --copy-hero-overlay: linear-gradient(95deg, rgba(3, 20, 13, .97) 0%, rgba(3, 20, 13, .84) 48%, rgba(3, 20, 13, .08) 100%);
+    --copy-promo-overlay: linear-gradient(90deg, rgba(4, 25, 16, .97) 0%, rgba(4, 25, 16, .82) 52%, rgba(4, 25, 16, .12) 100%);
+}
+
+.customer-app-shell[data-customer-theme="light"] .client-copy-page {
+    --copy-text: #122a1d;
+    --copy-muted: #587064;
+    --copy-line: rgba(17, 112, 70, .15);
+    --copy-line-strong: rgba(9, 137, 82, .35);
+    --copy-panel: rgba(255, 255, 255, .94);
+    --copy-panel-raised: #f0f8f3;
+    --copy-modal: #fbfefc;
+    --copy-accent: #087c4b;
+    --copy-accent-alt: #13aa70;
+    --copy-accent-wash: rgba(8, 145, 83, .08);
+    --copy-accent-wash-strong: rgba(8, 145, 83, .14);
+    --copy-glow: rgba(0, 177, 109, .4);
+    --copy-button-text: #04291b;
+    --copy-button-shadow: rgba(8, 126, 74, .16);
+    --copy-input: #f8fcf9;
+    --copy-input-line: rgba(30, 94, 62, .2);
+    --copy-placeholder: #77887d;
+    --copy-success-line: rgba(23, 137, 79, .2);
+    --copy-success-wash: rgba(31, 160, 94, .08);
+    --copy-success-text: #17613d;
+    --copy-error-line: rgba(184, 54, 54, .23);
+    --copy-error-wash: rgba(184, 54, 54, .06);
+    --copy-error-text: #a52e32;
+    --copy-shadow: 0 10px 26px rgba(17, 68, 43, .08);
+    --copy-hero-image: url("/HERO/Soft%20Mint%20Global%20Finance%20Waves.png");
+    --copy-promo-image: url("/HERO/Soft%20Mint%20Global%20Finance%20Waves.png");
+    --copy-hero-overlay: linear-gradient(95deg, rgba(248, 255, 251, .97) 0%, rgba(248, 255, 251, .89) 48%, rgba(248, 255, 251, .16) 100%);
+    --copy-promo-overlay: linear-gradient(90deg, rgba(247, 255, 250, .96) 0%, rgba(247, 255, 250, .84) 54%, rgba(247, 255, 250, .14) 100%);
+}
+
+.customer-app-shell[data-customer-theme="light"] .copy-status-panel.is-pending { --copy-status-color: #9a6d00; --copy-status-wash: rgba(191, 142, 15, .1); }
+.customer-app-shell[data-customer-theme="light"] .copy-status-panel.is-review { --copy-status-color: #08797b; --copy-status-wash: rgba(8, 121, 123, .09); }
+.customer-app-shell[data-customer-theme="light"] .copy-status-panel.is-rejected { --copy-status-color: #b63238; --copy-status-wash: rgba(182, 50, 56, .08); }
+.customer-app-shell[data-customer-theme="light"] .copy-status-panel.is-paused { --copy-status-color: #95600a; --copy-status-wash: rgba(149, 96, 10, .09); }
+.customer-app-shell[data-customer-theme="light"] .copy-status-panel.is-active { --copy-status-color: #087c4b; --copy-status-wash: rgba(8, 124, 75, .09); }
+
+.customer-app-shell[data-customer-theme="light"] .copy-application-panel .client-copy-submit {
+    background: linear-gradient(100deg, #0bb66c, #1bc58b);
+    color: #04291b;
+}

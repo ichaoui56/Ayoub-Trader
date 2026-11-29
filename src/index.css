@@ -293,12 +293,79 @@ section[id] { scroll-margin-top: 5rem; }
 }
 
 .site-nav__book {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  gap: 0.75rem;
   min-height: 2.45rem;
   align-items: center;
-  border: 1px solid var(--color-signal);
+  justify-content: center;
+  border: 1px solid #00a956;
   border-radius: 999px;
-  padding: 0.55rem 0.9rem;
+  background: linear-gradient(110deg, #087a2f, #079653 58%, #087a2f);
+  padding: 0.55rem 1rem;
+  color: #fff;
   font-size: 0.6rem;
+  font-weight: 800;
+  box-shadow: 0 5px 16px rgb(3 54 26 / 20%), inset 0 1px 0 rgb(255 255 255 / 14%);
+  transition: transform 220ms cubic-bezier(.2, .75, .25, 1), border-color 220ms ease, background 220ms ease, box-shadow 220ms ease;
+}
+
+.site-nav__book::before {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(110deg, #00a956, #00c875 52%, #00a956);
+  content: "";
+  opacity: 0;
+  transition: opacity 220ms ease;
+}
+
+.site-nav__book:hover {
+  transform: translateY(-2px);
+  border-color: #51eaa0;
+  color: #fff;
+  box-shadow: 0 9px 22px rgb(3 76 41 / 30%), 0 0 0 3px rgb(0 200 117 / 12%), inset 0 1px 0 rgb(255 255 255 / 24%);
+}
+
+.site-nav__book:hover::before {
+  opacity: 1;
+}
+
+.site-nav__book:active {
+  transform: translateY(0);
+  box-shadow: 0 3px 10px rgb(3 54 26 / 22%), inset 0 2px 4px rgb(0 0 0 / 12%);
+}
+
+.site-nav__book:focus-visible {
+  outline: 3px solid #71f0b4;
+  outline-offset: 3px;
+}
+
+.site-nav__book > span {
+  display: grid;
+  width: 1.65rem;
+  height: 1.65rem;
+  flex: 0 0 auto;
+  place-items: center;
+  border: 1px solid rgb(255 255 255 / 24%);
+  border-radius: 50%;
+  background: rgb(255 255 255 / 12%);
+  transition: transform 220ms cubic-bezier(.2, .75, .25, 1), background 220ms ease;
+}
+
+.site-nav__book:hover > span {
+  transform: translateX(2px);
+  background: rgb(255 255 255 / 20%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .site-nav__book,
+  .site-nav__book::before,
+  .site-nav__book > span {
+    transition: none;
+  }
 }
 
 .site-nav__menu {

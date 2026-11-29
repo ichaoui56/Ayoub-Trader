@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { createContext, useContext, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
@@ -13,6 +13,7 @@ import {
   ChartNoAxesCombined,
   ChevronDown,
   ChevronRight,
+  Copy,
   DoorOpen,
   LayoutDashboard,
   LogOut,
@@ -41,12 +42,43 @@ const primaryNavigation = [
   { href: "/dashboard/meetings", label: "Meetings", Icon: CalendarDays },
 ];
 
+const AdminBreadcrumbContext = createContext<(label: string | null) => void>(() => {});
+
+export function useAdminBreadcrumb(label: string) {
+  const setBreadcrumbLabel = useContext(AdminBreadcrumbContext);
+  useEffect(() => {
+    setBreadcrumbLabel(label);
+    return () => setBreadcrumbLabel(null);
+  }, [label, setBreadcrumbLabel]);
+}
+
 export default function AdminShell({ children, username, pendingApplications }: { children: React.ReactNode; username: string; pendingApplications: number }) {
   const pathname = usePathname();
   const searchInput = useRef<HTMLInputElement>(null);
   const [collapsed, setCollapsed] = useState(false);
+  const [sidebarPreferenceReady, setSidebarPreferenceReady] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [breadcrumbLabel, setBreadcrumbLabel] = useState<string | null>(null);
+  const isCustomerDetailPath = /^\/dashboard\/users\/[^/]+$/.test(pathname);
+  const currentBreadcrumb = pathname === "/dashboard"
+    ? "Overview"
+    : isCustomerDetailPath
+      ? breadcrumbLabel ?? "Customer"
+      : pathname.split("/").at(-1)?.replaceAll("-", " ");
   const sidebarWidth = collapsed ? "md:pl-[88px]" : "md:pl-[268px]";
+
+  useEffect(() => {
+    const savedPreference = window.localStorage.getItem("ayoub-trader-admin-sidebar");
+    if (savedPreference === "collapsed" || savedPreference === "expanded") {
+      setCollapsed(savedPreference === "collapsed");
+    }
+    setSidebarPreferenceReady(true);
+  }, []);
+
+  useEffect(() => {
+    if (!sidebarPreferenceReady) return;
+    window.localStorage.setItem("ayoub-trader-admin-sidebar", collapsed ? "collapsed" : "expanded");
+  }, [collapsed, sidebarPreferenceReady]);
 
   useEffect(() => {
     function handleSearchShortcut(event: KeyboardEvent) {
@@ -64,6 +96,7 @@ export default function AdminShell({ children, username, pendingApplications }: 
   }
 
   return (
+    <AdminBreadcrumbContext.Provider value={setBreadcrumbLabel}>
     <div className="admin-shell min-h-screen bg-[#050d0c] text-[#f3f8f5]">
       {mobileOpen && <button className="fixed inset-0 z-40 bg-black/70 md:hidden" onClick={() => setMobileOpen(false)} aria-label="Close navigation" />}
       <aside className={`admin-sidebar fixed inset-y-0 left-0 z-50 flex w-64 flex-col border-r border-emerald-400/10 bg-[#071410] transition-all duration-200 ${collapsed ? "md:w-[76px]" : "md:w-64"} ${mobileOpen ? "translate-x-0" : "-translate-x-full md:translate-x-0"}`}>
@@ -78,6 +111,7 @@ export default function AdminShell({ children, username, pendingApplications }: 
           {primaryNavigation.slice(0, 1).map(({ href, label, Icon, exact }) => <Link key={href} href={href} onClick={() => setMobileOpen(false)} title={collapsed ? label : undefined} aria-current={isActive(href, exact) ? "page" : undefined} className={`admin-nav-link mb-1 flex min-h-10 items-center gap-3 rounded-md px-3 text-xs font-semibold transition ${isActive(href, exact) ? "is-active" : "text-[#91a69b] hover:bg-white/[.04] hover:text-white"}`}><Icon size={17} /><span className={collapsed ? "md:hidden" : ""}>{label}</span></Link>)}
           <p className={`mb-2 mt-6 px-3 text-[9px] font-extrabold tracking-[.16em] text-[#53695d] ${collapsed ? "md:hidden" : ""}`}>TRADING MANAGEMENT</p>
           <Link href="/dashboard/rooms" onClick={() => setMobileOpen(false)} title={collapsed ? "Private Rooms" : undefined} aria-current={isActive("/dashboard/rooms") ? "page" : undefined} className={`admin-nav-link mb-1 flex min-h-10 items-center gap-3 rounded-md px-3 text-xs font-semibold transition ${isActive("/dashboard/rooms") ? "is-active" : "text-[#91a69b] hover:bg-white/[.04] hover:text-white"}`}><DoorOpen size={17} /><span className={collapsed ? "md:hidden" : ""}>Private Rooms</span></Link>
+          <Link href="/dashboard/copy-trading" onClick={() => setMobileOpen(false)} title={collapsed ? "Copy Trading" : undefined} aria-current={isActive("/dashboard/copy-trading") ? "page" : undefined} className={`admin-nav-link mb-1 flex min-h-10 items-center gap-3 rounded-md px-3 text-xs font-semibold transition ${isActive("/dashboard/copy-trading") ? "is-active" : "text-[#91a69b] hover:bg-white/[.04] hover:text-white"}`}><Copy size={17} /><span className={collapsed ? "md:hidden" : ""}>Copy Trading</span></Link>
           {primaryNavigation.slice(1, 7).map(({ href, label, Icon }) => <Link key={href} href={href} onClick={() => setMobileOpen(false)} title={collapsed ? label : undefined} aria-current={isActive(href) ? "page" : undefined} className={`admin-nav-link mb-1 flex min-h-10 items-center gap-3 rounded-md px-3 text-xs font-semibold transition ${isActive(href) ? "is-active" : "text-[#91a69b] hover:bg-white/[.04] hover:text-white"}`}><Icon size={17} /><span className={collapsed ? "md:hidden" : ""}>{label}</span></Link>)}
           <p className={`mb-2 mt-6 px-3 text-[9px] font-extrabold tracking-[.16em] text-[#53695d] ${collapsed ? "md:hidden" : ""}`}>SCHEDULING</p>
           {primaryNavigation.slice(7).map(({ href, label, Icon }) => <Link key={href} href={href} onClick={() => setMobileOpen(false)} title={collapsed ? label : undefined} aria-current={isActive(href) ? "page" : undefined} className={`admin-nav-link mb-1 flex min-h-10 items-center gap-3 rounded-md px-3 text-xs font-semibold transition ${isActive(href) ? "is-active" : "text-[#91a69b] hover:bg-white/[.04] hover:text-white"}`}><Icon size={17} /><span className={collapsed ? "md:hidden" : ""}>{label}</span></Link>)}
@@ -90,7 +124,7 @@ export default function AdminShell({ children, username, pendingApplications }: 
       </aside>
       <div className={`min-h-screen transition-[padding] duration-200 ${sidebarWidth}`}>
         <header className="admin-topbar sticky top-0 z-30 flex h-[68px] items-center justify-between gap-4 border-b border-emerald-400/10 bg-[#07110f]/95 px-4 backdrop-blur-md sm:px-7">
-          <div className="flex min-w-0 items-center gap-3"><button className="grid size-9 place-items-center rounded-md border border-white/10 text-[#91a69b] md:hidden" onClick={() => setMobileOpen(true)} aria-label="Open navigation"><Menu size={18} /></button><div className="hidden text-[11px] text-[#71877b] sm:block">Workspace <span className="mx-2 text-[#33463a]">/</span><span className="font-semibold capitalize text-[#dce9e1]">{pathname === "/dashboard" ? "Overview" : pathname.split("/").at(-1)?.replaceAll("-", " ")}</span></div></div>
+          <div className="flex min-w-0 items-center gap-3"><button className="grid size-9 place-items-center rounded-md border border-white/10 text-[#91a69b] md:hidden" onClick={() => setMobileOpen(true)} aria-label="Open navigation"><Menu size={18} /></button><div className="hidden text-[11px] text-[#71877b] sm:block">Workspace <span className="mx-2 text-[#33463a]">/</span><span className={`font-semibold ${isCustomerDetailPath && breadcrumbLabel ? "" : "capitalize"} text-[#dce9e1]`}>{currentBreadcrumb}</span></div></div>
           <form action="/dashboard/users" className="admin-global-search"><Search size={16} /><input ref={searchInput} type="search" name="q" placeholder="Search clients..." aria-label="Search users" /><kbd>⌘ K</kbd></form>
           <div className="flex shrink-0 items-center gap-2">
             <details className="admin-notifications relative"><summary aria-label={`${pendingApplications} pending room applications`} title="Pending room applications"><Bell size={17} />{pendingApplications > 0 && <span>{pendingApplications > 9 ? "9+" : pendingApplications}</span>}</summary><div className="admin-notification-popover"><strong>Pending room applications</strong><p>{pendingApplications ? `${pendingApplications} applications need review.` : "No applications are waiting for review."}</p><Link href="/dashboard/rooms">Open room management <ChevronRight size={13} /></Link></div></details>
@@ -100,5 +134,6 @@ export default function AdminShell({ children, username, pendingApplications }: 
         <main className="mx-auto w-full max-w-[1600px] px-4 py-6 sm:px-7 sm:py-8">{children}</main>
       </div>
     </div>
+    </AdminBreadcrumbContext.Provider>
   );
 }
