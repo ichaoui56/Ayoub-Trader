@@ -9,7 +9,7 @@ import {
   deletePlatformRoom,
   updatePlatformRoom,
   type PlatformRoomActionState,
-} from "../server/platform-room-actions";
+} from "../server/room-actions";
 
 const initialState: PlatformRoomActionState = { success: false, message: "" };
 
@@ -21,7 +21,7 @@ type AssignableCustomer = {
   expiresAt: string;
 };
 
-type DeletionBlockers = { assignments: number; transactions: number; posts: number };
+type DeletionBlockers = { assignments: number; posts: number };
 
 function ActionMessage({ state }: { state: PlatformRoomActionState }) {
   if (!state.message) return null;
@@ -42,7 +42,6 @@ export function CreatePrivateRoomForm() {
       <div className="room-editor-section-head"><div><span className="room-editor-step">01</span><div><h2>Create a private room</h2><p>New rooms are published when created and can be assigned to active members.</p></div></div><span className="room-editor-status"><i />Published after creation</span></div>
       <form ref={formRef} action={action} className="platform-entry-form room-create-form">
         <label>Room name<input name="name" maxLength={80} required placeholder="e.g. Premium Signals" /></label>
-        <label>Category<input name="category" maxLength={40} required defaultValue="General" /></label>
         <label className="platform-entry-notes">Description<textarea name="description" maxLength={500} rows={4} placeholder="What members will find in this room" /></label>
         <div className="room-cover-field"><span>Cover image</span><VipRoomCoverUpload /></div>
         <div className="room-editor-actions"><button className="dash-primary-button" type="submit" disabled={pending}>{pending ? "Creating…" : "Create room"}</button></div>
@@ -73,7 +72,7 @@ export function AssignRoomCustomerForm({ roomId, customers }: { roomId: string; 
   );
 }
 
-export function UpdatePrivateRoomForm({ room }: { room: { id: string; slug: string; name: string; category: string; description: string; coverImage: string; isPublished: boolean } }) {
+export function UpdatePrivateRoomForm({ room }: { room: { id: string; slug: string; name: string; description: string; coverImage: string | null; isPublished: boolean } }) {
   const [state, action, pending] = useActionState(updatePlatformRoom, initialState);
   const router = useRouter();
 
@@ -87,9 +86,8 @@ export function UpdatePrivateRoomForm({ room }: { room: { id: string; slug: stri
       <form action={action} className="platform-entry-form room-edit-form">
         <input type="hidden" name="roomId" value={room.id} />
         <label>Room name<input name="name" maxLength={80} required defaultValue={room.name} /></label>
-        <label>Category<input name="category" maxLength={40} required defaultValue={room.category} /></label>
         <label className="platform-entry-notes">Description<textarea name="description" maxLength={500} rows={4} defaultValue={room.description} /></label>
-        <div className="room-cover-field"><span>Room cover</span><VipRoomCoverUpload initialImage={room.coverImage} /></div>
+        <div className="room-cover-field"><span>Room cover</span><VipRoomCoverUpload initialImage={room.coverImage ?? ""} /></div>
         <label className="room-publish-toggle"><span>Room availability</span><span><input type="checkbox" name="isPublished" defaultChecked={room.isPublished} /> Published and available to members</span></label>
         <div className="room-editor-actions"><button className="dash-primary-button" type="submit" disabled={pending}>{pending ? "Saving…" : "Save changes"}</button></div>
       </form>
@@ -101,8 +99,6 @@ export function UpdatePrivateRoomForm({ room }: { room: { id: string; slug: stri
 export function DeletePrivateRoomForm({ roomId, roomName, blockers }: { roomId: string; roomName: string; blockers: DeletionBlockers }) {
   const [state, action, pending] = useActionState(deletePlatformRoom, initialState);
   const router = useRouter();
-  const hasHistory = blockers.assignments > 0 || blockers.transactions > 0 || blockers.posts > 0;
-
   useEffect(() => {
     if (state.success) router.replace("/dashboard/rooms");
   }, [router, state.success]);
@@ -110,10 +106,10 @@ export function DeletePrivateRoomForm({ roomId, roomName, blockers }: { roomId: 
   return (
     <section className="dash-panel room-delete-panel">
       <div className="dash-section-head"><div><h2>Delete room</h2><p>Room history is protected from deletion.</p></div></div>
-      {hasHistory ? <p className="room-delete-note">This room has {blockers.assignments} assignments, {blockers.posts} posts, and {blockers.transactions} financial transactions. Preserve the history by leaving the room in place.</p> : <form action={action} onSubmit={(event) => { if (!window.confirm(`Permanently delete ${roomName}?`)) event.preventDefault(); }}>
+      <p className="room-delete-note">Deleting this room also removes {blockers.assignments} access grants and {blockers.posts} posts with their attachments.</p><form action={action} onSubmit={(event) => { if (!window.confirm(`Permanently delete ${roomName}?`)) event.preventDefault(); }}>
         <input type="hidden" name="roomId" value={roomId} />
         <button className="room-delete-button" type="submit" disabled={pending}>{pending ? "Deleting…" : `Delete ${roomName}`}</button>
-      </form>}
+      </form>
       <ActionMessage state={state} />
     </section>
   );

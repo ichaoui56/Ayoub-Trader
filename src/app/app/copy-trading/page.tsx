@@ -1,6 +1,6 @@
-import { getCustomerAppData } from "../../../server/platform-queries";
-import { CustomerCopyTradingPage } from "../../../components/CustomerPages";
+import { getCustomerCopyTradingData } from "../../../server/copy-trading-queries";
+import CopyTradingCustomerPage from "../../../components/CopyTradingCustomerPage";
 
-export default async function CustomerCopyTradingRoute() {
-  return <CustomerCopyTradingPage data={await getCustomerAppData()} />;
+export default async function CopyTradingPage() {
+  return <CopyTradingCustomerPage data={await getCustomerCopyTradingData()} />;
 }

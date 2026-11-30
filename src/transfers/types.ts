@@ -79,7 +79,7 @@ export type TransferDashboardData = {
 
 export type TransferDashboardUser = {
   username: string;
-  role: "ADMIN" | "STAFF";
+  role: "ADMIN" | "CUSTOMER";
 };
 
 export type TransferRequestInput = {

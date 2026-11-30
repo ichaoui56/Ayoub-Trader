@@ -1,14 +1,14 @@
 "use client";
 
 import { useActionState } from "react";
-import { updateVipProfile, type VipProfileActionState } from "../server/vip-actions";
+import { updateCustomerProfile, type CustomerProfileActionState } from "../server/customer-account-actions";
 
-const initialState: VipProfileActionState = { success: false, message: "" };
+const initialState: CustomerProfileActionState = { success: false, message: "" };
 const inputClass = "mt-2 min-h-11 w-full border border-[#172019]/15 bg-white px-3 text-sm outline-none focus:border-[#087a2f] focus:ring-2 focus:ring-[#087a2f]/10";
 const labelClass = "block text-xs font-semibold text-[#465248]";
 
 export default function VipProfileForm({ name, phone }: { name: string; phone: string }) {
-  const [state, action, pending] = useActionState(updateVipProfile, initialState);
+  const [state, action, pending] = useActionState(updateCustomerProfile, initialState);
   return <form action={action} className="space-y-5">
     <div className="grid gap-4 sm:grid-cols-2">
       <label className={labelClass}>Full name<input className={inputClass} name="name" defaultValue={name} maxLength={120} required /></label>

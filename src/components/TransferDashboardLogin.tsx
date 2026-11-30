@@ -41,7 +41,7 @@ export default function TransferDashboardLogin() {
         <Logo href="/" className="mb-10" />
         <p className="transfer-eyebrow">Private operations space</p>
         <h1>Welcome<br /><span>back.</span></h1>
-        <p className="transfer-login__intro">Sign in to review trading applications, recurring coaching schedules, and manually verified payments.</p>
+        <p className="transfer-login__intro">Sign in to review private-room applications and manually verified payments.</p>
         <form onSubmit={submit}>
           <label htmlFor="transfer-admin-username">Username</label>
           <input

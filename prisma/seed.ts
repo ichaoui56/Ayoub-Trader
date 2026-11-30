@@ -1,19 +1,7 @@
 import { randomBytes, scrypt as scryptCallback } from "node:crypto";
-import { PrismaClient, PrivateRoomRequestStatus, VipBrokerOption, VipMembershipStatus, UserRole } from "@prisma/client";
+import { MembershipStatus, PrismaClient, UserRole } from "@prisma/client";
 
 const prisma = new PrismaClient();
-const vipSeedSettings = {
-  brokerName: process.env.VIP_BROKER_NAME ?? "Ayoub Trader Broker",
-  brokerLogo: process.env.VIP_BROKER_LOGO_URL ?? "",
-  brokerReferralUrl: process.env.AYOUB_BROKER_REFERRAL_URL ?? "",
-  depositRequirements: process.env.VIP_DEPOSIT_REQUIREMENTS ?? "Complete the broker deposit required for VIP eligibility. Keep your confirmation screenshot for WhatsApp verification.",
-  whatsappNumber: process.env.AYOUB_WHATSAPP_NUMBER ?? process.env.NEXT_PUBLIC_WHATSAPP_NUMBER ?? "",
-  ownBrokerPrice: "80",
-  ownBrokerCurrency: "USD",
-  ownBrokerPaymentInstructions: process.env.VIP_OWN_BROKER_PAYMENT_INSTRUCTIONS ?? "",
-  membershipDurationMonths: "2",
-  supportEmail: process.env.VIP_SUPPORT_EMAIL ?? process.env.CONTACT_EMAIL ?? "",
-};
 
 async function hashPassword(password: string) {
   const salt = randomBytes(16).toString("hex");
@@ -28,7 +16,8 @@ async function hashPassword(password: string) {
 
 async function seed() {
   const adminUsername = (process.env.TRANSFER_ADMIN_USERNAME ?? "admin").trim().toLowerCase();
-  const adminEmail = process.env.TRANSFER_ADMIN_EMAIL?.trim().toLowerCase() || undefined;
+  const adminEmail = (process.env.TRANSFER_ADMIN_EMAIL ?? `${adminUsername}@example.invalid`).trim().toLowerCase();
+  const adminPhone = (process.env.TRANSFER_ADMIN_PHONE ?? "+10000000000").trim();
   const adminPassword = process.env.TRANSFER_ADMIN_PASSWORD;
   if (adminUsername.length === 0 || adminUsername.length > 100) {
     throw new Error("TRANSFER_ADMIN_USERNAME must be between 1 and 100 characters.");
@@ -36,9 +25,10 @@ async function seed() {
   if (adminPassword && adminPassword.length < 8) {
     throw new Error("TRANSFER_ADMIN_PASSWORD must be at least 8 characters.");
   }
-  if (adminEmail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(adminEmail)) {
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(adminEmail)) {
     throw new Error("TRANSFER_ADMIN_EMAIL must be a valid email address.");
   }
+  if (!/^\+[1-9]\d{7,14}$/.test(adminPhone)) throw new Error("TRANSFER_ADMIN_PHONE must use E.164 format.");
   const adminPasswordHash = adminPassword ? await hashPassword(adminPassword) : null;
 
   const demoPassword = process.env.VIP_DEMO_PASSWORD ?? "TraderDemo123!";
@@ -51,112 +41,56 @@ async function seed() {
     if (adminPasswordHash) {
       await transaction.user.upsert({
         where: { username: adminUsername },
-        update: { passwordHash: adminPasswordHash, ...(adminEmail ? { email: adminEmail } : {}), role: UserRole.ADMIN, isActive: true },
-        create: { username: adminUsername, email: adminEmail, passwordHash: adminPasswordHash, role: UserRole.ADMIN },
+        update: { passwordHash: adminPasswordHash, email: adminEmail, phone: adminPhone, role: UserRole.ADMIN, isActive: true },
+        create: { username: adminUsername, email: adminEmail, phone: adminPhone, firstName: "Dashboard", lastName: "Admin", passwordHash: adminPasswordHash, role: UserRole.ADMIN },
       });
     }
     for (const room of [
-      { slug: "vip", name: "VIP Room", category: "VIP", description: "Private market analysis and member updates." },
-      { slug: "pro", name: "Pro Room", category: "Pro", description: "Structured trading ideas for Pro members." },
-      { slug: "standard", name: "Standard Room", category: "Standard", description: "Market education and community updates." },
+      { slug: "vip", name: "VIP Room", description: "Private market analysis and member updates." },
+      { slug: "pro", name: "Pro Room", description: "Structured trading ideas for Pro members." },
+      { slug: "standard", name: "Standard Room", description: "Market education and community updates." },
     ]) {
-      await transaction.vipRoom.upsert({
+      await transaction.room.upsert({
         where: { slug: room.slug },
         create: { ...room, isPublished: true },
         update: {},
       });
     }
-    for (const [key, value] of Object.entries(vipSeedSettings)) {
-      await transaction.vipPlatformSetting.upsert({
-        where: { key },
-        create: { key, value },
-        update: {},
-      });
-    }
 
     const demoTraders = [
-      { name: "Adam El Mansouri", phone: "+212600000001", email: "adam.trader@example.com", username: "adam.trader", roomSlug: "vip" },
-      { name: "Sara Benali", phone: "+212600000002", email: "sara.trader@example.com", username: "sara.trader", roomSlug: "pro" },
-      { name: "Yassine Amrani", phone: "+212600000003", email: "yassine.trader@example.com", username: "yassine.trader", roomSlug: "standard" },
+      { firstName: "Adam", lastName: "El Mansouri", phone: "+212600000001", email: "adam.trader@example.com", username: "adam.trader", roomSlug: "vip" },
+      { firstName: "Sara", lastName: "Benali", phone: "+212600000002", email: "sara.trader@example.com", username: "sara.trader", roomSlug: "pro" },
+      { firstName: "Yassine", lastName: "Amrani", phone: "+212600000003", email: "yassine.trader@example.com", username: "yassine.trader", roomSlug: "standard" },
     ];
 
     for (const trader of demoTraders) {
-      const customer = await transaction.tradingCustomer.upsert({
-        where: { phone: trader.phone },
-        create: { name: trader.name, phone: trader.phone, email: trader.email },
-        update: { name: trader.name, email: trader.email },
+      const customer = await transaction.user.upsert({
+        where: { username: trader.username },
+        create: { role: UserRole.CUSTOMER, username: trader.username, email: trader.email, phone: trader.phone, firstName: trader.firstName, lastName: trader.lastName, passwordHash: demoPasswordHash },
+        update: { email: trader.email, phone: trader.phone, firstName: trader.firstName, lastName: trader.lastName, passwordHash: demoPasswordHash, isActive: true },
+        select: { id: true },
       });
-
-      await transaction.tradingCustomerAccount.upsert({
-        where: { customerId: customer.id },
-        create: {
-          customerId: customer.id,
-          username: trader.username,
-          email: trader.email,
-          passwordHash: demoPasswordHash,
-          emailVerifiedAt: new Date(),
-        },
-        update: {
-          username: trader.username,
-          email: trader.email,
-          passwordHash: demoPasswordHash,
-          emailVerifiedAt: new Date(),
-          failedLoginCount: 0,
-          lockedUntil: null,
-        },
-      });
-
-      let application = await transaction.privateRoomRequest.findFirst({
-        where: { customerId: customer.id },
-        orderBy: { createdAt: "desc" },
-      });
-      if (!application) {
-        application = await transaction.privateRoomRequest.create({
-          data: {
-            customerId: customer.id,
-            status: PrivateRoomRequestStatus.VIP_ACTIVE,
-            brokerOption: VipBrokerOption.OUR_BROKER,
-            depositVerifiedAt: new Date(),
-            vipGrantedAt: new Date(),
-            vipExpiresAt: new Date(Date.now() + 180 * 24 * 60 * 60 * 1000),
-          },
-        });
-      }
-
       const startsAt = new Date();
       const expiresAt = new Date(Date.now() + 180 * 24 * 60 * 60 * 1000);
-      const membership = await transaction.vipMembership.upsert({
-        where: { applicationId: application.id },
-        create: {
-          customerId: customer.id,
-          applicationId: application.id,
-          brokerOption: VipBrokerOption.OUR_BROKER,
-          status: VipMembershipStatus.ACTIVE,
-          startsAt,
-          expiresAt,
-        },
-        update: { status: VipMembershipStatus.ACTIVE, startsAt, expiresAt },
-      });
-
-      const room = await transaction.vipRoom.findUnique({ where: { slug: trader.roomSlug } });
+      const membership = await transaction.membership.findFirst({ where: { userId: customer.id, status: MembershipStatus.ACTIVE, expiresAt: { gt: startsAt } }, orderBy: { expiresAt: "desc" } })
+        ?? await transaction.membership.create({ data: { userId: customer.id, status: MembershipStatus.ACTIVE, startsAt, expiresAt } });
+      const room = await transaction.room.findUnique({ where: { slug: trader.roomSlug } });
       if (room) {
-        await transaction.vipRoomAssignment.upsert({
-          where: { membershipId_roomId: { membershipId: membership.id, roomId: room.id } },
-          create: { customerId: customer.id, membershipId: membership.id, roomId: room.id },
-          update: { revokedAt: null },
+        await transaction.roomAccess.upsert({
+          where: { userId_roomId: { userId: customer.id, roomId: room.id } },
+          create: { userId: customer.id, roomId: room.id },
+          update: {},
         });
       }
     }
   }, { timeout: 15_000 });
 
-  const [adminCount, vipSettings, demoCustomerCount] = await Promise.all([
+  const [adminCount, demoCustomerCount] = await Promise.all([
     prisma.user.count({ where: { username: adminUsername, role: UserRole.ADMIN } }),
-    prisma.vipPlatformSetting.count(),
-    prisma.tradingCustomer.count({ where: { phone: { in: ["+212600000001", "+212600000002", "+212600000003"] } } }),
+    prisma.user.count({ where: { username: { in: ["adam.trader", "sara.trader", "yassine.trader"] }, role: UserRole.CUSTOMER } }),
   ]);
 
   console.log("Database seed complete (existing records preserved):");
-  console.log(`VIP platform settings: ${vipSettings}`);
   console.log(`Demo trading customers: ${demoCustomerCount}`);
   console.log(`Admin user: ${adminCount ? "present" : adminPasswordHash ? "not seeded" : "skipped (set TRANSFER_ADMIN_PASSWORD to seed)"}`);
 }

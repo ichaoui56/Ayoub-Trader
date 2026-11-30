@@ -1,262 +1,292 @@
 "use server";
 
-import { CopyTradingStatus, Prisma, VipBrokerOption } from "@prisma/client";
+import "server-only";
+
+import { createCipheriv, createDecipheriv, createHash, randomBytes } from "node:crypto";
 import { revalidatePath } from "next/cache";
+import { z } from "zod";
+import { CopyTradingStatus, CopyTradingType } from "@prisma/client";
 import { getActiveAdmin } from "./dashboard-auth";
+import { getVipClient } from "./vip-auth";
 import { prisma } from "./prisma";
 
-function field(formData: FormData, key: string, label: string, maxLength = 200) {
-  const value = formData.get(key);
-  if (typeof value !== "string") throw new Error(`${label} is required.`);
-  const cleaned = value.trim();
-  if (!cleaned || cleaned.length > maxLength) throw new Error(`${label} is invalid.`);
-  return cleaned;
-}
-
-function optionalField(formData: FormData, key: string, maxLength = 500) {
-  const value = formData.get(key);
-  return typeof value === "string" && value.trim() ? value.trim().slice(0, maxLength) : null;
+async function requireCustomer() {
+  const client = await getVipClient();
+  if (!client) throw new Error("Sign in required.");
+  return client;
 }
 
 async function requireAdmin() {
   const admin = await getActiveAdmin();
-  if (!admin) throw new Error("Only an active administrator can manage Copy Trading.");
+  if (!admin) throw new Error("Administrator access required.");
   return admin;
 }
 
-function refresh(applicationId?: string) {
-  revalidatePath("/dashboard/copy-trading");
-  revalidatePath("/dashboard/users");
+function encryptionKey() {
+  const secret = process.env.COPY_TRADING_KEY ?? process.env.TRANSFER_DASHBOARD_SECRET;
+  if (!secret || secret.length < 32) throw new Error("Set COPY_TRADING_KEY to a random secret of at least 32 characters.");
+  return createHash("sha256").update(secret).digest();
+}
+
+function encryptAccessKey(value: string) {
+  const iv = randomBytes(12);
+  const cipher = createCipheriv("aes-256-gcm", encryptionKey(), iv);
+  const encrypted = Buffer.concat([cipher.update(value, "utf8"), cipher.final()]);
+  const tag = cipher.getAuthTag();
+  return `aesgcm$${iv.toString("base64")}$${tag.toString("base64")}$${encrypted.toString("base64")}`;
+}
+
+function decryptAccessKey(value: string) {
+  const [algorithm, ivPart, tagPart, encryptedPart, extra] = value.split("$");
+  if (algorithm !== "aesgcm" || !ivPart || !tagPart || !encryptedPart || extra) throw new Error("Stored Access Key cannot be read.");
+  const decipher = createDecipheriv("aes-256-gcm", encryptionKey(), Buffer.from(ivPart, "base64"));
+  decipher.setAuthTag(Buffer.from(tagPart, "base64"));
+  return Buffer.concat([decipher.update(Buffer.from(encryptedPart, "base64")), decipher.final()]).toString("utf8");
+}
+
+const ourBrokerSchema = z.object({ proofImage: z.string().trim().max(2_000).optional() });
+
+export async function submitOurBrokerApplication(formData: FormData) {
+  const client = await requireCustomer();
+  const parsed = ourBrokerSchema.safeParse({ proofImage: String(formData.get("proofImage") ?? "").trim() || undefined });
+  if (!parsed.success) return { ok: false, errors: parsed.error.flatten().fieldErrors };
+
+  const existing = await prisma.copyTradingAccount.findUnique({ where: { userId: client.id } });
+  if (existing) return { ok: false, errors: { form: ["A Copy Trading account already exists for this customer."] } };
+
+  await prisma.copyTradingAccount.create({
+    data: {
+      userId: client.id,
+      type: CopyTradingType.OUR_BROKER,
+      status: CopyTradingStatus.PENDING,
+      proofImage: parsed.data.proofImage,
+      submittedAt: new Date(),
+    },
+  });
   revalidatePath("/app/copy-trading");
-  revalidatePath("/app/rooms");
-  if (applicationId) revalidatePath(`/dashboard/copy-trading/${applicationId}`);
+  revalidatePath("/dashboard/copy-trading");
+  return { ok: true };
 }
 
-async function getMinimumBalance() {
-  const setting = await prisma.vipPlatformSetting.findUnique({ where: { key: "copyTradingMinimumBalance" }, select: { value: true } });
-  const minimum = Number(setting?.value ?? "20");
-  if (!Number.isFinite(minimum) || minimum < 0) throw new Error("The configured minimum balance is invalid.");
-  return new Prisma.Decimal(minimum);
-}
+const yourBrokerSchema = z.object({
+  brokerName: z.string().trim().min(1, "Enter your broker name.").max(120),
+  accountLogin: z.string().trim().min(1, "Enter your trading account login.").max(120),
+  tradingServer: z.string().trim().min(1, "Enter your trading server.").max(120),
+  accessKey: z.string().trim().min(1, "Enter your access key.").max(500),
+  confirmed: z.literal("on", { error: "Confirm that the information is correct." }),
+});
 
-function addCalendarMonths(date: Date, count: number) {
-  const result = new Date(date);
-  const day = result.getDate();
-  result.setDate(1);
-  result.setMonth(result.getMonth() + count);
-  const endOfMonth = new Date(result.getFullYear(), result.getMonth() + 1, 0).getDate();
-  result.setDate(Math.min(day, endOfMonth));
-  return result;
-}
-
-export async function markCopyTradingUnderReview(formData: FormData) {
-  const admin = await requireAdmin();
-  const id = field(formData, "id", "Application", 40);
-  const application = await prisma.copyTradingApplication.findUnique({ where: { id }, select: { id: true, status: true, customerId: true } });
-  if (!application || (application.status !== CopyTradingStatus.PENDING && application.status !== CopyTradingStatus.NEW)) {
-    throw new Error("Only a pending application can be moved to review.");
-  }
-  await prisma.$transaction(async (transaction) => {
-    await transaction.copyTradingApplication.update({ where: { id }, data: { status: CopyTradingStatus.UNDER_REVIEW, reviewedAt: new Date() } });
-    await transaction.vipNotification.create({ data: { customerId: application.customerId, title: "Copy Trading under review", message: "Your Copy Trading application is now under manual review." } });
-    await transaction.vipAuditLog.create({ data: { actorId: admin.id, action: "COPY_TRADING_UNDER_REVIEW", subjectId: id, details: {} } });
+export async function submitYourBrokerApplication(formData: FormData) {
+  const client = await requireCustomer();
+  const parsed = yourBrokerSchema.safeParse({
+    brokerName: String(formData.get("brokerName") ?? ""),
+    accountLogin: String(formData.get("accountLogin") ?? ""),
+    tradingServer: String(formData.get("tradingServer") ?? ""),
+    accessKey: String(formData.get("accessKey") ?? ""),
+    confirmed: String(formData.get("confirmed") ?? ""),
   });
-  refresh(id);
-}
+  if (!parsed.success) return { ok: false, errors: parsed.error.flatten().fieldErrors };
 
-export async function recordCopyTradingBalanceVerification(formData: FormData) {
-  const admin = await requireAdmin();
-  const id = field(formData, "id", "Application", 40);
-  const rawBalance = field(formData, "verifiedBalance", "Verified balance", 20);
-  const balance = Number(rawBalance);
-  if (!Number.isFinite(balance) || balance < 0 || balance > 100_000_000) throw new Error("Enter a valid manually verified account balance.");
-  const overrideRequested = formData.get("overrideApproval") === "on";
-  const overrideReason = optionalField(formData, "overrideReason", 500);
-  if (overrideRequested && !overrideReason) throw new Error("A mandatory reason is required for a balance override.");
+  const existing = await prisma.copyTradingAccount.findUnique({ where: { userId: client.id } });
+  if (existing) return { ok: false, errors: { form: ["A Copy Trading account already exists for this customer."] } };
 
-  const application = await prisma.copyTradingApplication.findUnique({ where: { id }, select: { id: true, status: true } });
-  if (!application || application.status === CopyTradingStatus.APPROVED || application.status === CopyTradingStatus.ACTIVE || application.status === CopyTradingStatus.REJECTED) {
-    throw new Error("This application cannot be balance-verified in its current status.");
-  }
-  const minimum = await getMinimumBalance();
-  await prisma.$transaction(async (transaction) => {
-    await transaction.copyTradingApplication.update({
-      where: { id },
-      data: {
-        status: application.status === CopyTradingStatus.PENDING ? CopyTradingStatus.UNDER_REVIEW : application.status,
-        verifiedBalance: new Prisma.Decimal(balance),
-        balanceVerifiedAt: new Date(),
-        balanceVerifiedById: admin.id,
-        minimumBalanceRequired: minimum,
-        overrideReason: overrideRequested ? overrideReason : null,
-        overrideById: overrideRequested ? admin.id : null,
-        adminNotes: optionalField(formData, "adminNotes", 1000),
-        reviewedAt: application.status === CopyTradingStatus.PENDING ? new Date() : undefined,
-      },
-    });
-    await transaction.vipAuditLog.create({
-      data: { actorId: admin.id, action: "COPY_TRADING_BALANCE_VERIFIED", subjectId: id, details: { verifiedBalance: balance, minimumBalance: Number(minimum), override: overrideRequested, overrideReason: overrideRequested ? overrideReason : null } },
-    });
+  await prisma.copyTradingAccount.create({
+    data: {
+      userId: client.id,
+      type: CopyTradingType.YOUR_BROKER,
+      status: CopyTradingStatus.PENDING,
+      brokerName: parsed.data.brokerName,
+      accountLogin: parsed.data.accountLogin,
+      serverName: parsed.data.tradingServer,
+      accessKey: encryptAccessKey(parsed.data.accessKey),
+      submittedAt: new Date(),
+    },
   });
-  refresh(id);
+  revalidatePath("/app/copy-trading");
+  revalidatePath("/dashboard/copy-trading");
+  return { ok: true };
 }
 
-export async function approveCopyTradingApplication(formData: FormData) {
-  const admin = await requireAdmin();
-  const id = field(formData, "id", "Application", 40);
-  const roomIds = formData.getAll("roomIds").map((value) => typeof value === "string" ? value.trim() : "");
-  if (!roomIds.length || roomIds.length > 100 || roomIds.some((roomId) => !roomId || roomId.length > 40) || new Set(roomIds).size !== roomIds.length) {
-    throw new Error("Select one or more valid Private Rooms before approving.");
-  }
-  const minimum = await getMinimumBalance();
-
-  const approved = await prisma.$transaction(async (transaction) => {
-    const application = await transaction.copyTradingApplication.findUnique({
-      where: { id },
-      include: { customer: { select: { id: true, name: true } } },
-    });
-    if (!application) throw new Error("This Copy Trading application no longer exists.");
-    if (application.status === CopyTradingStatus.APPROVED || application.status === CopyTradingStatus.ACTIVE || application.status === CopyTradingStatus.REJECTED) {
-      throw new Error("This application has already reached a final status.");
-    }
-    if (!application.balanceVerifiedAt || !application.verifiedBalance) {
-      throw new Error("Record and verify the account balance before approval.");
-    }
-
-    const snapshotMinimum = application.minimumBalanceRequired ?? minimum;
-    if (Number(application.verifiedBalance) < Number(snapshotMinimum) && !application.overrideById) {
-      throw new Error("The verified balance is below the minimum. An authorized balance override is required.");
-    }
-
-    const rooms = await transaction.vipRoom.findMany({ where: { id: { in: roomIds }, isPublished: true }, select: { id: true, name: true, slug: true } });
-    if (rooms.length !== roomIds.length) throw new Error("One or more selected Private Rooms are no longer available.");
-
-    const now = new Date();
-    const expiresAt = addCalendarMonths(now, 2);
-    await transaction.copyTradingApplication.update({
-      where: { id },
-      data: { status: CopyTradingStatus.APPROVED, approvedAt: now, approvedById: admin.id, activatedAt: now },
-    });
-    const membership = await transaction.vipMembership.create({
-      data: {
-        customerId: application.customerId,
-        copyTradingApplicationId: id,
-        brokerOption: VipBrokerOption.OUR_BROKER,
-        startsAt: now,
-        expiresAt,
-        activatedById: admin.id,
-      },
-    });
-    await transaction.vipRoomAssignment.createMany({
-      data: rooms.map((room) => ({ customerId: application.customerId, membershipId: membership.id, roomId: room.id })),
-    });
-
-    await transaction.vipNotification.create({
-      data: { customerId: application.customerId, title: "Copy Trading approved", message: `Your Copy Trading account is active, with two months of membership and access to: ${rooms.map((room) => room.name).join(", ")}.` },
-    });
-    await transaction.vipAuditLog.create({
-      data: { actorId: admin.id, action: "COPY_TRADING_APPROVED_MEMBERSHIP_GRANTED", subjectId: id, details: { customerId: application.customerId, membershipId: membership.id, verifiedBalance: Number(application.verifiedBalance), minimumBalance: Number(snapshotMinimum), roomIds: rooms.map((room) => room.id), roomCount: rooms.length, membershipExpiresAt: expiresAt.toISOString(), override: Boolean(application.overrideById) } },
-    });
-    return { customerId: application.customerId, roomSlugs: rooms.map((room) => room.slug) };
-  });
-  refresh(id);
-  revalidatePath(`/dashboard/users/${approved.customerId}`);
-  revalidatePath("/app");
-  for (const slug of approved.roomSlugs) revalidatePath(`/dashboard/rooms/${slug}`);
-}
-
-export async function rejectCopyTradingApplication(formData: FormData) {
-  const admin = await requireAdmin();
-  const id = field(formData, "id", "Application", 40);
-  const reason = field(formData, "rejectionReason", "Rejection reason", 1000);
-  await prisma.$transaction(async (transaction) => {
-    const application = await transaction.copyTradingApplication.findUnique({ where: { id }, select: { id: true, customerId: true, status: true } });
-    if (!application) throw new Error("This application no longer exists.");
-    if (application.status === CopyTradingStatus.APPROVED || application.status === CopyTradingStatus.ACTIVE) throw new Error("Approved Copy Trading accounts must be deactivated rather than rejected.");
-    await transaction.copyTradingApplication.update({ where: { id }, data: { status: CopyTradingStatus.REJECTED, rejectedAt: new Date(), rejectionReason: reason } });
-    await transaction.vipNotification.create({ data: { customerId: application.customerId, title: "Copy Trading application rejected", message: `Your Copy Trading application was rejected. Reason: ${reason}` } });
-    await transaction.vipAuditLog.create({ data: { actorId: admin.id, action: "COPY_TRADING_REJECTED", subjectId: id, details: { reason } } });
-  });
-  refresh(id);
-}
-
-export async function deactivateCopyTradingApplication(formData: FormData) {
-  const admin = await requireAdmin();
-  const id = field(formData, "id", "Application", 40);
-  const reason = optionalField(formData, "deactivationReason", 500);
-  await prisma.$transaction(async (transaction) => {
-    const application = await transaction.copyTradingApplication.findUnique({ where: { id }, select: { id: true, customerId: true, status: true } });
-    if (!application || (application.status !== CopyTradingStatus.APPROVED && application.status !== CopyTradingStatus.ACTIVE && application.status !== CopyTradingStatus.AUTHORIZED)) throw new Error("Only an approved account can be deactivated.");
-    await transaction.copyTradingApplication.update({ where: { id }, data: { status: CopyTradingStatus.PAUSED, adminNotes: reason } });
-    await transaction.copyTradingRoomEntitlement.updateMany({ where: { applicationId: id, revokedAt: null }, data: { revokedAt: new Date() } });
-    await transaction.vipMembership.updateMany({ where: { copyTradingApplicationId: id, status: "ACTIVE" }, data: { status: "SUSPENDED" } });
-    await transaction.vipNotification.create({ data: { customerId: application.customerId, title: "Copy Trading account paused", message: reason ? `Copy Trading access was paused. Reason: ${reason}` : "Your Copy Trading account was paused by an administrator." } });
-    await transaction.vipAuditLog.create({ data: { actorId: admin.id, action: "COPY_TRADING_DEACTIVATED_FREE_ROOMS_REVOKED", subjectId: id, details: { reason } } });
-  });
-  refresh(id);
-}
-
-export async function resumeCopyTradingApplication(formData: FormData) {
-  const admin = await requireAdmin();
-  const id = field(formData, "id", "Application", 40);
-  await prisma.$transaction(async (transaction) => {
-    const application = await transaction.copyTradingApplication.findUnique({
-      where: { id },
-      select: { id: true, customerId: true, status: true, activatedAt: true },
-    });
-    if (!application || application.status !== CopyTradingStatus.PAUSED) {
-      throw new Error("Only a paused Copy Trading account can be resumed.");
-    }
-
-    const now = new Date();
-    await transaction.copyTradingApplication.update({
-      where: { id },
-      data: { status: CopyTradingStatus.ACTIVE, activatedAt: application.activatedAt ?? now },
-    });
-
-    const membership = await transaction.vipMembership.findUnique({ where: { copyTradingApplicationId: id }, select: { id: true, expiresAt: true } });
-    let roomCount = 0;
-    if (membership) {
-      const membershipStatus = membership.expiresAt > now ? "ACTIVE" : "EXPIRED";
-      await transaction.vipMembership.update({ where: { id: membership.id }, data: { status: membershipStatus } });
-      if (membershipStatus === "ACTIVE") {
-        roomCount = await transaction.vipRoomAssignment.count({ where: { membershipId: membership.id, revokedAt: null } });
-      }
-    } else {
-      const rooms = await transaction.vipRoom.findMany({ where: { isPublished: true }, select: { id: true } });
-      await Promise.all(rooms.map((room) => transaction.copyTradingRoomEntitlement.upsert({
-        where: { customerId_roomId: { customerId: application.customerId, roomId: room.id } },
-        update: { applicationId: id, revokedAt: null, grantedAt: now },
-        create: { customerId: application.customerId, roomId: room.id, applicationId: id, grantedAt: now },
-      })));
-      roomCount = rooms.length;
-    }
-
-    await transaction.vipNotification.create({
-      data: { customerId: application.customerId, title: "Copy Trading access resumed", message: "Your Copy Trading access has been restored." },
-    });
-    await transaction.vipAuditLog.create({
-      data: { actorId: admin.id, action: "COPY_TRADING_RESUMED_ACCESS_RESTORED", subjectId: id, details: { customerId: application.customerId, roomCount } },
-    });
-  });
-  refresh(id);
-}
+const settingsSchema = z.object({
+  brokerUrl: z.string().trim().url("Enter a valid affiliate URL.").or(z.literal("")),
+  whatsappUrl: z.string().trim().url("Enter a valid WhatsApp URL.").or(z.literal("")),
+  minBalanceRequired: z.coerce.number().finite().nonnegative(),
+});
 
 export async function updateCopyTradingSettings(formData: FormData) {
   await requireAdmin();
-  const minimum = Number(field(formData, "minimumBalance", "Minimum balance", 20));
-  if (!Number.isFinite(minimum) || minimum < 0 || minimum > 100_000_000) throw new Error("Enter a valid minimum balance.");
-  const brokerReferralUrl = optionalField(formData, "brokerReferralUrl", 500) ?? "";
-  if (brokerReferralUrl && new URL(brokerReferralUrl).protocol !== "https:") throw new Error("The broker referral URL must use HTTPS.");
-  const promo = optionalField(formData, "brokerPromo", 1000) ?? "";
-  const whatsapp = optionalField(formData, "whatsappNumber", 40) ?? "";
-  const entries: Array<[string, string]> = [
-    ["copyTradingMinimumBalance", String(minimum)],
-    ["brokerReferralUrl", brokerReferralUrl],
-    ["copyTradingBrokerPromo", promo],
-    ["whatsappNumber", whatsapp],
-    ["copyTradingApplicationsEnabled", formData.get("applicationsEnabled") === "on" ? "true" : "false"],
-  ];
-  await prisma.$transaction(entries.map(([key, value]) => prisma.vipPlatformSetting.upsert({ where: { key }, update: { value }, create: { key, value } })));
-  refresh();
+  const parsed = settingsSchema.safeParse({
+    brokerUrl: String(formData.get("brokerUrl") ?? ""),
+    whatsappUrl: String(formData.get("whatsappUrl") ?? ""),
+    minBalanceRequired: String(formData.get("minBalanceRequired") ?? "200"),
+  });
+  if (!parsed.success) return { ok: false, errors: parsed.error.flatten().fieldErrors };
+
+  await prisma.copyTradingSettings.upsert({
+    where: { id: "default" },
+    create: { id: "default", ...parsed.data },
+    update: parsed.data,
+  });
+  revalidatePath("/app/copy-trading");
+  revalidatePath("/dashboard/copy-trading");
+  return { ok: true };
+}
+
+export async function revealCustomerCopyTradingAccessKey(accountId: string) {
+  const customer = await requireCustomer();
+  const account = await prisma.copyTradingAccount.findFirst({
+    where: { id: accountId, userId: customer.id, type: CopyTradingType.YOUR_BROKER },
+  });
+  if (!account?.accessKey) throw new Error("Access Key not found.");
+  return { accessKey: decryptAccessKey(account.accessKey) };
+}
+
+export async function revealCopyTradingAccessKey(accountId: string) {
+  await requireAdmin();
+  const account = await prisma.copyTradingAccount.findFirst({
+    where: { id: accountId, type: CopyTradingType.YOUR_BROKER },
+  });
+  if (!account?.accessKey) throw new Error("Access Key not found.");
+
+  return { accessKey: decryptAccessKey(account.accessKey) };
+}
+
+function activationExpiration(base: Date, durationMonths: number) {
+  const result = new Date(base);
+  result.setMonth(result.getMonth() + durationMonths);
+  return result;
+}
+
+const durationSchema = z.number().int().min(1).max(60);
+
+export async function reviewCopyTradingAccount(accountId: string, action: "approve" | "reject" | "activate" | "suspend" | "reactivate" | "extend", adminNote = "", verifiedBalance?: number, durationMonths = 1) {
+  const admin = await requireAdmin();
+  const account = await prisma.copyTradingAccount.findUnique({ where: { id: accountId }, include: { user: true } });
+  if (!account) throw new Error("Copy Trading account not found.");
+
+  const now = new Date();
+  const parsedDuration = durationSchema.safeParse(durationMonths);
+  if (action !== "reject" && action !== "suspend" && !parsedDuration.success) {
+    throw new Error("Choose an activation duration between 1 and 60 months.");
+  }
+  const duration = parsedDuration.success ? parsedDuration.data : 1;
+
+  let status: CopyTradingStatus;
+  let expiresAt: Date | null | undefined;
+  if (action === "reject") status = CopyTradingStatus.REJECTED;
+  else if (action === "suspend") status = CopyTradingStatus.SUSPENDED;
+  else status = CopyTradingStatus.APPROVED;
+
+  if (action === "approve" || action === "activate") {
+    expiresAt = activationExpiration(now, duration);
+  } else if (action === "reactivate") {
+    expiresAt = activationExpiration(now, duration);
+  } else if (action === "extend") {
+    const base = account.expiresAt && account.expiresAt > now ? account.expiresAt : now;
+    expiresAt = activationExpiration(base, duration);
+  }
+
+  await prisma.$transaction(async (tx) => {
+    await tx.copyTradingAccount.update({
+      where: { id: accountId },
+      data: {
+        status,
+        adminNote: adminNote.trim().slice(0, 2_000),
+        reviewedAt: now,
+        reviewedById: admin.id,
+        verifiedBalance: typeof verifiedBalance === "number" && Number.isFinite(verifiedBalance) ? verifiedBalance : account.verifiedBalance,
+        activatedAt: action === "approve" || action === "activate" || action === "reactivate" ? (account.activatedAt ?? now) : account.activatedAt,
+        expiresAt: expiresAt === undefined ? account.expiresAt : expiresAt,
+      },
+    });
+
+    if (action === "approve" || action === "activate" || action === "reactivate" || action === "extend") {
+      const rooms = await tx.room.findMany({ where: { isPublished: true }, select: { id: true } });
+      await Promise.all(rooms.map((room) => tx.roomAccess.upsert({
+        where: { userId_roomId: { userId: account.userId, roomId: room.id } },
+        create: { userId: account.userId, roomId: room.id, grantedById: admin.id },
+        update: {},
+      })));
+    }
+  });
+
+  revalidatePath("/app/copy-trading");
+  revalidatePath("/app/rooms");
+  revalidatePath("/dashboard/copy-trading");
+  revalidatePath("/dashboard/users");
+  return { ok: true };
+}
+
+export async function activateCustomerCopyTrading(userId: string, durationMonths = 1, adminNote = "") {
+  const admin = await requireAdmin();
+  const parsedDuration = durationSchema.safeParse(durationMonths);
+  if (!parsedDuration.success) return { ok: false, error: "Choose an activation duration between 1 and 60 months." };
+
+  const user = await prisma.user.findFirst({
+    where: { id: userId, role: "CUSTOMER", isActive: true },
+  });
+  if (!user) return { ok: false, error: "Customer not found or inactive." };
+
+  const existing = await prisma.copyTradingAccount.findUnique({ where: { userId } });
+  const now = new Date();
+  if (existing?.status === CopyTradingStatus.APPROVED && existing.expiresAt && existing.expiresAt > now) {
+    return { ok: false, error: "This customer already has active copy trading access." };
+  }
+
+  await prisma.$transaction(async (tx) => {
+    if (existing) {
+      await tx.copyTradingAccount.update({
+        where: { id: existing.id },
+        data: {
+          type: CopyTradingType.OUR_BROKER,
+          status: CopyTradingStatus.APPROVED,
+          adminNote: adminNote.trim().slice(0, 2_000),
+          reviewedAt: now,
+          reviewedById: admin.id,
+          activatedAt: now,
+          expiresAt: activationExpiration(now, parsedDuration.data),
+        },
+      });
+    } else {
+      await tx.copyTradingAccount.create({
+        data: {
+          userId,
+          type: CopyTradingType.OUR_BROKER,
+          status: CopyTradingStatus.APPROVED,
+          adminNote: adminNote.trim().slice(0, 2_000),
+          submittedAt: now,
+          reviewedAt: now,
+          reviewedById: admin.id,
+          activatedAt: now,
+          expiresAt: activationExpiration(now, parsedDuration.data),
+        },
+      });
+    }
+
+    const rooms = await tx.room.findMany({ where: { isPublished: true }, select: { id: true } });
+    await Promise.all(rooms.map((room) => tx.roomAccess.upsert({
+      where: { userId_roomId: { userId, roomId: room.id } },
+      create: { userId, roomId: room.id, grantedById: admin.id },
+      update: {},
+    })));
+  });
+
+  revalidatePath("/app/copy-trading");
+  revalidatePath("/app/rooms");
+  revalidatePath("/dashboard/copy-trading");
+  revalidatePath("/dashboard/users");
+  return { ok: true };
+}
+
+export async function markCopyTradingWhatsAppConfirmed(accountId: string) {
+  await requireAdmin();
+  const account = await prisma.copyTradingAccount.findUnique({ where: { id: accountId } });
+  if (!account) throw new Error("Copy Trading account not found.");
+  const marker = "[WhatsApp verification manually confirmed]";
+  await prisma.copyTradingAccount.update({
+    where: { id: accountId },
+    data: { adminNote: account.adminNote.includes(marker) ? account.adminNote : `${marker}\n${account.adminNote}`.trim().slice(0, 2_000) },
+  });
+  revalidatePath("/dashboard/copy-trading");
+  return { ok: true };
 }

@@ -225,3 +225,11 @@
     background: linear-gradient(100deg, #0bb66c, #1bc58b);
     color: #04291b;
 }
+
+.customer-app-shell[data-customer-theme="light"] .customer-room-conversation .customer-room-post-card>p {
+    color: #000000 !important;
+}
+
+.customer-app-shell[data-customer-theme="dark"] .customer-room-conversation .customer-room-post-card>p {
+    color: #ffffff !important;
+}

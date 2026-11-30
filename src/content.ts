@@ -29,7 +29,7 @@ export const CHAPTERS = [
     body: "Learn to prepare, define risk, and approach the market with clear rules.",
     from: 0.13, to: 0.23, pos: "left-5 right-5 bottom-24 md:right-auto md:left-[6vw] md:top-[56%] md:bottom-auto md:w-[28vw]" },
   { id: "connections", n: "02", kicker: "Broker connection", title: "Keep account access in your hands.",
-    body: "Copy trading requires broker-supported authorization. Never share a password or API key through a form or chat.",
+    body: "Keep account access protected. Never share passwords or API keys through a form or chat.",
     from: 0.26, to: 0.36, pos: "left-5 right-5 bottom-24 md:left-auto md:right-[6vw] md:top-[20%] md:bottom-auto md:w-[27vw]" },
   { id: "follow", n: "03", kicker: "Consistent coaching", title: "Reserve time for the work.",
     body: "Choose one recurring daily session time and keep it through the full coaching month.",

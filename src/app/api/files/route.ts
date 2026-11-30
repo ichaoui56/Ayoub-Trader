@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { AuthenticationError } from "pinata";
 import { getDashboardUser } from "../../../server/dashboard-auth";
+import { getVipClient } from "../../../server/vip-auth";
 import { pinata } from "../../../lib/utils/pinata";
 
 export const runtime = "nodejs";
@@ -40,17 +41,14 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: "Cross-origin uploads are not allowed." }, { status: 403 });
   }
 
-  const user = await getDashboardUser(request);
-  if (!user) {
+  const [dashboardUser, vipClient] = await Promise.all([
+    getDashboardUser(request),
+    getVipClient(),
+  ]);
+  if (!dashboardUser && !vipClient) {
     return NextResponse.json(
       { error: "Your dashboard session is missing or expired. Sign out and sign back in to upload images." },
       { status: 401 },
-    );
-  }
-  if (user.role !== "ADMIN") {
-    return NextResponse.json(
-      { error: "Only an administrator can upload site images." },
-      { status: 403 },
     );
   }
 

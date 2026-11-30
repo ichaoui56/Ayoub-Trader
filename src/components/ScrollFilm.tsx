@@ -25,9 +25,9 @@ function HeroCopy({ opacity = 1 }: { opacity?: number }) {
         <span className="block whitespace-nowrap text-signal">{t("Stay disciplined.")}</span>
       </h2>
       <p className="mt-5 max-w-md text-sm leading-relaxed text-paper/90 [text-shadow:0_1px_8px_rgb(0_0_0/35%)] md:mt-7 md:text-base">
-        {t("Coaching, private community access, and broker-authorized copy trading. Every application is reviewed before access is activated.")}
+        {t("Private community access with transparent, reviewed applications.")}
       </p>
-      <Link href="/coaching" className="mt-6 inline-flex items-center gap-5 bg-signal px-5 py-3 text-[11px] font-bold uppercase tracking-wide text-paper transition-colors hover:bg-paper hover:text-ink md:mt-8">
+      <Link href="/private-rooms" className="mt-6 inline-flex items-center gap-5 bg-signal px-5 py-3 text-[11px] font-bold uppercase tracking-wide text-paper transition-colors hover:bg-paper hover:text-ink md:mt-8">
         {t("Explore coaching")} <span aria-hidden="true">↓</span>
       </Link>
     </div>

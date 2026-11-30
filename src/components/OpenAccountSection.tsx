@@ -37,7 +37,7 @@ const steps: Array<{ title: string; detail: string; icon: IconName }> = [
   { title: "Create Your Account", detail: "Fill in your details in a secure form.", icon: "user" },
   { title: "Verify Your Access", detail: "Confirm your identity and account details.", icon: "shield" },
   { title: "Get Approved", detail: "Our team will review your request manually.", icon: "rocket" },
-  { title: "Enjoy Premium Services", detail: "Start using our services: Private Rooms, Copy Trading & Coaching.", icon: "crown" },
+  { title: "Enjoy Premium Services", detail: "Start using our services: Private Rooms.", icon: "crown" },
 ];
 
 export default function OpenAccountSection({ signupHref }: { signupHref: string | null }) {
@@ -111,7 +111,7 @@ export default function OpenAccountSection({ signupHref }: { signupHref: string 
               {t("Open Your")} <span>{t("Account")}</span>
               <br /><span className="open-account-title-line">{t("and Unlock All Our Services")}</span>
             </h1>
-            <p className="open-account-description">{t("Create your account in just a few clicks and gain access to our exclusive trading services: Private Rooms, Copy Trading and Professional Coaching.")}</p>
+            <p className="open-account-description">{t("Create your account in just a few clicks and gain access to our exclusive trading service: Private Rooms.")}</p>
           </div>
 
           <div className="open-account-visual">

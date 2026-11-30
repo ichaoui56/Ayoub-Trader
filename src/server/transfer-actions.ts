@@ -73,12 +73,19 @@ async function ensureInitialAdminAccount() {
     throw new Error("TRANSFER_ADMIN_PASSWORD must be at least 8 characters in production.");
   }
   const username = cleanText(configuredUsername, "Admin username", 100).toLowerCase();
+  const email = cleanText(process.env.TRANSFER_ADMIN_EMAIL ?? `${username}@example.invalid`, "Admin email", 254).toLowerCase();
+  const phone = cleanText(process.env.TRANSFER_ADMIN_PHONE ?? "+10000000000", "Admin phone", 16);
+  if (!/^\+[1-9]\d{7,14}$/.test(phone)) throw new Error("TRANSFER_ADMIN_PHONE must use E.164 format.");
 
   await prisma.user.upsert({
     where: { username },
     update: {},
     create: {
       username,
+      email,
+      phone,
+      firstName: "Dashboard",
+      lastName: "Admin",
       passwordHash: await hashPassword(configuredPassword),
       role: UserRole.ADMIN,
     },
@@ -131,7 +138,7 @@ export async function signInTransferDashboard(usernameInput: string, password: s
   await ensureInitialAdminAccount();
   const username = usernameInput.trim().toLowerCase();
   const user = await prisma.user.findUnique({ where: { username } });
-  if (!user || !user.isActive || !(await verifyPassword(password, user.passwordHash))) {
+  if (!user || user.role !== UserRole.ADMIN || !user.isActive || !(await verifyPassword(password, user.passwordHash))) {
     return { ok: false as const, message: "Those credentials didn’t match. Please try again." };
   }
 

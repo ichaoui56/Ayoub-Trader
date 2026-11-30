@@ -3,16 +3,16 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { BadgeCheck, Bell, CalendarDays, ChartNoAxesCombined, ChevronDown, ChevronRight, Copy, Crown, Headset, House, Image as ImageIcon, LogOut, Mic2, Monitor, Moon, MessageSquareText, Search, Sun, UserRound, UsersRound, X } from "lucide-react";
-import { getCustomerNotificationsPage, markVipNotificationRead, signOutVipClient } from "../server/vip-actions";
+import { BadgeCheck, Bell, ChartNoAxesCombined, ChevronDown, ChevronRight, Crown, Headset, House, Image as ImageIcon, LogOut, Mic2, Monitor, Moon, MessageSquareText, Search, Sun, UserRound, UsersRound, X } from "lucide-react";
+import { signOutCustomer } from "../server/customer-account-actions";
+import { getCustomerNotificationsPage, markVipNotificationRead } from "../server/customer-app-actions";
 import Logo from "./Logo";
 import { useLocale } from "./LocaleProvider";
 
 const navigation = [
   { href: "/app", label: "Home", Icon: House, exact: true },
   { href: "/app/rooms", label: "Rooms", Icon: UsersRound },
-  { href: "/app/copy-trading", label: "Copy trading", Icon: Copy },
-  { href: "/app/appointments", label: "Meetings", Icon: CalendarDays },
+  { href: "/app/copy-trading", label: "Copy Trading", Icon: ChartNoAxesCombined },
   { href: "/app/profile", label: "Account", Icon: UserRound },
 ];
 
@@ -284,7 +284,7 @@ export default function CustomerAppShell({ children, client, supportEmail, whats
               <span className="customer-sidebar-profile-copy"><strong>{client.name}</strong><small>{t("Private member")}</small></span>
               <ChevronDown size={15} />
             </summary>
-            <div className="customer-sidebar-profile-menu"><Link href="/app/profile">{t("Account details")}<UserRound size={15} /></Link><form action={signOutVipClient}><button type="submit"><LogOut size={15} />{t("Log out")}</button></form></div>
+            <div className="customer-sidebar-profile-menu"><Link href="/app/profile">{t("Account details")}<UserRound size={15} /></Link><form action={signOutCustomer}><button type="submit"><LogOut size={15} />{t("Log out")}</button></form></div>
           </details>
         </div>
       </aside>
@@ -321,7 +321,7 @@ export default function CustomerAppShell({ children, client, supportEmail, whats
           <div className="customer-identity"><strong>{client.name}</strong><small>{client.clientId}</small></div>
           <details ref={profileMenuRef} className="customer-profile-menu">
             <summary aria-label={t("Open profile menu")}><UserRound size={18} /><span className="customer-profile-dot" /></summary>
-            <div className="customer-profile-popover"><div><strong>{client.name}</strong><small>{client.clientId}</small></div>{themeSelector("profile")}<Link href="/app/profile">{t("Account details")}<UserRound size={15} /></Link><form action={signOutVipClient}><button type="submit"><LogOut size={15} />{t("Log out")}</button></form></div>
+            <div className="customer-profile-popover"><div><strong>{client.name}</strong><small>{client.clientId}</small></div>{themeSelector("profile")}<Link href="/app/profile">{t("Account details")}<UserRound size={15} /></Link><form action={signOutCustomer}><button type="submit"><LogOut size={15} />{t("Log out")}</button></form></div>
           </details>
         </header>
         <main className="customer-main-content">{children}</main>
@@ -355,8 +355,7 @@ export default function CustomerAppShell({ children, client, supportEmail, whats
       <nav className="customer-bottom-navigation" aria-label={t("Customer navigation")}>
         <div>{navigation.map(({ href, label, Icon, exact }) => {
           const active = exact ? pathname === href : pathname === href || pathname.startsWith(`${href}/`);
-          const copyTrading = href === "/app/copy-trading";
-          return <Link key={href} href={href} aria-current={active ? "page" : undefined} className={`customer-bottom-navigation-link${active ? " is-current" : ""}${copyTrading ? " is-copy-trading" : ""}`}><span className="customer-bottom-navigation-icon"><Icon size={20} strokeWidth={active ? 2.3 : 1.8} aria-hidden="true" /></span><span>{t(label)}</span></Link>;
+          return <Link key={href} href={href} aria-current={active ? "page" : undefined} className={`customer-bottom-navigation-link${active ? " is-current" : ""}`}><span className="customer-bottom-navigation-icon"><Icon size={20} strokeWidth={active ? 2.3 : 1.8} aria-hidden="true" /></span><span>{t(label)}</span></Link>;
         })}</div>
       </nav>
     </div>

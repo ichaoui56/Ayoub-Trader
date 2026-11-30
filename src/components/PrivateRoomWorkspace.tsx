@@ -5,26 +5,25 @@ import EmojiPicker, { EmojiStyle } from "emoji-picker-react";
 import { useActionState, useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import {
-  ArrowLeft, ArrowUpRight, CalendarDays, Check, ChevronLeft, ChevronRight, CircleCheck, Clock3, Copy, Crown, Ellipsis, FileAudio, ImagePlus, Info, LayoutGrid, List, LockKeyhole,
+  ArrowLeft, ArrowUpRight, CalendarDays, Check, ChevronLeft, ChevronRight, CircleCheck, Copy, Crown, Ellipsis, FileAudio, ImagePlus, Info, LayoutGrid, List, LockKeyhole,
   MessageSquareText, Mic, Pause, Pencil, Pin, PinOff,
   Play, Plus, Search, Send, Settings, ShieldCheck, Smile, Trash2, UserMinus, Users, X,
 } from "lucide-react";
 import { useRouter } from "next/navigation";
-import type { getPlatformRoomData } from "../server/platform-queries";
+import type { getPlatformRoomData } from "../server/workspace-queries";
 import {
   assignPlatformRoomCustomers,
   deletePlatformRoomPost,
   editPlatformRoomPost,
   getPlatformRoomEligibleCustomers,
   getPlatformRoomMembers,
-  getPlatformRoomAttachment,
   publishPlatformRoomPost,
   removePlatformRoomCustomer,
   removePlatformRoomCustomers,
   togglePlatformRoomPostPin,
   type PlatformRoomMemberFilters,
   type PlatformRoomActionState,
-} from "../server/platform-room-actions";
+} from "../server/room-actions";
 
 const initialState: PlatformRoomActionState = { success: false, message: "" };
 type Room = Awaited<ReturnType<typeof getPlatformRoomData>>;
@@ -58,7 +57,7 @@ function accessLabel(value: string) {
 
 let activeRoomAudio: HTMLAudioElement | null = null;
 
-function RoomAudioPlayer({ src, filename }: { src: string; filename: string }) {
+function RoomAudioPlayer({ src }: { src: string }) {
   const audioRef = useRef<HTMLAudioElement>(null);
   const [playing, setPlaying] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -241,26 +240,9 @@ function RoomAudioPlayer({ src, filename }: { src: string; filename: string }) {
   );
 }
 
-function RoomAttachment({ attachment }: { attachment: { id: string; filename: string; mimeType: string } }) {
-  const [url, setUrl] = useState("");
-  const [error, setError] = useState("");
-  const [loading, setLoading] = useState(true);
+function RoomAttachment({ attachment }: { attachment: { id: string; url: string; filename: string; mimeType: string } }) {
+  const url = attachment.url;
   const [lightboxOpen, setLightboxOpen] = useState(false);
-
-  useEffect(() => {
-    let active = true;
-    void getPlatformRoomAttachment(attachment.id).then((media) => {
-      if (!active) return;
-      const raw = atob(media.bytes);
-      const bytes = Uint8Array.from(raw, (character) => character.charCodeAt(0));
-      setUrl(URL.createObjectURL(new Blob([bytes], { type: media.mimeType })));
-    }).catch((reason) => {
-      if (active) setError(reason instanceof Error ? reason.message : "Media could not be loaded.");
-    }).finally(() => active && setLoading(false));
-    return () => { active = false; };
-  }, [attachment.id]);
-
-  useEffect(() => () => { if (url) URL.revokeObjectURL(url); }, [url]);
 
   useEffect(() => {
     if (!lightboxOpen) return;
@@ -271,8 +253,6 @@ function RoomAttachment({ attachment }: { attachment: { id: string; filename: st
     return () => window.removeEventListener("keydown", closeOnEscape);
   }, [lightboxOpen]);
 
-  if (loading) return <div className="room-media-loading">Loading media…</div>;
-  if (error) return <div className="room-media-error">{error}</div>;
   if (attachment.mimeType.startsWith("image/")) {
     return <>
       <button className="room-image-preview" type="button" onClick={() => setLightboxOpen(true)} aria-label={`Preview ${attachment.filename}`}><img src={url} alt={attachment.filename} /><span><ArrowUpRight size={14} />Expand image</span></button>
@@ -280,7 +260,7 @@ function RoomAttachment({ attachment }: { attachment: { id: string; filename: st
     </>;
   }
   if (attachment.mimeType.startsWith("audio/")) {
-    return <RoomAudioPlayer src={url} filename={attachment.filename} />;
+    return <RoomAudioPlayer src={url} />;
   }
   return <a className="room-file-link" href={url} download={attachment.filename}>{attachment.filename}</a>;
 }
@@ -302,7 +282,7 @@ function LocalAudioPreview({ file, onRemove }: { file: File; onRemove: () => voi
     setUrl(objectUrl);
     return () => URL.revokeObjectURL(objectUrl);
   }, [file]);
-  return <div className="room-composer-audio-preview">{url && <RoomAudioPlayer src={url} filename={file.name} />}<button type="button" onClick={onRemove} aria-label={`Remove ${file.name}`}><X size={15} /></button></div>;
+  return <div className="room-composer-audio-preview">{url && <RoomAudioPlayer src={url} />}<button type="button" onClick={onRemove} aria-label={`Remove ${file.name}`}><X size={15} /></button></div>;
 }
 
 export function PrivateRoomWorkspace({ room }: { room: Room }) {
@@ -427,7 +407,7 @@ export function PrivateRoomWorkspace({ room }: { room: Room }) {
         page: eligiblePage,
         pageSize: eligiblePageSize,
         search: eligibleSearch,
-        membership: eligibleType as "all" | "OUR_BROKER" | "OWN_BROKER",
+        membership: eligibleType as "all" | "MEMBERSHIP",
       }).then((result) => {
         if (requestId !== eligibleRequestRef.current) return;
         if (eligiblePage > result.totalPages) {
@@ -482,19 +462,22 @@ export function PrivateRoomWorkspace({ room }: { room: Room }) {
     const composer = composerRef.current;
     const feed = feedRef.current;
     if (!panel || !composer || !feed) return;
+    const panelElement = panel;
+    const composerElement = composer;
+    const feedElement = feed;
 
     function updateComposerPosition() {
-      const bounds = panel.getBoundingClientRect();
-      feed.style.paddingBottom = `${composer.getBoundingClientRect().height + 12}px`;
-      composer.style.left = `${bounds.left}px`;
-      composer.style.width = `${bounds.width}px`;
-      composer.style.visibility = bounds.bottom > 0 && bounds.top < window.innerHeight ? "visible" : "hidden";
+      const bounds = panelElement.getBoundingClientRect();
+      feedElement.style.paddingBottom = `${composerElement.getBoundingClientRect().height + 12}px`;
+      composerElement.style.left = `${bounds.left}px`;
+      composerElement.style.width = `${bounds.width}px`;
+      composerElement.style.visibility = bounds.bottom > 0 && bounds.top < window.innerHeight ? "visible" : "hidden";
     }
 
     updateComposerPosition();
     const resizeObserver = new ResizeObserver(updateComposerPosition);
-    resizeObserver.observe(panel);
-    resizeObserver.observe(composer);
+    resizeObserver.observe(panelElement);
+    resizeObserver.observe(composerElement);
     window.addEventListener("scroll", updateComposerPosition, true);
     window.addEventListener("resize", updateComposerPosition);
     return () => {
@@ -505,7 +488,7 @@ export function PrivateRoomWorkspace({ room }: { room: Room }) {
   }, [tab]);
 
   const pinned = room.posts.filter((post) => post.isPinned);
-  const regular = room.posts.filter((post) => !post.isPinned).reverse();
+  const regular = room.posts.filter((post) => !post.isPinned);
 
   useEffect(() => {
     const feed = feedRef.current;
@@ -513,11 +496,6 @@ export function PrivateRoomWorkspace({ room }: { room: Room }) {
   }, [regular.length]);
 
   const activeMemberCount = room.activeMembersCount;
-  const performanceTotals = room.transactions.reduce((totals, transaction) => {
-    totals[transaction.currency] = (totals[transaction.currency] || 0) + transaction.amount;
-    return totals;
-  }, {} as Record<string, number>);
-
   const filteredMembers = useMemo(() => room.members.filter((member) => {
     const search = memberSearch.toLowerCase();
     const matchesSearch = !search || member.name.toLowerCase().includes(search) || member.email?.toLowerCase().includes(search) || member.clientId.toLowerCase().includes(search);
@@ -735,7 +713,7 @@ export function PrivateRoomWorkspace({ room }: { room: Room }) {
           <p>{room.description || "No room description has been added."}</p>
           <div className="room-header-metrics">
             <div><Users size={15} /><strong>{room.membersCount}</strong><span>Members</span><small>{activeMemberCount} active</small></div>
-            <div><MessageSquareText size={15} /><strong>{room.posts.length}</strong><span>Posts</span></div>
+            <div><MessageSquareText size={15} /><strong>{room.postsTotal}</strong><span>Posts</span></div>
             <div><CalendarDays size={15} /><strong>{dateLabel(room.updatedAt)}</strong><span>Last updated</span></div>
           </div>
         </div>
@@ -747,7 +725,7 @@ export function PrivateRoomWorkspace({ room }: { room: Room }) {
       </header>
 
       <nav className="room-workspace-tabs" aria-label="Room sections" role="tablist">
-        <button role="tab" aria-selected={tab === "conversations"} className={tab === "conversations" ? "is-active" : ""} type="button" onClick={() => setTab("conversations")}><MessageSquareText size={16} />Conversations<span>{room.posts.length}</span></button>
+        <button role="tab" aria-selected={tab === "conversations"} className={tab === "conversations" ? "is-active" : ""} type="button" onClick={() => setTab("conversations")}><MessageSquareText size={16} />Conversations<span>{room.postsTotal}</span></button>
         <button role="tab" aria-selected={tab === "members"} className={tab === "members" ? "is-active" : ""} type="button" onClick={() => setTab("members")}><Users size={16} />Members<span>{room.membersCount}</span></button>
         <button role="tab" aria-selected={tab === "settings"} className={tab === "settings" ? "is-active" : ""} type="button" onClick={() => setTab("settings")}><Settings size={16} />Settings</button>
       </nav>
@@ -802,6 +780,8 @@ export function PrivateRoomWorkspace({ room }: { room: Room }) {
               {!regular.length && !pinned.length && <div className="room-feed-empty"><MessageSquareText size={26} /><strong>The room is ready for its first update</strong><span>Share a market note, a voice message, or an image with members.</span></div>}
             </div>
 
+            {room.postsTotal > room.postsPageSize && <nav className="room-post-pagination" aria-label="Room post pages"><span>Page {room.postsPage} of {Math.ceil(room.postsTotal / room.postsPageSize)}</span>{room.postsPage > 1 ? <Link href={`/dashboard/rooms/${room.slug}?page=${room.postsPage - 1}`}>Newer posts</Link> : <span aria-disabled="true">Newer posts</span>}{room.postsPage < Math.ceil(room.postsTotal / room.postsPageSize) ? <Link href={`/dashboard/rooms/${room.slug}?page=${room.postsPage + 1}`}>Older posts</Link> : <span aria-disabled="true">Older posts</span>}</nav>}
+
             <form id="room-composer" className="room-composer" ref={composerRef} action={submitPost}>
               {(imageFiles.length > 0 || voiceFile || recording) && <div className="room-composer-staging">
                 {imageFiles.length > 0 && <div className="room-composer-previews">{imageFiles.map((file, index) => <LocalImagePreview key={`${file.name}-${index}`} file={file} onRemove={() => setImageFiles((files) => files.filter((_, itemIndex) => itemIndex !== index))} />)}</div>}
@@ -837,7 +817,6 @@ export function PrivateRoomWorkspace({ room }: { room: Room }) {
             <section className="room-info-card"><h3><Info size={15} />Room Information</h3><p>{room.description || "No description added."}</p></section>
             <section className="room-info-card"><h3><LockKeyhole size={15} />Access Configuration</h3><p>Assigned members with active, unexpired memberships can access this room.</p></section>
             <section className="room-info-card"><h3><ShieldCheck size={15} />Membership Rules</h3><p>Assignments are limited to eligible memberships. Expired access is not available to customers.</p></section>
-            <section className="room-performance"><header><h3>Completed profit</h3><span>Recorded totals</span></header>{Object.entries(performanceTotals).length ? Object.entries(performanceTotals).map(([currency, total]) => <div key={currency}><span>{currency}</span><strong>{total.toLocaleString()}</strong></div>) : <div className="room-performance-empty"><span><Clock3 size={15} /></span><strong>No completed profit yet</strong><small>Completed profit transactions will appear here.</small></div>}</section>
             <section className="room-quick-actions"><h3>Quick actions</h3><button type="button" onClick={() => setAssignOpen(true)}><Users size={15} />Add Members</button><button type="button" onClick={() => setTab("members")}><UserMinus size={15} />Remove Members</button><button type="button" onClick={() => { setTab("conversations"); feedRef.current?.scrollTo({ top: feedRef.current.scrollHeight, behavior: "smooth" }); }}><MessageSquareText size={15} />Manage Posts</button></section>
           </aside>
         </section>
@@ -901,7 +880,7 @@ export function PrivateRoomWorkspace({ room }: { room: Room }) {
             <section className="room-settings-section"><header><div><span className="room-section-eyebrow">ROOM PROFILE</span><h2>General information</h2></div><Link href={`/dashboard/rooms/${room.slug}/edit`}><Pencil size={14} />Edit details</Link></header><div className="room-settings-profile"><div className="room-settings-cover">{room.coverImage ? <img src={room.coverImage} alt="" /> : <Crown size={24} />}</div><div><h3>{room.name}</h3><span>{room.category}</span><p>{room.description || "No description has been added."}</p></div></div><dl><div><dt>Room name</dt><dd>{room.name}</dd></div><div><dt>Category</dt><dd>{room.category}</dd></div><div><dt>Cover image</dt><dd>{room.coverImage ? "Configured" : "Not configured"}</dd></div><div><dt>Created</dt><dd>{dateLabel(room.createdAt)}</dd></div></dl></section>
             <section className="room-settings-section"><header><div><span className="room-section-eyebrow">ACCESS POLICY</span><h2>Membership rules</h2></div><ShieldCheck size={18} /></header><div className="room-policy-row"><span><LockKeyhole size={16} /></span><div><strong>Assigned members only</strong><p>Room access requires an active assignment and an unexpired membership.</p></div></div><div className="room-policy-row"><span><Users size={16} /></span><div><strong>Eligible customers</strong><p>{room.eligibleCustomersCount} customers currently meet the room's assignment requirements.</p></div></div></section>
           </div>
-          <aside className="room-settings-side"><section className="room-settings-section"><header><div><span className="room-section-eyebrow">VISIBILITY</span><h2>Availability</h2></div></header><div className={`room-availability ${room.isPublished ? "is-live" : ""}`}><i />{room.isPublished ? "Published" : "Unpublished"}</div><p className="room-settings-note">{room.isPublished ? "Members with current assignments can access published room content." : "Publish this room from its edit page before assigning members or posting updates."}</p><Link className="room-settings-edit" href={`/dashboard/rooms/${room.slug}/edit`}><Pencil size={14} />Edit room settings</Link></section><section className="room-settings-section"><header><div><span className="room-section-eyebrow">ACTIVITY</span><h2>Room statistics</h2></div></header><dl><div><dt>Assigned members</dt><dd>{room.membersCount}</dd></div><div><dt>Active access</dt><dd>{activeMemberCount}</dd></div><div><dt>Published posts</dt><dd>{room.posts.length}</dd></div><div><dt>Last updated</dt><dd>{dateLabel(room.updatedAt)}</dd></div></dl></section></aside>
+          <aside className="room-settings-side"><section className="room-settings-section"><header><div><span className="room-section-eyebrow">VISIBILITY</span><h2>Availability</h2></div></header><div className={`room-availability ${room.isPublished ? "is-live" : ""}`}><i />{room.isPublished ? "Published" : "Unpublished"}</div><p className="room-settings-note">{room.isPublished ? "Members with current assignments can access published room content." : "Publish this room from its edit page before assigning members or posting updates."}</p><Link className="room-settings-edit" href={`/dashboard/rooms/${room.slug}/edit`}><Pencil size={14} />Edit room settings</Link></section><section className="room-settings-section"><header><div><span className="room-section-eyebrow">ACTIVITY</span><h2>Room statistics</h2></div></header><dl><div><dt>Assigned members</dt><dd>{room.membersCount}</dd></div><div><dt>Active access</dt><dd>{activeMemberCount}</dd></div><div><dt>Posts</dt><dd>{room.postsTotal}</dd></div><div><dt>Last updated</dt><dd>{dateLabel(room.updatedAt)}</dd></div></dl></section></aside>
         </section>
       )}
 

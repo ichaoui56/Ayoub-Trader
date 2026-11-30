@@ -1,8 +1,9 @@
 import "server-only";
 
-import { createHash, createHmac, randomBytes, scrypt as scryptCallback, timingSafeEqual } from "node:crypto";
+import { createHmac, randomBytes, scrypt as scryptCallback, timingSafeEqual } from "node:crypto";
 import { promisify } from "node:util";
 import { cookies } from "next/headers";
+import { UserRole } from "@prisma/client";
 import { prisma } from "./prisma";
 
 const scrypt = promisify(scryptCallback);
@@ -41,25 +42,6 @@ export async function verifyVipPassword(password: string, storedHash: string) {
   return expected.length > 0 && safeEqual(actual.toString("hex"), expected.toString("hex"));
 }
 
-export function newVipVerificationToken() {
-  const token = randomBytes(32).toString("base64url");
-  return {
-    token,
-    tokenHash: createHash("sha256").update(token).digest("hex"),
-    expiresAt: new Date(Date.now() + 1000 * 60 * 60 * 24),
-  };
-}
-
-export async function verifyVipEmailToken(token: string) {
-  if (!/^[A-Za-z0-9_-]{40,50}$/.test(token)) return false;
-  const tokenHash = createHash("sha256").update(token).digest("hex");
-  const result = await prisma.tradingCustomerAccount.updateMany({
-    where: { verificationTokenHash: tokenHash, verificationExpiresAt: { gt: new Date() } },
-    data: { emailVerifiedAt: new Date(), verificationTokenHash: null, verificationExpiresAt: null },
-  });
-  return result.count === 1;
-}
-
 export async function getVipClient() {
   const token = (await cookies()).get(sessionCookie)?.value;
   if (!token) return null;
@@ -68,17 +50,12 @@ export async function getVipClient() {
   if (Number(expiresAt) <= Math.floor(Date.now() / 1000)) return null;
   if (!safeEqual(signature, signSession(customerId, expiresAt))) return null;
 
-  const account = await prisma.tradingCustomerAccount.findUnique({
-    where: { customerId },
-    select: {
-      email: true,
-      emailVerifiedAt: true,
-      accountStatus: true,
-      customer: { select: { id: true, clientId: true, name: true, phone: true, createdAt: true, roomNotificationsEnabled: true } },
-    },
+  const user = await prisma.user.findFirst({
+    where: { id: customerId, role: UserRole.CUSTOMER, isActive: true },
+    select: { id: true, username: true, email: true, firstName: true, lastName: true, phone: true, profileImage: true, coverImage: true, createdAt: true },
   });
-  if (!account?.emailVerifiedAt || account.accountStatus !== "ACTIVE" || !account.customer) return null;
-  return { ...account.customer, email: account.email };
+  if (!user) return null;
+  return { ...user, name: `${user.firstName} ${user.lastName}`.trim(), clientId: user.username };
 }
 
 export async function setVipClientSession(customerId: string) {

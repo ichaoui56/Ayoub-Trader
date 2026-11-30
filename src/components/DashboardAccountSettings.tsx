@@ -102,7 +102,7 @@ export default function DashboardAccountSettings({
           <p className="transfer-eyebrow">Account information</p>
           <dl>
             <div><dt>Username</dt><dd>{username}</dd></div>
-            <div><dt>Access level</dt><dd>{role === "ADMIN" ? "Administrator" : "Staff"}</dd></div>
+            <div><dt>Access level</dt><dd>{role === "ADMIN" ? "Administrator" : "Customer"}</dd></div>
             <div><dt>Status</dt><dd><span className="dashboard-account__active"><i aria-hidden="true" />Active</span></dd></div>
           </dl>
           <p className="dashboard-account__note">Your role is managed by an administrator and cannot be changed here.</p>

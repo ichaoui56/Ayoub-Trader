@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import { UpdatePrivateRoomForm } from "../../../../../components/PrivateRoomForms";
-import { getPlatformRoomData } from "../../../../../server/platform-queries";
+import { getPlatformRoomData } from "../../../../../server/workspace-queries";
 
 export default async function EditPrivateRoomPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;

@@ -8,7 +8,6 @@ import OpenAccountSection from "./components/OpenAccountSection";
 import { getBrokerReferralUrl } from "./lib/utils/broker-referral";
 import { useLocale } from "./components/LocaleProvider";
 import {
-  TradingCoachingSection,
   TradingHomeFooter,
 } from "./components/TradingHomeSections";
 
@@ -22,7 +21,6 @@ export default function App({ isCustomerLoggedIn }: { isCustomerLoggedIn: boolea
         <ScrollFilm locale={locale} />
         <OpenAccountSection signupHref={getBrokerReferralUrl()} />
         <TradingServicesSection />
-        <TradingCoachingSection />
       </main>
       <TradingHomeFooter />
     </>

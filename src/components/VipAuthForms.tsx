@@ -2,16 +2,16 @@
 
 import { useActionState, useState } from "react";
 import { ArrowRight, Eye, EyeOff, KeyRound, MailCheck, UserRound } from "lucide-react";
-import { registerVipClient, signInVipClient, type VipAuthActionState } from "../server/vip-actions";
+import { registerCustomer, signInCustomer, type CustomerAuthActionState } from "../server/customer-account-actions";
 
-const emptyState: VipAuthActionState = { success: false, message: "" };
+const emptyState: CustomerAuthActionState = { success: false, message: "" };
 const inputClass = "auth-input";
 
 export default function VipAuthForms() {
   const [registerMode, setRegisterMode] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
-  const [loginState, loginAction, loginPending] = useActionState(signInVipClient, emptyState);
-  const [registerState, registerAction, registerPending] = useActionState(registerVipClient, emptyState);
+  const [loginState, loginAction, loginPending] = useActionState(signInCustomer, emptyState);
+  const [registerState, registerAction, registerPending] = useActionState(registerCustomer, emptyState);
   const state = registerMode ? registerState : loginState;
   const pending = registerMode ? registerPending : loginPending;
 

@@ -1,0 +1,258 @@
+"use client";
+
+import { useActionState, useEffect, useRef, useState } from "react";
+import Image from "next/image";
+import { AlertCircle, CheckCircle2, Clock3, ExternalLink, Eye, EyeOff, Gift, Headphones, KeyRound, Server, Send, ShieldCheck, TrendingUp, User, UserRound, WalletCards, Workflow } from "lucide-react";
+import { revealCustomerCopyTradingAccessKey, submitOurBrokerApplication, submitYourBrokerApplication } from "../server/copy-trading-actions";
+import { useLocale } from "./LocaleProvider";
+
+type CopyTradingData = {
+  client: { id: string; name: string; username: string; email: string };
+  settings: { minBalanceRequired: number; brokerUrl: string; whatsappUrl: string };
+  account: {
+    id: string; type: "OUR_BROKER" | "YOUR_BROKER"; status: "PENDING" | "APPROVED" | "REJECTED" | "SUSPENDED" | "EXPIRED";
+    proofImage: string | null; brokerName: string | null; accountLogin: string | null; serverName: string | null; accessKeySubmitted: boolean;
+    submittedAt: string; reviewedAt: string | null; activatedAt: string | null; expiresAt: string | null; adminNote: string;
+  } | null;
+};
+
+type ActionState = { ok: boolean; errors?: Record<string, string[]> };
+type BrokerKey = "our" | "your";
+
+const initialState: ActionState = { ok: false };
+const chartHeights = [18, 28, 22, 36, 30, 44, 38, 52, 46, 60, 52, 68, 60, 76, 68, 86, 78, 96];
+
+export default function CopyTradingCustomerPage({ data }: { data: CopyTradingData }) {
+  const { locale, t } = useLocale();
+  const [ourState, submitOur] = useActionState(async (_previous: ActionState, formData: FormData) => submitOurBrokerApplication(formData), initialState);
+  const [yourState, submitYour] = useActionState(async (_previous: ActionState, formData: FormData) => submitYourBrokerApplication(formData), initialState);
+  const [activeBroker, setActiveBroker] = useState<BrokerKey>("our");
+  const [proofPreview, setProofPreview] = useState("");
+  const [proofUrl, setProofUrl] = useState("");
+  const [proofBusy, setProofBusy] = useState(false);
+  const [proofError, setProofError] = useState("");
+  const [showSubmittedSuccess, setShowSubmittedSuccess] = useState(false);
+  const [showFormAlert, setShowFormAlert] = useState(false);
+  const [showOurAlert, setShowOurAlert] = useState(false);
+  const [revealedAccessKey, setRevealedAccessKey] = useState("");
+  const [revealingAccessKey, setRevealingAccessKey] = useState(false);
+  const ourRef = useRef<HTMLElement>(null);
+  const yourRef = useRef<HTMLElement>(null);
+
+  const account = data.account;
+  const hasSubmittedBrokerInfo = Boolean(
+    account?.type === "YOUR_BROKER" &&
+    (account.brokerName?.trim() || account.accountLogin?.trim() || account.serverName?.trim() || account.accessKeySubmitted)
+  );
+  const minBalance = data.settings.minBalanceRequired.toLocaleString("en-US", { maximumFractionDigits: 2 });
+  const [titleLead, ...titleRest] = t("Copy Trading").split(" ");
+
+  const status = account?.status;
+  const isActive = status === "APPROVED" && account?.expiresAt && new Date(account.expiresAt) > new Date();
+  const statusLabel = isActive ? t("Active") : status === "PENDING" ? t("Under review") : status === "APPROVED" ? t("Approved") : status ? t(status.charAt(0) + status.slice(1).toLowerCase()) : t("Not submitted");
+  const dateLocale = locale === "fr" ? "fr-FR" : locale === "ar" ? "ar" : "en-US";
+  const whatsappMessage = `Hello Ayoub, I have registered through your official broker Copy Trading link. My name is ${data.client.name} and my username is ${data.client.username}. Please review and activate my Copy Trading account.`;
+  const whatsappHref = data.settings.whatsappUrl
+    ? `${data.settings.whatsappUrl}${data.settings.whatsappUrl.includes("?") ? "&" : "?"}text=${encodeURIComponent(whatsappMessage)}`
+    : "";
+
+  // Both cards always stay visible: the selector only updates its visual state, scrolls and focuses.
+  useEffect(() => {
+    if (yourState.errors?.brokerName?.length || yourState.errors?.accountLogin?.length || yourState.errors?.tradingServer?.length || yourState.errors?.accessKey?.length || yourState.errors?.confirmed?.length || yourState.errors?.form?.length) {
+      setShowFormAlert(true);
+      const timeout = window.setTimeout(() => setShowFormAlert(false), 3000);
+      return () => window.clearTimeout(timeout);
+    }
+    if (!yourState.ok) return;
+    setShowSubmittedSuccess(true);
+    const timeout = window.setTimeout(() => setShowSubmittedSuccess(false), 3000);
+    return () => window.clearTimeout(timeout);
+  }, [yourState.ok, yourState.errors]);
+
+  useEffect(() => {
+    if (proofError || ourState.errors?.form?.length) {
+      setShowOurAlert(true);
+      const timeout = window.setTimeout(() => setShowOurAlert(false), 3000);
+      return () => window.clearTimeout(timeout);
+    }
+  }, [proofError, ourState.errors]);
+
+  async function revealOwnAccessKey(accountId: string) {
+    if (revealedAccessKey) { setRevealedAccessKey(""); return; }
+    setRevealingAccessKey(true);
+    try {
+      const result = await revealCustomerCopyTradingAccessKey(accountId);
+      setRevealedAccessKey(result.accessKey);
+    } finally {
+      setRevealingAccessKey(false);
+    }
+  }
+
+  async function uploadProof(file: File | undefined) {
+    if (!file) return;
+    setProofError("");
+    setProofPreview(URL.createObjectURL(file));
+    setProofBusy(true);
+    try {
+      const upload = new FormData();
+      upload.set("file", file);
+      const response = await fetch("/api/files", { method: "POST", body: upload });
+      const result = await response.json();
+      if (!response.ok) throw new Error(typeof result?.error === "string" ? result.error : "Screenshot upload failed.");
+      setProofUrl(typeof result === "string" ? result : "");
+    } catch (error) {
+      setProofError(error instanceof Error ? error.message : "Screenshot upload failed.");
+      setProofUrl("");
+    } finally {
+      setProofBusy(false);
+    }
+  }
+
+  function selectBroker(key: BrokerKey) {
+    setActiveBroker(key);
+    const target = (key === "our" ? ourRef : yourRef).current;
+    if (!target) return;
+    target.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    target.focus({ preventScroll: true });
+  }
+
+  return (
+    <div className="copy-trading-page copy-trading-customer-refresh">
+      <header className="copy-trading-hero copy-trading-hero-banner">
+        <div className="copy-trading-hero-copy">
+          <h1>{titleLead} <em>{titleRest.join(" ")}</em></h1>
+          <p>{t("Follow professional traders and copy their strategies with confidence.")}</p>
+        </div>
+        <div className="copy-trading-hero-chart" aria-hidden="true">
+          <div className="copy-trading-chart-bars">{chartHeights.map((height, index) => <i key={index} style={{ height: `${height}%` }} />)}</div>
+          
+        </div>
+      </header>
+
+      <div className="copy-trading-selector" role="group" aria-label={t("Broker options")}>
+        <button type="button" className={`copy-trading-selector-option${activeBroker === "our" ? " is-active" : ""}`} aria-pressed={activeBroker === "our"} aria-controls="copy-trading-our-broker" onClick={() => selectBroker("our")}>
+          <ShieldCheck size={20} />{t("Our Broker")}
+        </button>
+        <button type="button" className={`copy-trading-selector-option${activeBroker === "your" ? " is-active" : ""}`} aria-pressed={activeBroker === "your"} aria-controls="copy-trading-your-broker" onClick={() => selectBroker("your")}>
+          <UserRound size={20} />{t("Your Broker")}
+        </button>
+      </div>
+
+      <section className="copy-trading-brokers" aria-label={t("Broker options")}>
+        <article id="copy-trading-our-broker" ref={ourRef} tabIndex={-1} className={`copy-trading-broker-card copy-trading-our-card${activeBroker === "our" ? " is-selected" : ""}`}>
+          <div className="copy-trading-broker-content">
+            {account?.type === "OUR_BROKER" ? (
+              <div className={`copy-trading-our-active-status${isActive ? " is-active" : ""}`}>
+                <p className="copy-trading-section-label"><span><ShieldCheck size={15} /></span>{t("OUR BROKER")}</p>
+                <div className="copy-trading-our-active-icon" aria-hidden="true">{isActive ? <CheckCircle2 size={42} /> : <ShieldCheck size={42} />}</div>
+                <p>AYOUB TRADER BROKER</p>
+                <h2>{isActive ? "Copy Trading Account Active" : statusLabel}</h2>
+                <small>{isActive ? "You are an active Copy Trading customer using our broker. Your access is managed directly by Ayoub Trader." : "Your Our Broker Copy Trading account is submitted and awaiting manual review."}</small>
+                {account.expiresAt && <div className="copy-trading-our-active-expiry"><span>Access expires</span><strong>{new Intl.DateTimeFormat(dateLocale, { month: "short", day: "numeric", year: "numeric" }).format(new Date(account.expiresAt))}</strong></div>}
+              </div>
+            ) : <>
+            <p className="copy-trading-section-label"><span><ShieldCheck size={15} /></span>{t("OUR BROKER")}</p>
+            <h2>{t("Get a 100% Broker Bonus!")}</h2>
+            <p className="copy-trading-card-description">{t("Register through Ayoub's official broker referral link and benefit from a 100% bonus, subject to the broker's promotional conditions and eligibility requirements.")}</p>
+            <ul className="copy-trading-feature-list">
+              <li><span><Gift size={18} /></span><div><strong>{t("100% Bonus")}</strong><small>{t("On your first deposit.")}</small></div></li>
+              <li><span><ShieldCheck size={18} /></span><div><strong>{t("Trusted Broker")}</strong><small>{t("Safe and regulated.")}</small></div></li>
+              <li><span><Headphones size={18} /></span><div><strong>{t("Expert Support")}</strong><small>{t("24/7 assistance.")}</small></div></li>
+            </ul>
+            <div className="copy-trading-gift-visual" aria-hidden="true">
+              <Image src="/100%25%20Emerald%20Bonus%20Gift%20Box.png" alt="" width={1536} height={1024} sizes="(max-width: 600px) 72vw, (max-width: 1050px) 50vw, 30vw" />
+            </div>
+            {!account && <details className="copy-trading-our-proof-details">
+              <summary>{t("Already registered? Confirm your account")}</summary>
+              <form action={submitOur} className="copy-trading-our-proof">
+                <label><span>{t("Registration screenshot")}</span><input type="file" accept="image/png,image/jpeg,image/webp" onChange={(event) => void uploadProof(event.currentTarget.files?.[0])} /></label>
+                {proofPreview && <div className="copy-trading-proof-preview"><Image src={proofPreview} alt="Registration screenshot preview" width={420} height={260} unoptimized /></div>}
+                <input name="proofImage" type="hidden" value={proofUrl} />
+                {proofBusy && <small>{t("Uploading screenshot...")}</small>}
+                {showOurAlert && (proofError || ourState.errors?.form?.[0]) && <div className="copy-trading-form-alert" role="alert"><AlertCircle size={18} /><div><strong>Check your registration details</strong><p>{proofError || ourState.errors?.form?.[0]}</p></div></div>}
+                <button type="submit" className="copy-trading-proof-button" disabled={proofBusy || !proofUrl}>{t("I Have Registered — Confirm My Account")}</button>
+              </form>
+            </details>}
+            </>}
+            {data.settings.brokerUrl
+              ? <a className="copy-trading-primary-button copy-trading-broker-link-bottom" href={data.settings.brokerUrl} target="_blank" rel="noreferrer"><ExternalLink size={16} />{t("Register with Our Broker")}</a>
+              : null}
+          </div>
+        </article>
+
+        <article id="copy-trading-your-broker" ref={yourRef} tabIndex={-1} className={`copy-trading-broker-card copy-trading-your-card${activeBroker === "your" ? " is-selected" : ""}`}>
+          <div className="copy-trading-broker-content">
+            {showSubmittedSuccess ? <CopyTradingSubmittedSuccess statusLabel={statusLabel} /> : hasSubmittedBrokerInfo && account ? <CopyTradingSubmittedDetails account={account} statusLabel={statusLabel} revealedAccessKey={revealedAccessKey} revealingAccessKey={revealingAccessKey} onRevealAccessKey={() => void revealOwnAccessKey(account.id)} /> : <>
+            <p className="copy-trading-section-label"><span><User size={15} /></span>{t("YOUR BROKER")}</p>
+            <h2>{t("Use Your Existing Broker")}</h2>
+            <p className="copy-trading-card-description">{t("Already have a trading account? Submit your account information and let Ayoub manage your Copy Trading setup.")}</p>
+            <form action={submitYour} className="copy-trading-form">
+              <div className="copy-trading-form-fields">
+                <label className={yourState.errors?.brokerName ? "has-error" : ""}><span>{t("Broker Name")}</span><div className="copy-trading-field"><User size={17} /><input name="brokerName" type="text" placeholder={t("Enter your broker name.")} defaultValue="" /></div></label>
+                <label className={yourState.errors?.accountLogin ? "has-error" : ""}><span>{t("Account Login")}</span><div className="copy-trading-field"><Workflow size={17} /><input name="accountLogin" type="text" placeholder={t("Enter your trading account login.")} defaultValue="" /></div></label>
+                <label className={yourState.errors?.tradingServer ? "has-error" : ""}><span>{t("Trading Server")}</span><div className="copy-trading-field"><Server size={17} /><input name="tradingServer" type="text" placeholder={t("Enter your trading server.")} defaultValue="" /></div></label>
+                <label className={yourState.errors?.accessKey ? "has-error" : ""}><span>{t("Access Key")}</span><div className="copy-trading-field"><KeyRound size={17} /><input name="accessKey" type="text" placeholder={t("Enter your Access Key.")} defaultValue="" /></div></label>
+              </div>
+              <label className="copy-trading-checkbox"><input name="confirmed" type="checkbox" value="on" /><span>{t("I confirm that the information provided is correct and authorize Ayoub to use my Access Key for Copy Trading setup.")}</span></label>
+              {showFormAlert && <div className="copy-trading-form-alert" role="alert"><AlertCircle size={18} /><div><strong>Please check your application</strong><p>{yourState.errors?.confirmed?.[0] || yourState.errors?.brokerName?.[0] || yourState.errors?.accountLogin?.[0] || yourState.errors?.tradingServer?.[0] || yourState.errors?.accessKey?.[0] || yourState.errors?.form?.[0]}</p></div></div>}
+              <div className="copy-trading-broker-visual" aria-hidden="true">
+                <Image src="/Verified%20Trading%20Laptop%20Showcase.png" alt="" width={1536} height={1024} sizes="(max-width: 600px) 76vw, (max-width: 1050px) 48vw, 28vw" />
+              </div>
+              <button type="submit" className="copy-trading-submit"><Send size={17} />{t("Submit Copy Trading Request")}</button>
+            </form>
+            </>}
+          </div>
+        </article>
+      </section>
+
+      <section className="copy-trading-account-status" aria-label={t("Account status")}>
+        <span className={`copy-trading-status-indicator${isActive ? " is-active" : ""}`}><CheckCircle2 size={18} /></span>
+        <div className="copy-trading-status-copy"><strong>{statusLabel}</strong>{!isActive && <span>{account ? status === "PENDING" ? t("Your Copy Trading application is being reviewed.") : status === "REJECTED" && account.adminNote ? account.adminNote : t("Copy Trading account status") : t("No Copy Trading application has been submitted yet.")}</span>}</div>
+        {isActive && account?.expiresAt && <span className="copy-trading-status-expiry">{t("Expires")} {new Intl.DateTimeFormat(dateLocale, { month: "numeric", day: "numeric", year: "numeric" }).format(new Date(account.expiresAt))}</span>}
+        <span className="copy-trading-minimum"><WalletCards size={15} />{t("Minimum account balance:")} ${minBalance}</span>
+        {account?.type === "OUR_BROKER" && whatsappHref && <a className="copy-trading-whatsapp" href={whatsappHref} target="_blank" rel="noreferrer">{t("Confirm via WhatsApp")}</a>}
+        <span className="copy-trading-tagline"><TrendingUp size={20} />Trade • Copy • Grow</span>
+      </section>
+    </div>
+  );
+}
+
+function CopyTradingSubmittedDetails({ account, statusLabel, revealedAccessKey, revealingAccessKey, onRevealAccessKey }: { account: { id: string; brokerName: string | null; accountLogin: string | null; serverName: string | null; accessKeySubmitted: boolean; submittedAt: string; status: "PENDING" | "APPROVED" | "REJECTED" | "SUSPENDED" | "EXPIRED"; expiresAt: string | null; adminNote: string }; statusLabel: string; revealedAccessKey: string; revealingAccessKey: boolean; onRevealAccessKey: () => void }) {
+  const statusTone = account.status === "APPROVED" ? "active" : account.status === "REJECTED" || account.status === "SUSPENDED" || account.status === "EXPIRED" ? "danger" : "pending";
+  const submittedDate = new Date(account.submittedAt).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
+  return (
+    <div className="copy-trading-submitted-details">
+      <div className={`copy-trading-submitted-status is-${statusTone}`}>
+        <div className="copy-trading-submitted-status-icon">{account.status === "APPROVED" ? <CheckCircle2 size={21} /> : <Clock3 size={21} />}</div>
+        <div><span>APPLICATION STATUS</span><strong>{statusLabel}</strong></div>
+        <time>Submitted {submittedDate}</time>
+      </div>
+      {account.expiresAt && <div className="copy-trading-submitted-expiry"><span>Copy Trading access expires</span><strong>{new Date(account.expiresAt).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}</strong></div>}
+      <div className="copy-trading-submitted-grid">
+        <article><div><User size={16} /><span>Broker Name</span></div><strong>{account.brokerName || "Not provided"}</strong></article>
+        <article><div><Workflow size={16} /><span>Account Login</span></div><strong>{account.accountLogin || "Not provided"}</strong></article>
+        <article><div><Server size={16} /><span>Trading Server</span></div><strong>{account.serverName || "Not provided"}</strong></article>
+        <article className="copy-trading-access-key-card">
+          <div><div><KeyRound size={16} /><span>Access Key</span></div><button type="button" disabled={!account.accessKeySubmitted || revealingAccessKey} onClick={onRevealAccessKey}>{revealingAccessKey ? "Loading..." : revealedAccessKey ? <><EyeOff size={14} />Hide</> : <><Eye size={14} />Show</>}</button></div>
+          <strong>{revealedAccessKey || (account.accessKeySubmitted ? "••••••••••••" : "Not provided")}</strong>
+        </article>
+      </div>
+      {account.status === "REJECTED" && account.adminNote && <div className="copy-trading-submitted-reason"><span>Admin message</span><p>{account.adminNote}</p></div>}
+    </div>
+  );
+}
+
+function CopyTradingSubmittedSuccess({ statusLabel }: { statusLabel: string }) {
+  return (
+    <div className="copy-trading-submitted-success" role="status" aria-live="polite">
+      <div className="copy-trading-success-mark" aria-hidden="true">
+        <span className="copy-trading-success-ring" />
+        <CheckCircle2 size={42} strokeWidth={2} />
+      </div>
+      <p>REQUEST SUBMITTED</p>
+      <h2>Application received</h2>
+      <span>{statusLabel}</span>
+      <small>Your copy trading request is being reviewed manually.</small>
+    </div>
+  );
+}
