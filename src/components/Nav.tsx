@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { ArrowRight, LogIn } from "lucide-react";
+import { ArrowRight, Download, Globe2, House, LogIn, Share2, X } from "lucide-react";
 import { MENU_LINKS, NAV_LINKS } from "../content";
 import { useLocale } from "./LocaleProvider";
 import Logo from "./Logo";
@@ -15,6 +15,7 @@ export default function Nav({ isCustomerLoggedIn }: { isCustomerLoggedIn: boolea
   const [scrolled, setScrolled] = useState(false);
   const panel = useRef<HTMLDivElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
+  const installDialog = useRef<HTMLDialogElement>(null);
   const homeHref = (href: string) => href.startsWith("/") || pathname === "/" ? href : `/${href}`;
 
   useEffect(() => {
@@ -65,6 +66,15 @@ export default function Nav({ isCustomerLoggedIn }: { isCustomerLoggedIn: boolea
               {isCustomerLoggedIn ? t("Access account") : t("Log in to platform")}
               <span aria-hidden="true">{isCustomerLoggedIn ? <ArrowRight size={15} /> : <LogIn size={15} />}</span>
             </Link>
+            <button
+              type="button"
+              className="site-nav__install"
+              aria-haspopup="dialog"
+              onClick={() => installDialog.current?.showModal()}
+            >
+              <Download size={14} aria-hidden="true" />
+              <span>{t("Install app")}</span>
+            </button>
             <div className="site-language-switch" role="group" aria-label={t("Choose language")}>
               {(["en", "fr", "ar"] as const).map((option) => (
                 <button key={option} type="button" aria-pressed={locale === option} onClick={() => setLocale(option)}>
@@ -87,6 +97,65 @@ export default function Nav({ isCustomerLoggedIn }: { isCustomerLoggedIn: boolea
           </nav>
         </div>
       </header>
+
+      <dialog
+        ref={installDialog}
+        className="install-guide"
+        aria-labelledby="install-guide-title"
+        onClick={(event) => {
+          if (event.target === event.currentTarget) installDialog.current?.close();
+        }}
+      >
+        <div className="install-guide__head">
+          <div>
+            <p className="install-guide__eyebrow">Ayoub Trader</p>
+            <h2 id="install-guide-title">{t("Install Ayoub Trader")}</h2>
+          </div>
+          <button type="button" className="install-guide__close" aria-label={t("Close install instructions")} onClick={() => installDialog.current?.close()}>
+            <X size={18} aria-hidden="true" />
+          </button>
+        </div>
+        <p className="install-guide__intro">{t("Add this website to your Home Screen for quick access with the Ayoub Trader icon.")}</p>
+        <div className="install-guide__animation" role="img" aria-label={t("Open the site, tap Share, then add it to Home Screen.")}>
+          <div className="install-guide__animation-step install-guide__animation-step--one">
+            <Globe2 size={18} aria-hidden="true" />
+            <span>{t("Open site")}</span>
+          </div>
+          <ArrowRight className="install-guide__animation-arrow" size={14} aria-hidden="true" />
+          <div className="install-guide__animation-step install-guide__animation-step--two">
+            <Share2 size={18} aria-hidden="true" />
+            <span>{t("Tap Share")}</span>
+          </div>
+          <ArrowRight className="install-guide__animation-arrow" size={14} aria-hidden="true" />
+          <div className="install-guide__animation-step install-guide__animation-step--three">
+            <House size={18} aria-hidden="true" />
+            <span>{t("Add to Home Screen")}</span>
+          </div>
+        </div>
+        <section className="install-guide__section">
+          <h3>{t("iPhone or iPad")}</h3>
+          <ol>
+            <li>{t("Open this website in Safari.")}</li>
+            <li>{t("Tap Share (the square with the upward arrow).")}</li>
+            <li>{t("Scroll down and tap Add to Home Screen.")}</li>
+            <li>{t("If shown, turn on Open as Web App, then tap Add.")}</li>
+          </ol>
+        </section>
+        <section className="install-guide__section">
+          <h3>{t("Android")}</h3>
+          <ol>
+            <li>{t("Open this website in Chrome.")}</li>
+            <li>{t("Tap the three-dot menu, then Add to Home screen.")}</li>
+            <li>{t("If Install app is offered, choose it and confirm.")}</li>
+          </ol>
+        </section>
+        <section className="install-guide__section">
+          <h3>{t("Computer")}</h3>
+          <p>{t("In Chrome or Edge, use the install icon in the address bar if it appears. Otherwise, bookmark this page.")}</p>
+        </section>
+        <p className="install-guide__note">{t("This adds a website shortcut, not an App Store app. iPhone installation must be confirmed manually in Safari.")}</p>
+        <p className="install-guide__fineprint">{t("Use the live website address. localhost only works on the computer running the site.")}</p>
+      </dialog>
 
       {open && (
         <div ref={panel} id="site-menu" role="dialog" aria-modal="true" aria-label={t("Site menu")} className="fixed inset-0 z-50 flex flex-col bg-ink px-5 py-4 text-paper md:px-[4vw]">
