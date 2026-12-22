@@ -15,7 +15,6 @@ export const metadata: Metadata = {
   icons: {
     icon: "/Ayoub-trader-icon.png",
     shortcut: "/Ayoub-trader-icon.png",
-    apple: "/Ayoub-trader-icon.png",
   },
   appleWebApp: { capable: true, title: "Ayoub Trader" },
   openGraph: {
