@@ -11,11 +11,25 @@ export const metadata: Metadata = {
   title: { default: "Ayoub Trader | Trading education and services", template: "%s | Ayoub Trader" },
   description: "Trading education, private community access, copy trading applications, and recurring one-to-one coaching from Ayoub Trader.",
   applicationName: "Ayoub Trader",
+  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? process.env.SITE_URL ?? "http://localhost:3000"),
+  icons: {
+    icon: "/Ayoub-trader-icon.png",
+    shortcut: "/Ayoub-trader-icon.png",
+    apple: "/Ayoub-trader-icon.png",
+  },
+  appleWebApp: { capable: true, title: "Ayoub Trader" },
   openGraph: {
     type: "website",
     siteName: "Ayoub Trader",
     title: "Ayoub Trader | Trading education and services",
     description: "Trading education, private community access, copy trading applications, and recurring coaching.",
+    images: [{ url: "/shared-link.png", alt: "Ayoub Trader" }],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Ayoub Trader | Trading education and services",
+    description: "Trading education, private community access, copy trading applications, and recurring coaching.",
+    images: ["/shared-link.png"],
   },
   robots: { index: true, follow: true },
 };
