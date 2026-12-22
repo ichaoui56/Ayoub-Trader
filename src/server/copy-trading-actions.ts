@@ -132,6 +132,45 @@ export async function updateCopyTradingSettings(formData: FormData) {
   return { ok: true };
 }
 
+const dateOnlySchema = z.string().trim().refine((value) => {
+  if (!value) return true;
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  const date = new Date(`${value}T00:00:00.000Z`);
+  return !Number.isNaN(date.getTime()) && date.toISOString().slice(0, 10) === value;
+}, "Enter a valid date.").transform((value) => value ? new Date(`${value}T00:00:00.000Z`) : null);
+
+const accountDetailsSchema = z.object({
+  brokerName: z.string().trim().min(1, "Broker name is required.").max(120).optional(),
+  activatedAt: dateOnlySchema.optional(),
+  expiresAt: dateOnlySchema.optional(),
+}).refine((values) => Object.values(values).some((value) => value !== undefined), "Choose a detail to update.");
+
+export async function updateCopyTradingAccountDetails(accountId: string, updates: { brokerName?: string; activatedAt?: string; expiresAt?: string }) {
+  await requireAdmin();
+  const parsed = accountDetailsSchema.safeParse(updates);
+  if (!parsed.success) return { ok: false as const, error: parsed.error.issues[0]?.message ?? "Invalid account details." };
+
+  const account = await prisma.copyTradingAccount.findUnique({ where: { id: accountId }, select: { id: true } });
+  if (!account) return { ok: false as const, error: "Copy Trading account not found." };
+
+  const updated = await prisma.copyTradingAccount.update({
+    where: { id: accountId },
+    data: parsed.data,
+    select: { brokerName: true, activatedAt: true, expiresAt: true },
+  });
+  revalidatePath("/app/copy-trading");
+  revalidatePath("/dashboard/copy-trading");
+  revalidatePath("/dashboard/users");
+  return {
+    ok: true as const,
+    account: {
+      brokerName: updated.brokerName,
+      activatedAt: updated.activatedAt?.toISOString() ?? null,
+      expiresAt: updated.expiresAt?.toISOString() ?? null,
+    },
+  };
+}
+
 export async function revealCustomerCopyTradingAccessKey(accountId: string) {
   const customer = await requireCustomer();
   const account = await prisma.copyTradingAccount.findFirst({

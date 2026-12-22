@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { ArrowDownToLine, ArrowLeft, ArrowRight, ChevronRight, Crown, DoorOpen, Download, Expand, LoaderCircle, LockKeyhole, MessageSquareText, MoreHorizontal, Pause, Play, Search, ShieldCheck, SlidersHorizontal, X } from "lucide-react";
+import { ArrowDownToLine, ArrowLeft, ArrowRight, ChevronRight, Crown, DoorOpen, Download, Expand, LoaderCircle, LockKeyhole, MessageSquareText, MoreHorizontal, Pause, Play, Search, ShieldCheck, SlidersHorizontal, UsersRound, X } from "lucide-react";
 import type { getCustomerAppData, getCustomerRoomData } from "../server/workspace-queries";
 import { useLocale } from "./LocaleProvider";
 
@@ -204,8 +204,8 @@ export default function CustomerRoomsHub({ rooms, selectedRoom }: { rooms: Custo
     }
 
     return <section className="customer-room-hub" data-mobile-view={selectedRoom ? "conversation" : "rooms"} aria-label={t("Private rooms and conversations")}>
-        <header className="customer-room-hub-toolbar">
-            <div><p className="customer-room-kicker">{t("PRIVATE COMMUNITY")}</p><h1>{t("Your rooms")}</h1><p>{t("Your assigned private rooms and updates.")}</p></div>
+        <header className="customer-room-hub-toolbar is-profile-style">
+            <div className="customer-room-hub-identity"><span className="customer-room-hub-icon" aria-hidden="true"><UsersRound size={32} /><span className="customer-room-hub-crown"><Crown size={14} fill="currentColor" /></span></span><div className="customer-room-hub-copy"><p className="customer-room-kicker">{t("Rooms")}</p><h1>{t("Your rooms")}</h1><p>{t("Manage your trading rooms and connect with the community.")}</p></div></div>
             <div className="customer-room-search-row"><label className="customer-room-search"><Search size={17} aria-hidden="true" /><input type="search" value={search} onChange={(event) => setSearch(event.target.value)} placeholder={t("Search rooms...")} aria-label={t("Search rooms")} />{search && <button type="button" onClick={() => setSearch("")} aria-label={t("Clear search")}><X size={15} /></button>}</label><details className="customer-room-filter"><summary aria-label={t("Filter rooms")}><SlidersHorizontal size={18} aria-hidden="true" /></summary><div role="group" aria-label={t("Filter rooms")}><button type="button" aria-pressed={!updatesOnly} onClick={(event) => { setUpdatesOnly(false); event.currentTarget.closest("details")?.removeAttribute("open"); }}>{t("All rooms")}</button><button type="button" aria-pressed={updatesOnly} onClick={(event) => { setUpdatesOnly(true); event.currentTarget.closest("details")?.removeAttribute("open"); }}>{t("With updates")}</button></div></details></div>
         </header>
         <div className="customer-room-hub-grid">

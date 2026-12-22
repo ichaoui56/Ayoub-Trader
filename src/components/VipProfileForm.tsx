@@ -1,21 +1,40 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useState } from "react";
+import { Eye, EyeOff, ShieldCheck, UserRound } from "lucide-react";
 import { updateCustomerProfile, type CustomerProfileActionState } from "../server/customer-account-actions";
+import { useLocale } from "./LocaleProvider";
 
 const initialState: CustomerProfileActionState = { success: false, message: "" };
-const inputClass = "mt-2 min-h-11 w-full border border-[#172019]/15 bg-white px-3 text-sm outline-none focus:border-[#087a2f] focus:ring-2 focus:ring-[#087a2f]/10";
-const labelClass = "block text-xs font-semibold text-[#465248]";
+const inputClass = "client-profile-input mt-2 min-h-11 w-full border px-4 text-sm outline-none";
+const labelClass = "client-profile-label block text-xs font-semibold";
 
 export default function VipProfileForm({ name, phone }: { name: string; phone: string }) {
+  const { t } = useLocale();
+  const [currentPasswordVisible, setCurrentPasswordVisible] = useState(false);
+  const [newPasswordVisible, setNewPasswordVisible] = useState(false);
+  const [confirmPasswordVisible, setConfirmPasswordVisible] = useState(false);
+  const [newPassword, setNewPassword] = useState("");
   const [state, action, pending] = useActionState(updateCustomerProfile, initialState);
-  return <form action={action} className="space-y-5">
-    <div className="grid gap-4 sm:grid-cols-2">
-      <label className={labelClass}>Full name<input className={inputClass} name="name" defaultValue={name} maxLength={120} required /></label>
-      <label className={labelClass}>WhatsApp number<input className={inputClass} name="phone" type="tel" defaultValue={phone} maxLength={40} required /></label>
+  return <form action={action} className="client-profile-form">
+    <div className="client-profile-settings-grid">
+      <section className="client-profile-settings-card">
+        <div className="client-profile-settings-heading"><span><UserRound size={18} /></span><div><strong>{t("Edit account details")}</strong><small>{t("Update your profile information")}</small></div></div>
+        <div className="client-profile-settings-fields">
+          <label className={labelClass}>{t("Full name")}<input className={inputClass} name="name" defaultValue={name} maxLength={120} required /></label>
+          <label className={labelClass}>{t("WhatsApp number")}<input className={inputClass} name="phone" type="tel" defaultValue={phone} maxLength={40} required /></label>
+        </div>
+        <button className="client-profile-submit min-h-11 px-5 text-xs font-bold transition disabled:opacity-50" type="submit" disabled={pending}>{pending ? t("Saving…") : t("Save profile")}</button>
+      </section>
+      <section className="client-profile-settings-card client-profile-security">
+        <div className="client-profile-settings-heading"><span><ShieldCheck size={18} /></span><div><strong>{t("Security")}</strong><small>{t("Leave new password empty to keep your current password.")}</small></div></div>
+        <div className="client-profile-settings-fields">
+          <label className={`${labelClass} client-profile-current-password`}>{t("Current password")}<span className="client-profile-password-input"><input className={inputClass} name="currentPassword" type={currentPasswordVisible ? "text" : "password"} autoComplete="current-password" required /><button type="button" onClick={() => setCurrentPasswordVisible((visible) => !visible)} aria-label={currentPasswordVisible ? t("Hide password") : t("Show password")}>{currentPasswordVisible ? <EyeOff size={16} /> : <Eye size={16} />}</button></span></label>
+          <label className={labelClass}>{t("New password")} <span className="client-profile-optional font-normal">({t("optional")})</span><span className="client-profile-password-input"><input className={inputClass} name="newPassword" type={newPasswordVisible ? "text" : "password"} autoComplete="new-password" minLength={10} maxLength={128} value={newPassword} onChange={(event) => setNewPassword(event.currentTarget.value)} /><button type="button" onClick={() => setNewPasswordVisible((visible) => !visible)} aria-label={newPasswordVisible ? t("Hide password") : t("Show password")}>{newPasswordVisible ? <EyeOff size={16} /> : <Eye size={16} />}</button></span></label>
+          <label className={labelClass}>{t("Confirm password")}<span className="client-profile-password-input"><input className={inputClass} name="confirmPassword" type={confirmPasswordVisible ? "text" : "password"} autoComplete="new-password" maxLength={128} required={Boolean(newPassword)} /><button type="button" onClick={() => setConfirmPasswordVisible((visible) => !visible)} aria-label={confirmPasswordVisible ? t("Hide password") : t("Show password")}>{confirmPasswordVisible ? <EyeOff size={16} /> : <Eye size={16} />}</button></span></label>
+        </div>
+      </section>
     </div>
-    <div className="border-t border-[#172019]/10 pt-5"><p className="text-[10px] font-bold uppercase tracking-[0.14em] text-[#68736a]">Security</p><div className="mt-4 grid gap-4 sm:grid-cols-2"><label className={labelClass}>Current password<input className={inputClass} name="currentPassword" type="password" autoComplete="current-password" required /></label><label className={labelClass}>New password <span className="font-normal text-[#68736a]">(optional)</span><input className={inputClass} name="newPassword" type="password" autoComplete="new-password" minLength={10} maxLength={128} /></label></div><p className="mt-2 text-[10px] text-[#68736a]">Leave new password empty to keep your current password.</p></div>
-    {state.message && <p className={`border-l-2 px-4 py-3 text-sm ${state.success ? "border-[#087a2f] bg-[#087a2f]/5" : "border-red-700 bg-red-50 text-red-900"}`} role={state.success ? "status" : "alert"}>{state.message}</p>}
-    <button className="min-h-11 bg-[#172019] px-5 text-xs font-bold text-white transition hover:bg-[#087a2f] disabled:opacity-50" type="submit" disabled={pending}>{pending ? "Saving…" : "Save profile"}</button>
+    {state.message && <p className={`border-l-2 px-4 py-3 text-sm ${state.success ? "border-[#087a2f] bg-[#087a2f]/5" : "border-red-700 bg-red-50 text-red-900"}`} role={state.success ? "status" : "alert"}>{t(state.message)}</p>}
   </form>;
 }

@@ -40,7 +40,7 @@ export async function getPlatformUsers(filters: PlatformCustomerFilters = {}) {
   await requireAdmin();
   const now = new Date();
   const query = filters.q?.trim().slice(0, 100) ?? "";
-  const pageSize = [10, 20, 50, 100].includes(filters.pageSize ?? 20) ? filters.pageSize ?? 20 : 20;
+  const pageSize = [12, 24, 48].includes(filters.pageSize ?? 12) ? filters.pageSize ?? 12 : 12;
   const page = pageNumber(filters.page);
   const where: Prisma.UserWhereInput = { role: UserRole.CUSTOMER };
   if (query) where.OR = [
@@ -54,22 +54,37 @@ export async function getPlatformUsers(filters: PlatformCustomerFilters = {}) {
   if (filters.status === "INACTIVE" || filters.status === "SUSPENDED") where.isActive = false;
   if (filters.privateRooms === "enabled") where.roomAccesses = { some: { room: { isPublished: true }, user: { isActive: true, memberships: { some: { status: MembershipStatus.ACTIVE, expiresAt: { gt: now } } } } } };
   if (filters.privateRooms === "disabled") where.roomAccesses = { none: { room: { isPublished: true }, user: { isActive: true, memberships: { some: { status: MembershipStatus.ACTIVE, expiresAt: { gt: now } } } } } };
+  if (filters.membership === "ACTIVE") where.memberships = { some: { status: MembershipStatus.ACTIVE, expiresAt: { gt: now } } };
+  if (filters.membership === "SUSPENDED") where.memberships = { some: { status: MembershipStatus.SUSPENDED } };
+  if (filters.membership === "EXPIRED") where.memberships = { some: { status: MembershipStatus.EXPIRED } };
+  if (filters.membership === "NONE") where.memberships = { none: {} };
 
-  const [users, total, activeAccounts, activeRoomMembers] = await Promise.all([
-    prisma.user.findMany({
-      where,
-      orderBy: filters.sort === "oldest" ? { createdAt: "asc" } : filters.sort === "name" ? [{ firstName: "asc" }, { lastName: "asc" }] : { createdAt: "desc" },
-      skip: (page - 1) * pageSize,
-      take: pageSize,
-      include: {
-        memberships: { orderBy: { createdAt: "desc" } },
-        roomAccesses: { where: { room: { isPublished: true } }, include: { room: { select: { id: true, slug: true, name: true } } } },
-      },
-    }),
-    prisma.user.count({ where: { role: UserRole.CUSTOMER } }),
+  const [total, activeAccounts, activeRoomMembers] = await Promise.all([
+    prisma.user.count({ where }),
     prisma.user.count({ where: { role: UserRole.CUSTOMER, isActive: true } }),
     prisma.user.count({ where: { role: UserRole.CUSTOMER, isActive: true, roomAccesses: { some: { room: { isPublished: true }, user: { memberships: { some: { status: MembershipStatus.ACTIVE, expiresAt: { gt: now } } } } } } } }),
   ]);
+  const pageCount = Math.max(1, Math.ceil(total / pageSize));
+  const safePage = Math.min(page, pageCount);
+  const users = await prisma.user.findMany({
+    where,
+    orderBy: filters.sort === "oldest" ? { createdAt: "asc" } : filters.sort === "name" ? [{ firstName: "asc" }, { lastName: "asc" }] : { createdAt: "desc" },
+    skip: (safePage - 1) * pageSize,
+    take: pageSize,
+    select: {
+      id: true,
+      username: true,
+      email: true,
+      phone: true,
+      profileImage: true,
+      firstName: true,
+      lastName: true,
+      isActive: true,
+      createdAt: true,
+      memberships: { orderBy: { createdAt: "desc" }, select: { status: true, startsAt: true, expiresAt: true, createdAt: true } },
+      roomAccesses: { where: { room: { isPublished: true } }, select: { room: { select: { id: true, slug: true, name: true } } } },
+    },
+  });
   return {
     items: users.map((user) => {
       const activeMembership = user.memberships.find((membership) => membership.status === MembershipStatus.ACTIVE && membership.expiresAt > now);
@@ -79,6 +94,7 @@ export async function getPlatformUsers(filters: PlatformCustomerFilters = {}) {
         username: user.username,
         email: user.email,
         phone: user.phone,
+        profileImage: user.profileImage,
         firstName: user.firstName,
         lastName: user.lastName,
         name: displayName(user),
@@ -93,7 +109,7 @@ export async function getPlatformUsers(filters: PlatformCustomerFilters = {}) {
       };
     }),
     stats: { total, activeAccounts, privateRoomMembers: activeRoomMembers },
-    pagination: { page, pageSize, total, pageCount: Math.max(1, Math.ceil(total / pageSize)) },
+    pagination: { page: safePage, pageSize, total, pageCount },
   };
 }
 
@@ -104,6 +120,7 @@ export async function getPlatformUserDetail(id: string) {
     include: {
       memberships: { orderBy: [{ createdAt: "desc" }, { expiresAt: "desc" }] },
       roomAccesses: { include: { room: { select: { id: true, slug: true, name: true, description: true, coverImage: true, isPublished: true } } } },
+      copyTradingAccount: { select: { id: true, type: true, status: true, brokerName: true, accountLogin: true, serverName: true, submittedAt: true, activatedAt: true, expiresAt: true, reviewedAt: true, verifiedBalance: true } },
     },
   });
   if (!user) notFound();
@@ -119,6 +136,14 @@ export async function getPlatformUserDetail(id: string) {
     createdAt: user.createdAt.toISOString(),
     memberships: user.memberships.map((membership) => ({ ...membership, brokerOption: "MEMBERSHIP", assignments: roomAssignments, startsAt: membership.startsAt.toISOString(), expiresAt: membership.expiresAt.toISOString(), createdAt: membership.createdAt.toISOString() })),
     roomAccesses: user.roomAccesses.map((access) => ({ ...access, createdAt: access.createdAt.toISOString() })),
+    copyTradingAccount: user.copyTradingAccount ? {
+      ...user.copyTradingAccount,
+      verifiedBalance: user.copyTradingAccount.verifiedBalance ? Number(user.copyTradingAccount.verifiedBalance) : null,
+      submittedAt: user.copyTradingAccount.submittedAt.toISOString(),
+      activatedAt: user.copyTradingAccount.activatedAt?.toISOString() ?? null,
+      expiresAt: user.copyTradingAccount.expiresAt?.toISOString() ?? null,
+      reviewedAt: user.copyTradingAccount.reviewedAt?.toISOString() ?? null,
+    } : null,
   };
 }
 
@@ -211,8 +236,11 @@ export async function getCustomerAppData() {
       where: { id: client.id, role: UserRole.CUSTOMER, isActive: true },
       include: {
         memberships: { orderBy: [{ createdAt: "desc" }, { expiresAt: "desc" }] },
+        copyTradingAccount: {
+          select: { type: true, status: true, brokerName: true, submittedAt: true, activatedAt: true, expiresAt: true },
+        },
         roomAccesses: {
-          where: { room: { isPublished: true }, user: { isActive: true, memberships: { some: { status: MembershipStatus.ACTIVE, expiresAt: { gt: now } } } } },
+          where: { room: { isPublished: true }, user: { isActive: true, memberships: { some: { status: MembershipStatus.ACTIVE, startsAt: { lte: now }, expiresAt: { gt: now } } } } },
           include: { room: { select: { id: true, slug: true, name: true, description: true, coverImage: true, createdAt: true, _count: { select: { posts: true } }, posts: { orderBy: { createdAt: "desc" }, take: 1, select: { createdAt: true } } } } },
         },
       },
@@ -224,6 +252,12 @@ export async function getCustomerAppData() {
     rooms: accessibleRooms,
     assignedRooms: accessibleRooms,
     memberships: user.memberships.map((membership) => ({ ...membership, startsAt: membership.startsAt.toISOString(), expiresAt: membership.expiresAt.toISOString(), createdAt: membership.createdAt.toISOString(), assignments: [] })),
+    copyTradingAccount: user.copyTradingAccount ? {
+      ...user.copyTradingAccount,
+      submittedAt: user.copyTradingAccount.submittedAt.toISOString(),
+      activatedAt: user.copyTradingAccount.activatedAt?.toISOString() ?? null,
+      expiresAt: user.copyTradingAccount.expiresAt?.toISOString() ?? null,
+    } : null,
   };
 }
 
@@ -236,7 +270,7 @@ export async function getCustomerRoomData(slug: string, pageInput = 1) {
     where: {
       slug,
       isPublished: true,
-      accesses: { some: { userId: client.id, user: { isActive: true, role: UserRole.CUSTOMER, memberships: { some: { status: MembershipStatus.ACTIVE, expiresAt: { gt: now } } } } } },
+      accesses: { some: { userId: client.id, user: { isActive: true, role: UserRole.CUSTOMER, memberships: { some: { status: MembershipStatus.ACTIVE, startsAt: { lte: now }, expiresAt: { gt: now } } } } } },
     },
     include: {
       _count: { select: { posts: true } },

@@ -96,7 +96,10 @@ export async function updateCustomerProfile(_state: CustomerProfileActionState, 
     const phone = normalizePhone(formString(data, "phone", "Phone number", 40));
     const currentPassword = formString(data, "currentPassword", "Current password", 128);
     const newPassword = data.get("newPassword");
+    const confirmPassword = data.get("confirmPassword");
     if (typeof newPassword !== "string" || newPassword.length > 128) throw new Error("The new password is invalid.");
+    if (typeof confirmPassword !== "string" || confirmPassword.length > 128) throw new Error("Password confirmation is invalid.");
+    if (newPassword !== confirmPassword) throw new Error("New passwords do not match.");
     const user = await prisma.user.findUnique({ where: { id: client.id }, select: { passwordHash: true, isActive: true } });
     if (!user?.isActive || !(await verifyVipPassword(currentPassword, user.passwordHash))) throw new Error("Your current password did not match.");
     if (newPassword && newPassword.length < 10) throw new Error("New passwords must have at least 10 characters.");

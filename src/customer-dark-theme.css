@@ -39,6 +39,10 @@
     color: var(--hub-muted);
 }
 
+.customer-app-shell[data-customer-theme="dark"] .customer-room-item-category {
+    color: var(--hub-green);
+}
+
 .customer-app-shell[data-customer-theme="dark"] .customer-room-search,
 .customer-app-shell[data-customer-theme="dark"] .customer-room-list-panel,
 .customer-app-shell[data-customer-theme="dark"] .customer-room-conversation-head,
@@ -93,6 +97,65 @@
     color: var(--hub-muted);
 }
 
+.customer-app-shell[data-customer-theme="dark"] .customer-room-hub .customer-voice-message {
+    border-color: var(--hub-line);
+    background: var(--hub-panel);
+    color: var(--hub-text);
+    box-shadow: 0 8px 20px rgba(0, 0, 0, .24);
+}
+
+.customer-app-shell[data-customer-theme="dark"] .customer-room-hub .customer-voice-meta,
+.customer-app-shell[data-customer-theme="dark"] .customer-room-hub .customer-voice-meta span {
+    color: var(--hub-muted);
+}
+
+.customer-app-shell[data-customer-theme="dark"] .customer-room-hub .customer-voice-download {
+    background: var(--hub-raised);
+    color: var(--hub-green);
+}
+
+@media (max-width: 760px) {
+    .customer-app-shell[data-customer-theme="dark"]:has(.customer-room-hub) {
+        background: #06140e;
+    }
+
+    .customer-app-shell[data-customer-theme="dark"]:has(.customer-room-hub) .customer-main-content {
+        background: linear-gradient(180deg, #06140e, #091a12);
+    }
+
+    .customer-app-shell[data-customer-theme="dark"]:has(.customer-room-hub[data-mobile-view="rooms"]) .customer-topbar,
+    .customer-app-shell[data-customer-theme="dark"]:has(.customer-room-hub[data-mobile-view="conversation"]) .customer-topbar {
+        border-color: var(--hub-line);
+        background: rgba(13, 33, 24, .96);
+        box-shadow: 0 5px 16px rgba(0, 0, 0, .22);
+    }
+
+    .customer-app-shell[data-customer-theme="dark"] .customer-room-list-item,
+    .customer-app-shell[data-customer-theme="dark"] .customer-room-list-item:hover,
+    .customer-app-shell[data-customer-theme="dark"] .customer-room-list-item.is-selected {
+        border-color: var(--hub-line);
+        background: var(--hub-panel);
+        box-shadow: 0 8px 20px rgba(0, 0, 0, .2);
+    }
+
+    .customer-app-shell[data-customer-theme="dark"] .customer-room-list-item.is-selected {
+        border-color: var(--hub-green);
+        background: #123b29;
+    }
+
+    .customer-app-shell[data-customer-theme="dark"] .customer-room-thumb {
+        border-color: var(--hub-line);
+        background: var(--hub-raised);
+        box-shadow: inset -7px 0 var(--hub-green);
+    }
+
+    .customer-app-shell[data-customer-theme="dark"] .customer-room-vip-date {
+        border-radius: 0 0 5px 5px;
+        background: var(--hub-panel);
+        color: var(--hub-muted);
+    }
+}
+
 .customer-app-shell[data-customer-theme="dark"] .customer-sidebar-profile summary,
 .customer-app-shell[data-customer-theme="dark"] .customer-profile-menu summary {
     border-color: var(--customer-line);
@@ -117,6 +180,22 @@
     background: #12392a;
     color: #9de7c2;
     box-shadow: none;
+}
+
+@media (max-width: 760px) {
+    .customer-app-shell[data-customer-theme="dark"] .customer-bottom-navigation>div {
+        border-color: rgba(130, 178, 145, .24);
+        background: rgba(13, 33, 24, .98);
+        box-shadow: 0 8px 24px rgba(0, 0, 0, .3);
+        -webkit-backdrop-filter: blur(18px);
+        backdrop-filter: blur(18px);
+    }
+
+    .customer-app-shell[data-customer-theme="dark"] .customer-bottom-navigation .customer-bottom-navigation-link:not(.is-current),
+    .customer-app-shell[data-customer-theme="dark"] .customer-bottom-navigation .customer-bottom-navigation-link:not(.is-current) svg,
+    .customer-app-shell[data-customer-theme="dark"] .customer-bottom-navigation .customer-bottom-navigation-link:not(.is-current)>span {
+        color: #c3d4c9 !important;
+    }
 }
 
 .customer-app-shell[data-customer-theme] .customer-room-post-meta>strong .customer-room-verified-badge {
@@ -232,4 +311,254 @@
 
 .customer-app-shell[data-customer-theme="dark"] .customer-room-conversation .customer-room-post-card>p {
     color: #ffffff !important;
+}
+
+.customer-app-shell[data-customer-theme="dark"] .customer-main-content:has(> .client-home) {
+    background: linear-gradient(180deg, #06140e, #091a12);
+}
+
+.customer-app-shell[data-customer-theme="dark"] .client-home {
+    --customer-text: #e8f2eb;
+    --customer-muted: #9aafa1;
+    --customer-accent: #45d994;
+    --home-forest: #003d2b;
+    --home-emerald: #45d994;
+    --home-gold: #e4bd55;
+    --home-paper: #081810;
+    --home-ink: #e8f2eb;
+    --home-muted: #9aafa1;
+    background: transparent;
+    color: var(--home-ink);
+}
+
+.customer-app-shell[data-customer-theme="dark"] .client-home .client-home-stat {
+    border-color: rgba(100, 177, 132, .2);
+    background: linear-gradient(145deg, #10271c, #0b1c14);
+    color: #e8f2eb;
+    box-shadow: 0 5px 16px rgba(0, 0, 0, .2);
+}
+
+.customer-app-shell[data-customer-theme="dark"] .client-home .client-home-stat:hover {
+    border-color: rgba(69, 217, 148, .48);
+    background: linear-gradient(145deg, #153626, #0d2419);
+    box-shadow: 0 10px 24px rgba(0, 0, 0, .3), 0 0 0 1px rgba(69, 217, 148, .08);
+}
+
+.customer-app-shell[data-customer-theme="dark"] .client-home .client-home-stat .client-stat-icon,
+.customer-app-shell[data-customer-theme="dark"] .client-home .client-home-status-mark {
+    border: 1px solid rgba(69, 217, 148, .2);
+    background: rgba(69, 217, 148, .12);
+    color: #63e4a6 !important;
+}
+
+.customer-app-shell[data-customer-theme="dark"] .client-home .client-home-stat>div>small,
+.customer-app-shell[data-customer-theme="dark"] .client-home .client-home-details>div>span,
+.customer-app-shell[data-customer-theme="dark"] .client-home .client-home-copy-status small,
+.customer-app-shell[data-customer-theme="dark"] .client-home .client-section-description,
+.customer-app-shell[data-customer-theme="dark"] .client-home .client-home-detail-note {
+    color: #9aafa1 !important;
+}
+
+.customer-app-shell[data-customer-theme="dark"] .client-home .client-home-stat>div>strong,
+.customer-app-shell[data-customer-theme="dark"] .client-home .client-home-details>div>strong,
+.customer-app-shell[data-customer-theme="dark"] .client-home .client-home-copy-status>div>strong {
+    color: #e8f2eb !important;
+}
+
+.customer-app-shell[data-customer-theme="dark"] .client-home .client-home-stat.is-membership {
+    border-color: rgba(228, 189, 85, .42);
+    background: linear-gradient(145deg, #302914, #211d12);
+}
+
+.customer-app-shell[data-customer-theme="dark"] .client-home .client-home-stat.is-membership .client-stat-icon {
+    border-color: rgba(228, 189, 85, .25);
+    background: rgba(228, 189, 85, .14);
+    color: #f0cf69 !important;
+}
+
+.customer-app-shell[data-customer-theme="dark"] .client-home .client-home-stat-chevron {
+    color: #a9beb0 !important;
+}
+
+.customer-app-shell[data-customer-theme="dark"] .client-home .client-home-service {
+    border-color: rgba(91, 157, 118, .28);
+    background: linear-gradient(135deg, #10251a, #0b1a13 78%);
+    box-shadow: 0 7px 22px rgba(0, 0, 0, .22);
+}
+
+.customer-app-shell[data-customer-theme="dark"] .client-home .client-home-service.is-membership {
+    border-color: rgba(214, 165, 43, .32);
+    background: linear-gradient(135deg, #211e13, #111b13 76%);
+}
+
+.customer-app-shell[data-customer-theme="dark"] .client-home .client-home-service.is-copy-trading {
+    border-color: rgba(69, 217, 148, .28);
+    background: linear-gradient(135deg, #0d261a, #0a1a13 76%);
+}
+
+.customer-app-shell[data-customer-theme="dark"] .client-home .client-home-service:hover {
+    border-color: rgba(69, 217, 148, .52);
+    box-shadow: 0 13px 30px rgba(0, 0, 0, .32), 0 0 0 1px rgba(69, 217, 148, .07);
+}
+
+.customer-app-shell[data-customer-theme="dark"] .client-home .client-home-service.is-membership:hover {
+    border-color: rgba(228, 189, 85, .6);
+    box-shadow: 0 13px 30px rgba(0, 0, 0, .32), 0 0 22px rgba(214, 165, 43, .08);
+}
+
+.customer-app-shell[data-customer-theme="dark"] .client-home .client-home-service .client-section-heading h2,
+.customer-app-shell[data-customer-theme="dark"] .client-home .client-home-rooms .client-section-heading h2,
+.customer-app-shell[data-customer-theme="dark"] .client-home .client-room-card h2 {
+    color: #e8f2eb !important;
+}
+
+.customer-app-shell[data-customer-theme="dark"] .client-home .client-home-service>.client-section-heading>svg,
+.customer-app-shell[data-customer-theme="dark"] .client-home .client-home-details>div>strong svg {
+    color: #82d9a7 !important;
+}
+
+.customer-app-shell[data-customer-theme="dark"] .client-home .client-home-service.is-membership>.client-section-heading>svg {
+    color: #e4bd55 !important;
+}
+
+.customer-app-shell[data-customer-theme="dark"] .client-home .client-home-details>div {
+    border-left-color: rgba(87, 206, 138, .42);
+}
+
+.customer-app-shell[data-customer-theme="dark"] .client-home .client-home-service.is-membership .client-home-details>div {
+    border-left-color: rgba(214, 165, 43, .42);
+}
+
+.customer-app-shell[data-customer-theme="dark"] .client-home .client-home-status,
+.customer-app-shell[data-customer-theme="dark"] .client-home .client-home-status.is-active,
+.customer-app-shell[data-customer-theme="dark"] .client-home .client-home-copy-status>div>strong {
+    background: rgba(69, 217, 148, .16);
+    color: #8ce8b6 !important;
+}
+
+.customer-app-shell[data-customer-theme="dark"] .client-home .client-home-service-link {
+    border-color: rgba(123, 173, 141, .25);
+    background: rgba(255, 255, 255, .035);
+    color: #a9e3bf !important;
+}
+
+.customer-app-shell[data-customer-theme="dark"] .client-home .client-home-service-link:hover {
+    border-color: #45d994;
+    background: #0d7149;
+    color: #fff !important;
+    box-shadow: 0 6px 16px rgba(0, 0, 0, .24);
+}
+
+.customer-app-shell[data-customer-theme="dark"] .client-home .client-home-service.is-membership .client-home-service-link:hover {
+    border-color: #e4bd55;
+    background: #795b15;
+}
+
+.customer-app-shell[data-customer-theme="dark"] .client-home .client-home-rooms {
+    border-color: rgba(91, 157, 118, .25);
+    background: linear-gradient(145deg, #0e2117, #091810);
+    box-shadow: 0 7px 22px rgba(0, 0, 0, .2);
+}
+
+.customer-app-shell[data-customer-theme="dark"] .client-home .client-home-rooms:hover {
+    border-color: rgba(69, 217, 148, .4);
+    box-shadow: 0 11px 28px rgba(0, 0, 0, .3);
+}
+
+.customer-app-shell[data-customer-theme="dark"] .client-home .client-home-rooms .client-section-heading>a {
+    color: #9fe3bb !important;
+}
+
+.customer-app-shell[data-customer-theme="dark"] .client-home .client-home-rooms .client-section-heading>a:hover {
+    border-color: rgba(69, 217, 148, .25);
+    background: rgba(69, 217, 148, .1);
+    color: #8ce8b6 !important;
+}
+
+.customer-app-shell[data-customer-theme="dark"] .client-home .client-room-card {
+    border-color: rgba(112, 166, 131, .22);
+    background: linear-gradient(150deg, #102219, #0b1812);
+    box-shadow: 0 5px 16px rgba(0, 0, 0, .24);
+}
+
+.customer-app-shell[data-customer-theme="dark"] .client-home .client-room-card:hover {
+    border-color: rgba(69, 217, 148, .48);
+    box-shadow: 0 13px 26px rgba(0, 0, 0, .35), 0 0 0 1px rgba(69, 217, 148, .08);
+}
+
+.customer-app-shell[data-customer-theme="dark"] .client-home .client-room-card.is-vip {
+    border-color: rgba(228, 189, 85, .5);
+    background: linear-gradient(150deg, #211d13, #0d1912);
+    box-shadow: 0 6px 18px rgba(0, 0, 0, .26), 0 0 18px rgba(214, 165, 43, .06);
+}
+
+.customer-app-shell[data-customer-theme="dark"] .client-home .client-room-card.is-vip:hover {
+    border-color: rgba(240, 207, 105, .74);
+    box-shadow: 0 14px 28px rgba(0, 0, 0, .38), 0 0 24px rgba(214, 165, 43, .11);
+}
+
+.customer-app-shell[data-customer-theme="dark"] .client-home .client-room-card-body>p,
+.customer-app-shell[data-customer-theme="dark"] .client-home .client-room-card-meta {
+    color: #9aafa1 !important;
+}
+
+.customer-app-shell[data-customer-theme="dark"] .client-home .client-room-card-meta {
+    border-color: rgba(168, 199, 177, .13);
+}
+
+.customer-app-shell[data-customer-theme="dark"] .client-home .client-room-card-footer {
+    border-color: rgba(126, 181, 148, .38);
+    background: rgba(255, 255, 255, .025);
+}
+
+.customer-app-shell[data-customer-theme="dark"] .client-home .client-room-card-footer a {
+    color: #b7ebcb !important;
+}
+
+.customer-app-shell[data-customer-theme="dark"] .client-home .client-room-card-footer:hover {
+    border-color: #45d994;
+    background: rgba(69, 217, 148, .13);
+    box-shadow: 0 6px 16px rgba(0, 0, 0, .24);
+}
+
+.customer-app-shell[data-customer-theme="dark"] .client-home .client-room-card.is-vip .client-room-card-footer {
+    border-color: rgba(228, 189, 85, .35);
+    background: linear-gradient(110deg, #07623e, #06432f);
+}
+
+.customer-app-shell[data-customer-theme="dark"] .client-home .client-room-card.is-vip .client-room-card-footer:hover {
+    border-color: #e4bd55;
+    background: linear-gradient(110deg, #0a8050, #075b3c);
+}
+
+.customer-app-shell[data-customer-theme="dark"] .client-home .client-empty {
+    border-color: rgba(91, 157, 118, .25);
+    background: #0e2117;
+    color: #e8f2eb;
+}
+
+.customer-app-shell[data-customer-theme="dark"] .client-home a:focus-visible {
+    outline-color: #70e7aa;
+}
+
+.customer-app-shell[data-customer-theme="light"] .client-home .client-room-placeholder-mark {
+    background: rgba(3, 30, 21, .82);
+    color: #b0f3cb !important;
+}
+
+.customer-app-shell[data-customer-theme="light"] .client-home .client-room-placeholder-mark svg {
+    color: #b0f3cb !important;
+    stroke: #b0f3cb;
+}
+
+.customer-app-shell[data-customer-theme="light"] .client-home .client-room-card.is-vip .client-room-placeholder-mark,
+.customer-app-shell[data-customer-theme="light"] .client-home .client-room-card.is-vip .client-room-placeholder-mark svg {
+    color: #f0d47a !important;
+    stroke: #f0d47a;
+}
+
+.customer-app-shell[data-customer-theme="light"] .client-home .client-room-card.is-pro .client-room-placeholder-mark,
+.customer-app-shell[data-customer-theme="light"] .client-home .client-room-card.is-pro .client-room-placeholder-mark svg {
+    color: #8ce2eb !important;
+    stroke: #8ce2eb;
 }

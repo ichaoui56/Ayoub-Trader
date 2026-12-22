@@ -116,30 +116,85 @@ export async function createPlatformCustomer(_state: ActionState, formData: Form
   }
 }
 
-export async function setPlatformMembership(formData: FormData) {
-  await requireAdmin();
-  const userId = value(formData, "customerId", "Customer", 40);
-  const durationMode = value(formData, "durationMode", "Duration type", 10);
-  let startsAt: Date;
-  let expiresAt: Date;
-  if (durationMode === "dates") {
-    const startDate = value(formData, "startDate", "Start date", 10);
-    const endDate = value(formData, "endDate", "End date", 10);
-    startsAt = new Date(`${startDate}T00:00:00.000Z`);
-    expiresAt = new Date(`${endDate}T23:59:59.999Z`);
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(startDate) || !/^\d{4}-\d{2}-\d{2}$/.test(endDate) || Number.isNaN(startsAt.getTime()) || Number.isNaN(expiresAt.getTime()) || expiresAt <= startsAt) throw new Error("Choose valid start and end dates, with the end date after the start date.");
-  } else if (durationMode === "months") {
-    const months = Number(value(formData, "months", "Membership duration", 3));
-    if (!Number.isInteger(months) || months < 1 || months > 120) throw new Error("Choose a membership duration from 1 to 120 months.");
-    startsAt = new Date();
-    expiresAt = addMonths(startsAt, months);
-  } else {
-    throw new Error("Choose a valid duration type.");
+export async function updatePlatformCustomerProfile(_state: ActionState, formData: FormData): Promise<ActionState> {
+  try {
+    await requireAdmin();
+    const userId = value(formData, "customerId", "Customer", 40);
+    const fullName = value(formData, "name", "Full name", 120);
+    const { firstName, lastName } = splitName(fullName);
+    const email = value(formData, "email", "Email", 254).toLowerCase();
+    const phone = normalizePhone(value(formData, "phone", "Phone number", 40));
+    const username = value(formData, "username", "Username", 30).toLowerCase();
+    const submittedPassword = formData.get("newPassword");
+    const submittedConfirmation = formData.get("confirmPassword");
+    if ((submittedPassword !== null && typeof submittedPassword !== "string") || (submittedConfirmation !== null && typeof submittedConfirmation !== "string")) {
+      throw new Error("The new password is invalid.");
+    }
+    const newPassword = typeof submittedPassword === "string" ? submittedPassword : "";
+    const passwordConfirmation = typeof submittedConfirmation === "string" ? submittedConfirmation : "";
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new Error("Enter a valid email address.");
+    if (!/^[a-z0-9][a-z0-9._-]{2,29}$/.test(username)) throw new Error("Use 3 to 30 lowercase letters, numbers, dots, underscores, or hyphens for the username.");
+    if (newPassword || passwordConfirmation) {
+      if (newPassword.length < 10) throw new Error("Use a password with at least 10 characters.");
+      if (newPassword.length > 128) throw new Error("The password must be 128 characters or fewer.");
+      if (newPassword !== passwordConfirmation) throw new Error("The passwords do not match.");
+    }
+    const user = await prisma.user.findFirst({ where: { id: userId, role: UserRole.CUSTOMER }, select: { id: true } });
+    if (!user) throw new Error("This customer no longer exists.");
+    await prisma.user.update({
+      where: { id: userId },
+      data: {
+        firstName,
+        lastName,
+        email,
+        phone,
+        username,
+        ...(newPassword ? { passwordHash: await hashVipPassword(newPassword) } : {}),
+      },
+    });
+    refreshUser(userId);
+    return { success: true, message: "Customer details updated." };
+  } catch (error) {
+    return failure(error, "Customer details could not be updated.");
   }
-  const user = await prisma.user.findFirst({ where: { id: userId, role: UserRole.CUSTOMER, isActive: true }, select: { id: true } });
-  if (!user) throw new Error("This active customer no longer exists.");
-  await prisma.membership.create({ data: { userId, status: MembershipStatus.ACTIVE, startsAt, expiresAt } });
-  refreshUser(userId);
+}
+
+export async function setPlatformMembership(_state: ActionState, formData: FormData): Promise<ActionState> {
+  try {
+    await requireAdmin();
+    const userId = value(formData, "customerId", "Customer", 40);
+    const adjustment = value(formData, "adjustment", "Duration adjustment", 10);
+    const months = Number(value(formData, "months", "Duration", 3));
+    if (adjustment !== "add" && adjustment !== "reduce") throw new Error("Choose whether to add or reduce access.");
+    if (!Number.isInteger(months) || months < 1 || months > 120) throw new Error("Choose a duration from 1 to 120 months.");
+
+    const user = await prisma.user.findFirst({ where: { id: userId, role: UserRole.CUSTOMER, isActive: true }, select: { id: true } });
+    if (!user) throw new Error("This active customer no longer exists.");
+    const now = new Date();
+    const activeMembership = await prisma.membership.findFirst({
+      where: { userId, status: MembershipStatus.ACTIVE, startsAt: { lte: now }, expiresAt: { gt: now } },
+      orderBy: { expiresAt: "desc" },
+      select: { id: true, startsAt: true, expiresAt: true },
+    });
+
+    if (adjustment === "reduce" && !activeMembership) throw new Error("Only an active membership can be reduced.");
+    if (activeMembership) {
+      let expiresAt = addMonths(activeMembership.expiresAt, adjustment === "add" ? months : -months);
+      if (expiresAt < activeMembership.startsAt) expiresAt = activeMembership.startsAt;
+      await prisma.membership.update({
+        where: { id: activeMembership.id },
+        data: { expiresAt, status: expiresAt <= now ? MembershipStatus.EXPIRED : MembershipStatus.ACTIVE },
+      });
+    } else {
+      const expiresAt = addMonths(now, months);
+      await prisma.membership.create({ data: { userId, status: MembershipStatus.ACTIVE, startsAt: now, expiresAt } });
+    }
+
+    refreshUser(userId);
+    return { success: true, message: `Private room access ${adjustment === "add" ? "extended" : "reduced"}.` };
+  } catch (error) {
+    return failure(error, "Private room access could not be updated.");
+  }
 }
 
 export async function setPlatformPrivateRoomAccess(formData: FormData) {

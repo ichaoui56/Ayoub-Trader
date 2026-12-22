@@ -2,7 +2,7 @@
 
 import { useActionState, useEffect, useRef, useState } from "react";
 import Image from "next/image";
-import { AlertCircle, CheckCircle2, Clock3, ExternalLink, Eye, EyeOff, Gift, Headphones, KeyRound, Server, Send, ShieldCheck, TrendingUp, User, UserRound, WalletCards, Workflow } from "lucide-react";
+import { AlertCircle, CheckCircle2, Clock3, ExternalLink, Eye, EyeOff, Gift, Headphones, KeyRound, MessageCircle, Server, Send, ShieldCheck, TrendingUp, User, UserRound, WalletCards, Workflow } from "lucide-react";
 import { revealCustomerCopyTradingAccessKey, submitOurBrokerApplication, submitYourBrokerApplication } from "../server/copy-trading-actions";
 import { useLocale } from "./LocaleProvider";
 
@@ -55,6 +55,25 @@ export default function CopyTradingCustomerPage({ data }: { data: CopyTradingDat
   const whatsappHref = data.settings.whatsappUrl
     ? `${data.settings.whatsappUrl}${data.settings.whatsappUrl.includes("?") ? "&" : "?"}text=${encodeURIComponent(whatsappMessage)}`
     : "";
+  const yourBrokerConfirmationMessage = locale === "fr"
+    ? `Bonjour Ayoub, je viens d'envoyer ma demande Copy Trading. Peux-tu confirmer sa réception ? ${data.client.name} · ${data.client.username} · ${account?.brokerName || "courtier non précisé"}.`
+    : locale === "ar"
+      ? `مرحباً أيوب، أرسلت طلب نسخ التداول. هل يمكنك تأكيد استلامه؟ ${data.client.name} · ${data.client.username} · ${account?.brokerName || "وسيط غير محدد"}.`
+      : `Hello Ayoub, I submitted my Copy Trading application. Please confirm receipt. ${data.client.name} · ${data.client.username} · ${account?.brokerName || "broker not specified"}.`;
+  const whatsappTarget = data.settings.whatsappUrl || "https://wa.me/";
+  const yourBrokerConfirmationHref = `${whatsappTarget}${whatsappTarget.includes("?") ? "&" : "?"}text=${encodeURIComponent(yourBrokerConfirmationMessage)}`;
+  const supportMessage = locale === "fr"
+    ? isActive
+      ? `Bonjour Ayoub, mon compte Copy Trading est actif et j'ai besoin d'aide. ${data.client.name} · ${data.client.username} · ${account?.brokerName || "courtier non précisé"}.`
+      : `Bonjour Ayoub, j'ai besoin d'aide concernant ma demande Copy Trading. ${data.client.name} · ${data.client.username} · ${account?.brokerName || "courtier non précisé"}.`
+    : locale === "ar"
+      ? isActive
+        ? `مرحباً أيوب، حساب نسخ التداول نشط وأحتاج إلى مساعدة. ${data.client.name} · ${data.client.username} · ${account?.brokerName || "وسيط غير محدد"}.`
+        : `مرحباً أيوب، أحتاج إلى مساعدة بخصوص طلب نسخ التداول. ${data.client.name} · ${data.client.username} · ${account?.brokerName || "وسيط غير محدد"}.`
+      : isActive
+        ? `Hello Ayoub, my Copy Trading account is active and I need support. ${data.client.name} · ${data.client.username} · ${account?.brokerName || "broker not specified"}.`
+        : `Hello Ayoub, I need help with my Copy Trading application. ${data.client.name} · ${data.client.username} · ${account?.brokerName || "broker not specified"}.`;
+  const supportHref = `${whatsappTarget}${whatsappTarget.includes("?") ? "&" : "?"}text=${encodeURIComponent(supportMessage)}`;
 
   // Both cards always stay visible: the selector only updates its visual state, scrolls and focuses.
   useEffect(() => {
@@ -182,7 +201,17 @@ export default function CopyTradingCustomerPage({ data }: { data: CopyTradingDat
 
         <article id="copy-trading-your-broker" ref={yourRef} tabIndex={-1} className={`copy-trading-broker-card copy-trading-your-card${activeBroker === "your" ? " is-selected" : ""}`}>
           <div className="copy-trading-broker-content">
-            {showSubmittedSuccess ? <CopyTradingSubmittedSuccess statusLabel={statusLabel} /> : hasSubmittedBrokerInfo && account ? <CopyTradingSubmittedDetails account={account} statusLabel={statusLabel} revealedAccessKey={revealedAccessKey} revealingAccessKey={revealingAccessKey} onRevealAccessKey={() => void revealOwnAccessKey(account.id)} /> : <>
+            {showSubmittedSuccess ? <CopyTradingSubmittedSuccess statusLabel={statusLabel} /> : hasSubmittedBrokerInfo && account ? <>
+              <CopyTradingSubmittedDetails account={account} statusLabel={statusLabel} revealedAccessKey={revealedAccessKey} revealingAccessKey={revealingAccessKey} onRevealAccessKey={() => void revealOwnAccessKey(account.id)} />
+              {account.type === "YOUR_BROKER" && account.status === "PENDING" && <section className="copy-trading-your-broker-confirmation">
+                <div className="copy-trading-your-broker-confirmation-copy"><span className="copy-trading-confirmation-eyebrow"><MessageCircle size={14} />{t("NEXT STEP")}</span><strong>{t("Confirm submission")}</strong><p>{t("Send us a WhatsApp message to confirm your broker submission.")}</p></div>
+                <a href={yourBrokerConfirmationHref} target="_blank" rel="noreferrer"><MessageCircle size={17} />{t("WhatsApp")}<Send size={14} /></a>
+              </section>}
+              {account.type === "YOUR_BROKER" && account.status !== "PENDING" && <section className={`copy-trading-your-broker-confirmation${isActive ? " is-active-support" : ""}`}>
+                <div className="copy-trading-your-broker-confirmation-copy"><span className="copy-trading-confirmation-eyebrow"><MessageCircle size={14} />{t("ACCOUNT SUPPORT")}</span><strong>{t("Need help with your Copy Trading account?")}</strong><p>{t("Message us on WhatsApp for support.")}</p></div>
+                <a href={supportHref} target="_blank" rel="noreferrer"><MessageCircle size={17} />{t("WhatsApp")}<Send size={14} /></a>
+              </section>}
+              </> : <>
             <p className="copy-trading-section-label"><span><User size={15} /></span>{t("YOUR BROKER")}</p>
             <h2>{t("Use Your Existing Broker")}</h2>
             <p className="copy-trading-card-description">{t("Already have a trading account? Submit your account information and let Ayoub manage your Copy Trading setup.")}</p>
@@ -233,8 +262,8 @@ function CopyTradingSubmittedDetails({ account, statusLabel, revealedAccessKey, 
         <article><div><Workflow size={16} /><span>Account Login</span></div><strong>{account.accountLogin || "Not provided"}</strong></article>
         <article><div><Server size={16} /><span>Trading Server</span></div><strong>{account.serverName || "Not provided"}</strong></article>
         <article className="copy-trading-access-key-card">
-          <div><div><KeyRound size={16} /><span>Access Key</span></div><button type="button" disabled={!account.accessKeySubmitted || revealingAccessKey} onClick={onRevealAccessKey}>{revealingAccessKey ? "Loading..." : revealedAccessKey ? <><EyeOff size={14} />Hide</> : <><Eye size={14} />Show</>}</button></div>
-          <strong>{revealedAccessKey || (account.accessKeySubmitted ? "••••••••••••" : "Not provided")}</strong>
+          <div><KeyRound size={16} /><span>Access Key</span></div>
+          <div className="copy-trading-access-key-value"><strong>{revealedAccessKey || (account.accessKeySubmitted ? "••••••••••" : "Not provided")}</strong><button type="button" disabled={!account.accessKeySubmitted || revealingAccessKey} onClick={onRevealAccessKey}>{revealingAccessKey ? "Loading..." : revealedAccessKey ? <><EyeOff size={14} />Hide</> : <><Eye size={14} />Show</>}</button></div>
         </article>
       </div>
       {account.status === "REJECTED" && account.adminNote && <div className="copy-trading-submitted-reason"><span>Admin message</span><p>{account.adminNote}</p></div>}

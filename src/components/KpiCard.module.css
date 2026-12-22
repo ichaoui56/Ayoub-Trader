@@ -1,0 +1,165 @@
+.card {
+  --kpi-tone: var(--admin-primary);
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  min-width: 0;
+  min-height: 8.25rem;
+  grid-template-columns: 3.1rem minmax(0, 1fr);
+  align-content: start;
+  align-items: start;
+  gap: .85rem;
+  overflow: hidden;
+  border: 1px solid color-mix(in srgb, var(--kpi-tone) 22%, var(--admin-border));
+  border-radius: 12px;
+  padding: 1.05rem;
+  background:
+    radial-gradient(110% 160% at 0% 0%, color-mix(in srgb, var(--kpi-tone) 13%, transparent), transparent 66%),
+    radial-gradient(60% 100% at 100% 100%, color-mix(in srgb, var(--kpi-tone) 7%, transparent), transparent 72%),
+    var(--admin-surface);
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, var(--kpi-tone) 8%, transparent),
+    0 10px 26px rgba(12, 48, 35, .065);
+  transition:
+    transform 180ms cubic-bezier(.2, .8, .2, 1),
+    border-color 180ms ease,
+    box-shadow 180ms ease,
+    background-color 180ms ease;
+}
+
+.card::before {
+  position: absolute;
+  z-index: -1;
+  top: -45%;
+  right: -12%;
+  width: 9rem;
+  height: 9rem;
+  border: 1px solid color-mix(in srgb, var(--kpi-tone) 14%, transparent);
+  border-radius: 50%;
+  background:
+    radial-gradient(circle, color-mix(in srgb, var(--kpi-tone) 10%, transparent) 0 35%, transparent 36%);
+  content: "";
+  transition: transform 300ms cubic-bezier(.2, .8, .2, 1), opacity 180ms ease;
+}
+
+.card:hover {
+  transform: translateY(-4px);
+  border-color: color-mix(in srgb, var(--kpi-tone) 48%, var(--admin-border));
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, var(--kpi-tone) 12%, transparent),
+    0 18px 38px color-mix(in srgb, var(--kpi-tone) 16%, rgba(12, 48, 35, .10));
+}
+
+.card:hover::before {
+  transform: scale(1.12) translate(-.35rem, .25rem);
+  opacity: 1;
+}
+
+:global(html[data-admin-theme="dark"]) .card { box-shadow: 0 10px 26px rgba(0, 0, 0, .3); }
+:global(html[data-admin-theme="dark"]) .card:hover { box-shadow: 0 16px 34px rgba(0, 0, 0, .45); }
+
+.card::after {
+  position: absolute;
+  z-index: -1;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 3px;
+  background: linear-gradient(90deg, color-mix(in srgb, var(--kpi-tone) 70%, transparent), color-mix(in srgb, var(--kpi-tone) 8%, transparent) 72%, transparent);
+  content: "";
+}
+
+.card[data-tone="emerald"] { --kpi-tone: var(--admin-primary); }
+.card[data-tone="blue"] { --kpi-tone: var(--admin-accent-blue); }
+.card[data-tone="green"] { --kpi-tone: var(--admin-success); }
+.card[data-tone="orange"] { --kpi-tone: var(--admin-warning); }
+.card[data-tone="red"] { --kpi-tone: var(--admin-danger); }
+.card[data-tone="violet"] { --kpi-tone: var(--admin-accent-violet); }
+
+.icon {
+  display: grid;
+  width: 3.1rem;
+  height: 3.1rem;
+  flex: 0 0 auto;
+  place-items: center;
+  border: 1px solid color-mix(in srgb, var(--kpi-tone) 30%, transparent);
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 30% 24%, color-mix(in srgb, var(--kpi-tone) 22%, transparent), transparent 58%),
+    color-mix(in srgb, var(--kpi-tone) 13%, var(--admin-surface));
+  color: var(--kpi-tone);
+  box-shadow:
+    0 8px 18px color-mix(in srgb, var(--kpi-tone) 12%, transparent),
+    inset 0 1px 0 color-mix(in srgb, var(--kpi-tone) 18%, transparent);
+  transition:
+    transform 180ms cubic-bezier(.2, .8, .2, 1),
+    box-shadow 180ms ease,
+    background 180ms ease;
+}
+
+.card:hover .icon {
+  transform: translateY(-1px) scale(1.04);
+  box-shadow:
+    0 10px 22px color-mix(in srgb, var(--kpi-tone) 20%, transparent),
+    inset 0 1px 0 color-mix(in srgb, var(--kpi-tone) 24%, transparent);
+}
+
+.copy {
+  display: grid;
+  min-width: 0;
+  gap: .16rem;
+  padding-top: .08rem;
+}
+
+.name {
+  min-width: 0;
+  margin: 0;
+  color: var(--admin-text-secondary);
+  font-size: .78rem;
+  font-weight: 650;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+.value {
+  color: var(--admin-text-primary);
+  font-size: 2.05rem;
+  font-variant-numeric: tabular-nums;
+  font-weight: 780;
+  line-height: 1.05;
+  letter-spacing: 0;
+  text-shadow: 0 4px 18px color-mix(in srgb, var(--kpi-tone) 8%, transparent);
+}
+
+.subName {
+  color: var(--admin-text-secondary);
+  font-size: .72rem;
+  line-height: 1.4;
+}
+
+@media (max-width: 640px) {
+  .card {
+    min-height: 7.6rem;
+    grid-template-columns: 2.7rem minmax(0, 1fr);
+    gap: .7rem;
+    padding: .9rem;
+  }
+
+  .icon {
+    width: 2.7rem;
+    height: 2.7rem;
+  }
+
+  .value {
+    font-size: 1.75rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card,
+  .card::before,
+  .icon { transition: none; }
+  .card:hover,
+  .card:hover::before,
+  .card:hover .icon { transform: none; }
+}

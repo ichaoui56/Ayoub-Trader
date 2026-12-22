@@ -321,7 +321,7 @@ export default function CustomerAppShell({ children, client, supportEmail, whats
           <div className="customer-identity"><strong>{client.name}</strong><small>{client.clientId}</small></div>
           <details ref={profileMenuRef} className="customer-profile-menu">
             <summary aria-label={t("Open profile menu")}><UserRound size={18} /><span className="customer-profile-dot" /></summary>
-            <div className="customer-profile-popover"><div><strong>{client.name}</strong><small>{client.clientId}</small></div>{themeSelector("profile")}<Link href="/app/profile">{t("Account details")}<UserRound size={15} /></Link><form action={signOutCustomer}><button type="submit"><LogOut size={15} />{t("Log out")}</button></form></div>
+            <div className="customer-profile-popover"><div><strong>{client.name}</strong><small>{client.clientId}</small></div><div className="customer-profile-language"><span>{t("Choose language")}</span><div className="customer-language-switch" role="group" aria-label={t("Choose language")}>{(["en", "fr", "ar"] as const).map((option) => <button key={option} type="button" aria-pressed={locale === option} onClick={() => setLocale(option)}>{option === "ar" ? "ع" : option.toUpperCase()}</button>)}</div></div>{themeSelector("profile")}<Link href="/app/profile">{t("Account details")}<UserRound size={15} /></Link><form action={signOutCustomer}><button type="submit"><LogOut size={15} />{t("Log out")}</button></form></div>
           </details>
         </header>
         <main className="customer-main-content">{children}</main>
