@@ -2,8 +2,9 @@ import type { ReactNode } from "react";
 import Link from "next/link";
 import Nav from "./Nav";
 import Logo from "./Logo";
+import { getVipClient } from "../server/vip-auth";
 
-export default function TradingPageShell({
+export default async function TradingPageShell({
   kicker,
   title,
   description,
@@ -14,9 +15,11 @@ export default function TradingPageShell({
   description: string;
   children: ReactNode;
 }) {
+  const isCustomerLoggedIn = Boolean(await getVipClient());
+
   return (
     <div className="min-h-screen bg-paper text-ink">
-      <Nav />
+      <Nav isCustomerLoggedIn={isCustomerLoggedIn} />
 
       <main>
         <section className="bg-[#07120b] px-5 pb-14 pt-28 text-white md:px-10 md:pb-20 md:pt-36">

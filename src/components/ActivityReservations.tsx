@@ -12,7 +12,7 @@ import {
   type ReactNode,
 } from "react";
 import { getActivityImageUrl, type Activity, type ActivityBookingRate } from "../activities";
-import { translate } from "../i18n";
+import { translate, type Locale } from "../i18n";
 import { submitActivityReservation } from "../server/activity-reservation-actions";
 import { useLocale } from "./LocaleProvider";
 
@@ -41,8 +41,14 @@ type ReservationContextValue = {
 
 const ReservationContext = createContext<ReservationContextValue | null>(null);
 
-const formatPrice = (price: number, locale: "en" | "fr") =>
-  `${new Intl.NumberFormat(locale === "fr" ? "fr-FR" : "en", { maximumFractionDigits: 0 }).format(price)} €`;
+function intlLocale(locale: Locale) {
+  if (locale === "fr") return "fr-FR";
+  if (locale === "ar") return "ar-MA";
+  return "en";
+}
+
+const formatPrice = (price: number, locale: Locale) =>
+  `${new Intl.NumberFormat(intlLocale(locale), { maximumFractionDigits: 0 }).format(price)} €`;
 
 function getTodayDate() {
   const today = new Date();
@@ -51,8 +57,8 @@ function getTodayDate() {
   return `${today.getFullYear()}-${month}-${day}`;
 }
 
-function formatReservationDate(date: string, locale: "en" | "fr") {
-  return new Intl.DateTimeFormat(locale === "fr" ? "fr-FR" : "en", {
+function formatReservationDate(date: string, locale: Locale) {
+  return new Intl.DateTimeFormat(intlLocale(locale), {
     day: "numeric",
     month: "short",
     year: "numeric",
@@ -122,7 +128,7 @@ function getRateUnitName(rate: ActivityBookingRate) {
   return rate.description?.match(/\bper\s+([a-z ]+)/i)?.[1]?.trim() ?? "unit";
 }
 
-function pluralizeUnit(unit: string, count: number, locale: "en" | "fr") {
+function pluralizeUnit(unit: string, count: number, locale: Locale) {
   if (count === 1) return unit;
   if (unit === "buggy") return locale === "fr" ? "buggys" : "buggies";
   if (unit === "jet ski" || unit === "jet-ski") return locale === "fr" ? "jet-skis" : "jet skis";
@@ -151,7 +157,7 @@ function getLineTotal(activity: Activity, line: Omit<ReservationLine, "id">) {
   return total;
 }
 
-function getReservationDescription(activity: Activity, line: ReservationLine, locale: "en" | "fr") {
+function getReservationDescription(activity: Activity, line: ReservationLine, locale: Locale) {
   const t = (phrase: string) => translate(locale, phrase);
   const config = activity.reservation;
   if (!config) return activity.title;

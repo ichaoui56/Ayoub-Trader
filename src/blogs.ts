@@ -1,3 +1,5 @@
+import type { Locale } from "./i18n";
+
 export type BlogPost = {
   slug: string;
   title: string;
@@ -327,8 +329,9 @@ export function getBlogImageUrl(image: string, width = 1000) {
   return `https://images.unsplash.com/${image}?auto=format&fit=crop&w=${width}&q=85`;
 }
 
-export function formatBlogDate(date: string, locale: "en" | "fr" = "en") {
-  return new Intl.DateTimeFormat(locale === "fr" ? "fr-FR" : "en", {
+export function formatBlogDate(date: string, locale: Locale = "en") {
+  const dateLocale = locale === "fr" ? "fr-FR" : locale === "ar" ? "ar-MA" : "en";
+  return new Intl.DateTimeFormat(dateLocale, {
     day: "numeric",
     month: "long",
     year: "numeric",

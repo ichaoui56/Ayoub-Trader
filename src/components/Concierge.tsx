@@ -1,10 +1,10 @@
 import Link from "next/link";
-import type { ConciergeSectionSettings } from "../concierge";
+import type { ConciergeSectionSettings, LocalizedText } from "../concierge";
 import type { Locale } from "../i18n";
 
 export default function Concierge({ locale, settings }: { locale: Locale; settings: ConciergeSectionSettings }) {
   if (!settings.enabled) return null;
-  const text = (value: Record<Locale, string>) => value[locale];
+  const text = (value: LocalizedText) => value[locale] ?? value.en;
   return (
     <section id={settings.sectionId} className="story-section">
       <div className="story-section__inner">

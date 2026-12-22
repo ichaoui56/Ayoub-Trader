@@ -53,3 +53,7 @@ export async function markAllAdminNotificationsRead() {
   revalidatePath("/dashboard/notifications");
   return true;
 }
+
+export async function markAllAdminNotificationsReadFromForm() {
+  await markAllAdminNotificationsRead();
+}

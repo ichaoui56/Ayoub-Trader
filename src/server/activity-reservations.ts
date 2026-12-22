@@ -1,7 +1,8 @@
 import "server-only";
 
-import type { ActivityReservationStatus } from "@prisma/client";
 import { getDashboardUser } from "./dashboard-auth";
+
+export type ActivityReservationStatus = "NEW" | "CONFIRMED" | "COMPLETED" | "CANCELLED";
 
 export type ActivityReservationExtraSnapshot = {
   id: string;

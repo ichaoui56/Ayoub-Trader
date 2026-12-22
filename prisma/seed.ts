@@ -72,8 +72,10 @@ async function seed() {
       });
       const startsAt = new Date();
       const expiresAt = new Date(Date.now() + 180 * 24 * 60 * 60 * 1000);
-      const membership = await transaction.membership.findFirst({ where: { userId: customer.id, status: MembershipStatus.ACTIVE, expiresAt: { gt: startsAt } }, orderBy: { expiresAt: "desc" } })
-        ?? await transaction.membership.create({ data: { userId: customer.id, status: MembershipStatus.ACTIVE, startsAt, expiresAt } });
+      const activeMembership = await transaction.membership.findFirst({ where: { userId: customer.id, status: MembershipStatus.ACTIVE, expiresAt: { gt: startsAt } }, orderBy: { expiresAt: "desc" } });
+      if (!activeMembership) {
+        await transaction.membership.create({ data: { userId: customer.id, status: MembershipStatus.ACTIVE, startsAt, expiresAt } });
+      }
       const room = await transaction.room.findUnique({ where: { slug: trader.roomSlug } });
       if (room) {
         await transaction.roomAccess.upsert({

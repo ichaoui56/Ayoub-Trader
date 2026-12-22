@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Check, ExternalLink } from "lucide-react";
-import { markAdminNotificationReadFromForm, markAllAdminNotificationsRead } from "../../../server/admin-notification-actions";
+import { markAdminNotificationReadFromForm, markAllAdminNotificationsReadFromForm } from "../../../server/admin-notification-actions";
 import { prisma } from "../../../server/prisma";
 
 export default async function AdminNotificationsPage() {
@@ -16,7 +16,7 @@ export default async function AdminNotificationsPage() {
   return <section className="admin-notifications-page">
     <header className="admin-notifications-heading">
       <div><p className="dash-eyebrow">CUSTOMER ACTIVITY</p><h1>Notifications</h1><p>Customer actions and account updates.</p></div>
-      {unreadCount > 0 && <form action={markAllAdminNotificationsRead}><button type="submit"><Check size={15} />Mark all read</button></form>}
+      {unreadCount > 0 && <form action={markAllAdminNotificationsReadFromForm}><button type="submit"><Check size={15} />Mark all read</button></form>}
     </header>
     {notifications.length ? <div className="admin-notifications-list">
       {notifications.map((notification) => {

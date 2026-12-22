@@ -1,8 +1,8 @@
 "use server";
 
-import type { ActivityReservationStatus } from "@prisma/client";
 import { getPublicActivityCatalog } from "./activity-catalog";
 import { getDashboardUser } from "./dashboard-auth";
+import type { ActivityReservationStatus } from "./activity-reservations";
 
 function record(value: unknown, label: string): Record<string, unknown> {
   if (typeof value !== "object" || value === null || Array.isArray(value)) {
