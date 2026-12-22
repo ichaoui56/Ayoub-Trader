@@ -20,7 +20,6 @@ type ActionState = { ok: boolean; errors?: Record<string, string[]> };
 type BrokerKey = "our" | "your";
 
 const initialState: ActionState = { ok: false };
-const chartHeights = [18, 28, 22, 36, 30, 44, 38, 52, 46, 60, 52, 68, 60, 76, 68, 86, 78, 96];
 
 export default function CopyTradingCustomerPage({ data }: { data: CopyTradingData }) {
   const { locale, t } = useLocale();
@@ -44,14 +43,16 @@ export default function CopyTradingCustomerPage({ data }: { data: CopyTradingDat
     account?.type === "YOUR_BROKER" &&
     (account.brokerName?.trim() || account.accountLogin?.trim() || account.serverName?.trim() || account.accessKeySubmitted)
   );
-  const minBalance = data.settings.minBalanceRequired.toLocaleString("en-US", { maximumFractionDigits: 2 });
+  const minBalance = data.settings.minBalanceRequired.toLocaleString(locale, { maximumFractionDigits: 2 });
   const [titleLead, ...titleRest] = t("Copy Trading").split(" ");
 
   const status = account?.status;
   const isActive = status === "APPROVED" && account?.expiresAt && new Date(account.expiresAt) > new Date();
   const statusLabel = isActive ? t("Active") : status === "PENDING" ? t("Under review") : status === "APPROVED" ? t("Approved") : status ? t(status.charAt(0) + status.slice(1).toLowerCase()) : t("Not submitted");
   const dateLocale = locale === "fr" ? "fr-FR" : locale === "ar" ? "ar" : "en-US";
-  const whatsappMessage = `Hello Ayoub, I have registered through your official broker Copy Trading link. My name is ${data.client.name} and my username is ${data.client.username}. Please review and activate my Copy Trading account.`;
+  const whatsappMessage = locale === "ar"
+    ? `مرحباً أيوب، سجلت عبر رابط الإحالة الرسمي لوسيطك لنسخ التداول. اسمي ${data.client.name} واسم المستخدم ${data.client.username}. يرجى مراجعة طلبي وتفعيل حساب نسخ التداول.`
+    : `Hello Ayoub, I have registered through your official broker Copy Trading link. My name is ${data.client.name} and my username is ${data.client.username}. Please review and activate my Copy Trading account.`;
   const whatsappHref = data.settings.whatsappUrl
     ? `${data.settings.whatsappUrl}${data.settings.whatsappUrl.includes("?") ? "&" : "?"}text=${encodeURIComponent(whatsappMessage)}`
     : "";
@@ -142,10 +143,6 @@ export default function CopyTradingCustomerPage({ data }: { data: CopyTradingDat
           <h1>{titleLead} <em>{titleRest.join(" ")}</em></h1>
           <p>{t("Follow professional traders and copy their strategies with confidence.")}</p>
         </div>
-        <div className="copy-trading-hero-chart" aria-hidden="true">
-          <div className="copy-trading-chart-bars">{chartHeights.map((height, index) => <i key={index} style={{ height: `${height}%` }} />)}</div>
-          
-        </div>
       </header>
 
       <div className="copy-trading-selector" role="group" aria-label={t("Broker options")}>
@@ -164,10 +161,10 @@ export default function CopyTradingCustomerPage({ data }: { data: CopyTradingDat
               <div className={`copy-trading-our-active-status${isActive ? " is-active" : ""}`}>
                 <p className="copy-trading-section-label"><span><ShieldCheck size={15} /></span>{t("OUR BROKER")}</p>
                 <div className="copy-trading-our-active-icon" aria-hidden="true">{isActive ? <CheckCircle2 size={42} /> : <ShieldCheck size={42} />}</div>
-                <p>AYOUB TRADER BROKER</p>
-                <h2>{isActive ? "Copy Trading Account Active" : statusLabel}</h2>
-                <small>{isActive ? "You are an active Copy Trading customer using our broker. Your access is managed directly by Ayoub Trader." : "Your Our Broker Copy Trading account is submitted and awaiting manual review."}</small>
-                {account.expiresAt && <div className="copy-trading-our-active-expiry"><span>Access expires</span><strong>{new Intl.DateTimeFormat(dateLocale, { month: "short", day: "numeric", year: "numeric" }).format(new Date(account.expiresAt))}</strong></div>}
+                <p>{t("AYOUB TRADER BROKER")}</p>
+                <h2>{isActive ? t("Copy Trading Account Active") : statusLabel}</h2>
+                <small>{isActive ? t("You are an active Copy Trading customer using our broker. Your access is managed directly by Ayoub Trader.") : t("Your Our Broker Copy Trading account is submitted and awaiting manual review.")}</small>
+                {account.expiresAt && <div className="copy-trading-our-active-expiry"><span>{t("Access expires")}</span><strong>{new Intl.DateTimeFormat(dateLocale, { month: "short", day: "numeric", year: "numeric" }).format(new Date(account.expiresAt))}</strong></div>}
               </div>
             ) : <>
             <p className="copy-trading-section-label"><span><ShieldCheck size={15} /></span>{t("OUR BROKER")}</p>
@@ -185,10 +182,10 @@ export default function CopyTradingCustomerPage({ data }: { data: CopyTradingDat
               <summary>{t("Already registered? Confirm your account")}</summary>
               <form action={submitOur} className="copy-trading-our-proof">
                 <label><span>{t("Registration screenshot")}</span><input type="file" accept="image/png,image/jpeg,image/webp" onChange={(event) => void uploadProof(event.currentTarget.files?.[0])} /></label>
-                {proofPreview && <div className="copy-trading-proof-preview"><Image src={proofPreview} alt="Registration screenshot preview" width={420} height={260} unoptimized /></div>}
+                {proofPreview && <div className="copy-trading-proof-preview"><Image src={proofPreview} alt={t("Registration screenshot preview")} width={420} height={260} unoptimized /></div>}
                 <input name="proofImage" type="hidden" value={proofUrl} />
                 {proofBusy && <small>{t("Uploading screenshot...")}</small>}
-                {showOurAlert && (proofError || ourState.errors?.form?.[0]) && <div className="copy-trading-form-alert" role="alert"><AlertCircle size={18} /><div><strong>Check your registration details</strong><p>{proofError || ourState.errors?.form?.[0]}</p></div></div>}
+                {showOurAlert && (proofError || ourState.errors?.form?.[0]) && <div className="copy-trading-form-alert" role="alert"><AlertCircle size={18} /><div><strong>{t("Check your registration details")}</strong><p>{t(proofError || ourState.errors?.form?.[0] || "")}</p></div></div>}
                 <button type="submit" className="copy-trading-proof-button" disabled={proofBusy || !proofUrl}>{t("I Have Registered — Confirm My Account")}</button>
               </form>
             </details>}
@@ -223,7 +220,7 @@ export default function CopyTradingCustomerPage({ data }: { data: CopyTradingDat
                 <label className={yourState.errors?.accessKey ? "has-error" : ""}><span>{t("Access Key")}</span><div className="copy-trading-field"><KeyRound size={17} /><input name="accessKey" type="text" placeholder={t("Enter your Access Key.")} defaultValue="" /></div></label>
               </div>
               <label className="copy-trading-checkbox"><input name="confirmed" type="checkbox" value="on" /><span>{t("I confirm that the information provided is correct and authorize Ayoub to use my Access Key for Copy Trading setup.")}</span></label>
-              {showFormAlert && <div className="copy-trading-form-alert" role="alert"><AlertCircle size={18} /><div><strong>Please check your application</strong><p>{yourState.errors?.confirmed?.[0] || yourState.errors?.brokerName?.[0] || yourState.errors?.accountLogin?.[0] || yourState.errors?.tradingServer?.[0] || yourState.errors?.accessKey?.[0] || yourState.errors?.form?.[0]}</p></div></div>}
+              {showFormAlert && <div className="copy-trading-form-alert" role="alert"><AlertCircle size={18} /><div><strong>{t("Please check your application")}</strong><p>{t(yourState.errors?.confirmed?.[0] || yourState.errors?.brokerName?.[0] || yourState.errors?.accountLogin?.[0] || yourState.errors?.tradingServer?.[0] || yourState.errors?.accessKey?.[0] || yourState.errors?.form?.[0] || "")}</p></div></div>}
               <div className="copy-trading-broker-visual" aria-hidden="true">
                 <Image src="/Verified%20Trading%20Laptop%20Showcase.png" alt="" width={1536} height={1024} sizes="(max-width: 600px) 76vw, (max-width: 1050px) 48vw, 28vw" />
               </div>
@@ -240,48 +237,51 @@ export default function CopyTradingCustomerPage({ data }: { data: CopyTradingDat
         {isActive && account?.expiresAt && <span className="copy-trading-status-expiry">{t("Expires")} {new Intl.DateTimeFormat(dateLocale, { month: "numeric", day: "numeric", year: "numeric" }).format(new Date(account.expiresAt))}</span>}
         <span className="copy-trading-minimum"><WalletCards size={15} />{t("Minimum account balance:")} ${minBalance}</span>
         {account?.type === "OUR_BROKER" && whatsappHref && <a className="copy-trading-whatsapp" href={whatsappHref} target="_blank" rel="noreferrer">{t("Confirm via WhatsApp")}</a>}
-        <span className="copy-trading-tagline"><TrendingUp size={20} />Trade • Copy • Grow</span>
+        <span className="copy-trading-tagline"><TrendingUp size={20} />{t("Trade • Copy • Grow")}</span>
       </section>
     </div>
   );
 }
 
 function CopyTradingSubmittedDetails({ account, statusLabel, revealedAccessKey, revealingAccessKey, onRevealAccessKey }: { account: { id: string; brokerName: string | null; accountLogin: string | null; serverName: string | null; accessKeySubmitted: boolean; submittedAt: string; status: "PENDING" | "APPROVED" | "REJECTED" | "SUSPENDED" | "EXPIRED"; expiresAt: string | null; adminNote: string }; statusLabel: string; revealedAccessKey: string; revealingAccessKey: boolean; onRevealAccessKey: () => void }) {
+  const { locale, t } = useLocale();
+  const dateLocale = locale === "fr" ? "fr-FR" : locale === "ar" ? "ar" : "en-US";
   const statusTone = account.status === "APPROVED" ? "active" : account.status === "REJECTED" || account.status === "SUSPENDED" || account.status === "EXPIRED" ? "danger" : "pending";
-  const submittedDate = new Date(account.submittedAt).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
+  const submittedDate = new Date(account.submittedAt).toLocaleDateString(dateLocale, { month: "short", day: "numeric", year: "numeric" });
   return (
     <div className="copy-trading-submitted-details">
       <div className={`copy-trading-submitted-status is-${statusTone}`}>
         <div className="copy-trading-submitted-status-icon">{account.status === "APPROVED" ? <CheckCircle2 size={21} /> : <Clock3 size={21} />}</div>
-        <div><span>APPLICATION STATUS</span><strong>{statusLabel}</strong></div>
-        <time>Submitted {submittedDate}</time>
+        <div><span>{t("APPLICATION STATUS")}</span><strong>{statusLabel}</strong></div>
+        <time>{t("Submitted")} {submittedDate}</time>
       </div>
-      {account.expiresAt && <div className="copy-trading-submitted-expiry"><span>Copy Trading access expires</span><strong>{new Date(account.expiresAt).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}</strong></div>}
+      {account.expiresAt && <div className="copy-trading-submitted-expiry"><span>{t("Copy Trading access expires")}</span><strong>{new Date(account.expiresAt).toLocaleDateString(dateLocale, { month: "short", day: "numeric", year: "numeric" })}</strong></div>}
       <div className="copy-trading-submitted-grid">
-        <article><div><User size={16} /><span>Broker Name</span></div><strong>{account.brokerName || "Not provided"}</strong></article>
-        <article><div><Workflow size={16} /><span>Account Login</span></div><strong>{account.accountLogin || "Not provided"}</strong></article>
-        <article><div><Server size={16} /><span>Trading Server</span></div><strong>{account.serverName || "Not provided"}</strong></article>
+        <article><div><User size={16} /><span>{t("Broker Name")}</span></div><strong>{account.brokerName || t("Not provided")}</strong></article>
+        <article><div><Workflow size={16} /><span>{t("Account Login")}</span></div><strong>{account.accountLogin || t("Not provided")}</strong></article>
+        <article><div><Server size={16} /><span>{t("Trading Server")}</span></div><strong>{account.serverName || t("Not provided")}</strong></article>
         <article className="copy-trading-access-key-card">
-          <div><KeyRound size={16} /><span>Access Key</span></div>
-          <div className="copy-trading-access-key-value"><strong>{revealedAccessKey || (account.accessKeySubmitted ? "••••••••••" : "Not provided")}</strong><button type="button" disabled={!account.accessKeySubmitted || revealingAccessKey} onClick={onRevealAccessKey}>{revealingAccessKey ? "Loading..." : revealedAccessKey ? <><EyeOff size={14} />Hide</> : <><Eye size={14} />Show</>}</button></div>
+          <div><KeyRound size={16} /><span>{t("Access Key")}</span></div>
+          <div className="copy-trading-access-key-value"><strong>{revealedAccessKey || (account.accessKeySubmitted ? "••••••••••" : t("Not provided"))}</strong><button type="button" disabled={!account.accessKeySubmitted || revealingAccessKey} onClick={onRevealAccessKey}>{revealingAccessKey ? t("Loading...") : revealedAccessKey ? <><EyeOff size={14} />{t("Hide")}</> : <><Eye size={14} />{t("Show")}</>}</button></div>
         </article>
       </div>
-      {account.status === "REJECTED" && account.adminNote && <div className="copy-trading-submitted-reason"><span>Admin message</span><p>{account.adminNote}</p></div>}
+      {account.status === "REJECTED" && account.adminNote && <div className="copy-trading-submitted-reason"><span>{t("Admin message")}</span><p>{account.adminNote}</p></div>}
     </div>
   );
 }
 
 function CopyTradingSubmittedSuccess({ statusLabel }: { statusLabel: string }) {
+  const { t } = useLocale();
   return (
     <div className="copy-trading-submitted-success" role="status" aria-live="polite">
       <div className="copy-trading-success-mark" aria-hidden="true">
         <span className="copy-trading-success-ring" />
         <CheckCircle2 size={42} strokeWidth={2} />
       </div>
-      <p>REQUEST SUBMITTED</p>
-      <h2>Application received</h2>
+      <p>{t("REQUEST SUBMITTED")}</p>
+      <h2>{t("Application received")}</h2>
       <span>{statusLabel}</span>
-      <small>Your copy trading request is being reviewed manually.</small>
+      <small>{t("Your copy trading request is being reviewed manually.")}</small>
     </div>
   );
 }

@@ -6,6 +6,7 @@ import { redirect } from "next/navigation";
 import { clearDashboardSession, setDashboardSession } from "./dashboard-auth";
 import { prisma } from "./prisma";
 import { clearVipClientSession, getVipClient, hashVipPassword, setVipClientSession, verifyVipPassword } from "./vip-auth";
+import { createAdminNotification } from "./admin-notifications";
 
 export type CustomerAuthActionState = { success: boolean; message: string };
 export type CustomerProfileActionState = { success: boolean; message: string };
@@ -87,28 +88,82 @@ export async function signOutCustomer() {
   redirect("/vip/login");
 }
 
+export async function verifyCurrentCustomerPassword(password: string): Promise<CustomerProfileActionState> {
+  const client = await getVipClient();
+  if (!client) return { success: false, message: "Sign in to update your profile." };
+  if (typeof password !== "string" || !password.trim() || password.length > 128) {
+    return { success: false, message: "Current password is invalid." };
+  }
+  try {
+    const user = await prisma.user.findUnique({ where: { id: client.id }, select: { passwordHash: true, isActive: true } });
+    if (!user?.isActive) return { success: false, message: "An active customer account is required." };
+    return (await verifyVipPassword(password.trim(), user.passwordHash))
+      ? { success: true, message: "Current password is correct." }
+      : { success: false, message: "Your current password did not match." };
+  } catch {
+    return { success: false, message: "We could not verify your password. Try again." };
+  }
+}
+
 export async function updateCustomerProfile(_state: CustomerProfileActionState, data: FormData): Promise<CustomerProfileActionState> {
   const client = await getVipClient();
   if (!client) return { success: false, message: "Sign in to update your profile." };
   try {
+    const user = await prisma.user.findUnique({ where: { id: client.id }, select: { firstName: true, lastName: true, phone: true, passwordHash: true, isActive: true } });
+    if (!user?.isActive) throw new Error("An active customer account is required.");
+    const customerName = `${user.firstName} ${user.lastName}`.trim();
+
+    if (data.get("intent") === "password") {
+      const currentPassword = formString(data, "currentPassword", "Current password", 128);
+      const newPassword = data.get("newPassword");
+      const confirmPassword = data.get("confirmPassword");
+      if (typeof newPassword !== "string" || newPassword.length > 128) throw new Error("The new password is invalid.");
+      if (!newPassword) throw new Error("New password is required.");
+      if (typeof confirmPassword !== "string" || confirmPassword.length > 128) throw new Error("Password confirmation is invalid.");
+      if (newPassword !== confirmPassword) throw new Error("New passwords do not match.");
+      if (!(await verifyVipPassword(currentPassword, user.passwordHash))) throw new Error("Your current password did not match.");
+      if (newPassword.length < 8) throw new Error("New password must be at least 8 characters.");
+      if (!/[A-Za-z]/.test(newPassword)) throw new Error("New password must include at least one letter.");
+      if (!/[0-9]/.test(newPassword)) throw new Error("New password must include at least one number.");
+      const passwordHash = await hashVipPassword(newPassword);
+      await prisma.$transaction(async (transaction) => {
+        await transaction.user.update({ where: { id: client.id }, data: { passwordHash } });
+        await createAdminNotification(transaction, {
+          customerId: client.id,
+          type: "CUSTOMER_PASSWORD_CHANGED",
+          title: "Customer password changed",
+          message: `${customerName} changed their password.`,
+          href: `/dashboard/users/${client.id}`,
+          metadata: { updatedFields: ["password"] },
+        });
+      });
+      revalidatePath("/app/profile");
+      revalidatePath("/dashboard/notifications");
+      return { success: true, message: "Your password has been updated." };
+    }
+
     const name = formString(data, "name", "Full name", 120);
     const { firstName, lastName } = splitName(name);
     const phone = normalizePhone(formString(data, "phone", "Phone number", 40));
-    const currentPassword = formString(data, "currentPassword", "Current password", 128);
-    const newPassword = data.get("newPassword");
-    const confirmPassword = data.get("confirmPassword");
-    if (typeof newPassword !== "string" || newPassword.length > 128) throw new Error("The new password is invalid.");
-    if (typeof confirmPassword !== "string" || confirmPassword.length > 128) throw new Error("Password confirmation is invalid.");
-    if (newPassword !== confirmPassword) throw new Error("New passwords do not match.");
-    const user = await prisma.user.findUnique({ where: { id: client.id }, select: { passwordHash: true, isActive: true } });
-    if (!user?.isActive || !(await verifyVipPassword(currentPassword, user.passwordHash))) throw new Error("Your current password did not match.");
-    if (newPassword && newPassword.length < 10) throw new Error("New passwords must have at least 10 characters.");
-    await prisma.user.update({
-      where: { id: client.id },
-      data: { firstName, lastName, phone, ...(newPassword ? { passwordHash: await hashVipPassword(newPassword) } : {}) },
+    const changedFields = [
+      ...(user.firstName !== firstName || user.lastName !== lastName ? ["name"] : []),
+      ...(user.phone !== phone ? ["phone number"] : []),
+    ];
+    const notificationFields = changedFields.length ? changedFields : ["profile details"];
+    await prisma.$transaction(async (transaction) => {
+      await transaction.user.update({ where: { id: client.id }, data: { firstName, lastName, phone } });
+      await createAdminNotification(transaction, {
+        customerId: client.id,
+        type: "CUSTOMER_PROFILE_UPDATED",
+        title: "Customer profile updated",
+        message: `${name} updated profile information (${notificationFields.join(", ")}).`,
+        href: `/dashboard/users/${client.id}`,
+        metadata: { updatedFields: notificationFields },
+      });
     });
     revalidatePath("/app");
     revalidatePath("/app/profile");
+    revalidatePath("/dashboard/notifications");
     return { success: true, message: "Your profile has been updated." };
   } catch (error) {
     if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002") return { success: false, message: "That phone number is already in use." };

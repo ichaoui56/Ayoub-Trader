@@ -5918,6 +5918,10 @@ html[dir="rtl"] .client-profile-input[name="phone"] {
     background: var(--customer-accent);
 }
 
+.customer-app-shell:not([data-customer-theme="light"]) .customer-side-link:not(.is-current) {
+    color: #fff;
+}
+
 .customer-sidebar-foot {
     display: grid;
     grid-template-columns: 1rem 1fr;
@@ -8147,6 +8151,114 @@ html[dir="rtl"] .client-profile-password-input button {
     background: #006f42;
 }
 
+.client-profile-toast {
+    position: fixed;
+    z-index: 1000;
+    top: calc(68px + env(safe-area-inset-top) + .8rem);
+    inset-inline-end: clamp(.75rem, 2.4vw, 1.5rem);
+    display: flex;
+    width: min(25rem, calc(100vw - 1.5rem));
+    min-height: 3.6rem;
+    align-items: center;
+    gap: .7rem;
+    border: 1px solid #b9e2c7;
+    border-radius: 9px;
+    background: #fff;
+    padding: .7rem .75rem;
+    color: #17231d;
+    box-shadow: 0 14px 36px rgba(13, 54, 34, .18);
+    animation: client-profile-toast-enter 220ms cubic-bezier(.2, .8, .2, 1) both;
+}
+
+.client-profile-toast.is-error {
+    border-color: #efc1bd;
+}
+
+.client-profile-toast-icon {
+    display: grid;
+    width: 2rem;
+    height: 2rem;
+    flex: 0 0 auto;
+    place-items: center;
+    border-radius: 50%;
+    background: #e5f6eb;
+    color: #078b52;
+}
+
+.client-profile-toast.is-error .client-profile-toast-icon {
+    background: #fff0ee;
+    color: #c33d35;
+}
+
+.client-profile-toast p {
+    flex: 1;
+    min-width: 0;
+    margin: 0;
+    color: inherit;
+    font-size: .73rem;
+    line-height: 1.45;
+}
+
+.client-profile-toast.is-leaving {
+    animation: client-profile-toast-exit 180ms ease-in both;
+}
+
+.client-profile-toast button {
+    display: grid;
+    width: 1.9rem;
+    height: 1.9rem;
+    flex: 0 0 auto;
+    place-items: center;
+    border: 0;
+    border-radius: 5px;
+    background: transparent;
+    color: #728078;
+    cursor: pointer;
+}
+
+.client-profile-toast button:hover {
+    background: rgba(15, 75, 43, .08);
+    color: #17231d;
+}
+
+.customer-app-shell[data-customer-theme="dark"] .client-profile-toast {
+    border-color: #315a43;
+    background: #10251b;
+    color: #eef8f1;
+    box-shadow: 0 14px 36px rgba(0, 0, 0, .38);
+}
+
+.customer-app-shell[data-customer-theme="dark"] .client-profile-toast.is-error {
+    border-color: #75423f;
+}
+
+.customer-app-shell[data-customer-theme="dark"] .client-profile-toast.is-success .client-profile-toast-icon {
+    background: #183d2b;
+    color: #51d68e;
+}
+
+.customer-app-shell[data-customer-theme="dark"] .client-profile-toast.is-error .client-profile-toast-icon {
+    background: #492622;
+    color: #ff958c;
+}
+
+.customer-app-shell[data-customer-theme="dark"] .client-profile-toast button {
+    color: #9fb6a8;
+}
+
+@keyframes client-profile-toast-enter {
+    from { opacity: 0; transform: translateY(-8px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes client-profile-toast-exit {
+    to { opacity: 0; transform: translateY(-6px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .client-profile-toast { animation-duration: .01ms; }
+}
+
 .client-profile-page .client-profile-form [role="status"],
 .client-profile-page .client-profile-form [role="alert"] {
     border-radius: 7px;
@@ -9233,15 +9345,16 @@ html[dir="rtl"] .client-profile-password-input button {
 
 .client-profile-page .client-profile-form {
     display: grid;
-    grid-template-columns: minmax(0, 1fr);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     align-items: stretch;
     gap: .8rem;
 }
 
 .client-profile-page .client-profile-settings-card {
     display: grid;
+    grid-template-rows: auto minmax(0, 1fr) auto auto;
     min-width: 0;
-    align-content: start;
+    align-content: stretch;
     gap: .8rem;
     border: 1px solid rgba(0, 61, 43, .1);
     border-radius: 9px;
@@ -9293,9 +9406,111 @@ html[dir="rtl"] .client-profile-password-input button {
     gap: .7rem;
 }
 
+.client-profile-page .client-profile-details-fields {
+    grid-template-columns: minmax(0, 1fr);
+}
+
 .client-profile-page .client-profile-current-password {
     grid-column: 1 / -1;
 }
+
+.client-profile-page .client-profile-password-verify-row {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(5rem, 1fr);
+    align-items: stretch;
+    gap: .45rem;
+    margin-top: .5rem;
+}
+
+.client-profile-page .client-profile-password-verify-row .client-profile-password-input {
+    min-width: 0;
+    margin-top: 0;
+}
+
+.client-profile-page .client-profile-verify-button {
+    display: inline-flex;
+    min-width: 0;
+    width: 100%;
+    height: calc(2.65rem - 2px);
+    min-height: calc(2.65rem - 2px);
+    align-self: center;
+    align-items: center;
+    justify-content: center;
+    gap: .32rem;
+    border: 1px solid #078b52;
+    border-radius: 8px;
+    background: linear-gradient(135deg, #0bbd75, #078b52);
+    padding: 0 .45rem;
+    color: #fff;
+    font-size: .69rem;
+    font-weight: 750;
+    cursor: pointer;
+    box-shadow: 0 4px 12px rgba(7, 139, 82, .2);
+    transition: transform 150ms ease, background 150ms ease, border-color 150ms ease, box-shadow 150ms ease, opacity 150ms ease;
+}
+
+.client-profile-page .client-profile-verify-button:hover:not(:disabled) {
+    transform: translateY(-1px);
+    border-color: #006f42;
+    background: linear-gradient(135deg, #0caa69, #006f42);
+    box-shadow: 0 7px 16px rgba(7, 139, 82, .24);
+}
+
+.client-profile-page .client-profile-verify-button:focus-visible {
+    outline: 2px solid #078b52;
+    outline-offset: 2px;
+}
+
+.client-profile-page .client-profile-verify-button.is-invalid {
+    border-color: #bd3b35;
+    background: linear-gradient(135deg, #df635a, #bd3b35);
+    box-shadow: 0 4px 12px rgba(189, 59, 53, .18);
+}
+
+.client-profile-page .client-profile-verify-button:disabled {
+    cursor: not-allowed;
+    opacity: .58;
+}
+
+.client-profile-page .client-profile-input.is-password-valid {
+    border-color: #078b52;
+    box-shadow: 0 0 0 3px rgba(7, 139, 82, .12);
+}
+
+.client-profile-page .client-profile-input.is-password-invalid {
+    border-color: #c33d35;
+    box-shadow: 0 0 0 3px rgba(195, 61, 53, .12);
+}
+
+.customer-app-shell[data-customer-theme="dark"] .client-profile-page .client-profile-input.is-password-valid {
+    border-color: #45bd79;
+    box-shadow: 0 0 0 3px rgba(69, 189, 121, .16);
+}
+
+.customer-app-shell[data-customer-theme="dark"] .client-profile-page .client-profile-input.is-password-invalid {
+    border-color: #ef7770;
+    box-shadow: 0 0 0 3px rgba(239, 119, 112, .16);
+}
+
+.customer-app-shell[data-customer-theme="dark"] .client-profile-page .client-profile-verify-button {
+    border-color: #0cad6c;
+    background: linear-gradient(135deg, #11c980, #008f5a);
+    color: #fff;
+}
+
+.customer-app-shell[data-customer-theme="dark"] .client-profile-page .client-profile-verify-button:hover:not(:disabled) {
+    border-color: #31d48f;
+    background: linear-gradient(135deg, #1bd58b, #079966);
+}
+
+.customer-app-shell[data-customer-theme="dark"] .client-profile-page .client-profile-verify-button.is-invalid {
+    border-color: #ce554e;
+    background: linear-gradient(135deg, #df635a, #bd3b35);
+}
+
+.client-profile-verify-spinner { animation: client-profile-verify-spin 800ms linear infinite; }
+
+@keyframes client-profile-verify-spin { to { transform: rotate(360deg); } }
 
 .client-profile-page .client-profile-input {
     min-height: 2.65rem;
@@ -16466,11 +16681,11 @@ html[dir="rtl"] .client-profile-password-input button {
     box-shadow: 0 16px 34px rgba(12, 48, 35, .12);
 }
 
-:global(html[data-admin-theme="dark"]) .card {
+html[data-admin-theme="dark"] .card {
     box-shadow: 0 10px 26px rgba(0, 0, 0, .3);
 }
 
-:global(html[data-admin-theme="dark"]) .card:hover {
+html[data-admin-theme="dark"] .card:hover {
     box-shadow: 0 16px 34px rgba(0, 0, 0, .45);
 }
 
@@ -23172,7 +23387,8 @@ html[data-admin-theme="light"] .customer-grid-card-footer {
 
     .customer-app-shell:has(.customer-room-hub[data-mobile-view="rooms"]) .customer-main-content {
         height: calc(100svh - 64px - 4.4rem - env(safe-area-inset-bottom));
-        padding: .9rem .85rem 3rem;
+        padding: .9rem .85rem 3pnpm dev
+        rem;
     }
 
     .customer-room-hub[data-mobile-view="rooms"] {
@@ -26320,6 +26536,7 @@ html[data-admin-theme="dark"] .copy-trading-admin-refresh .copy-trading-status.i
     --ct-gold: #ffc247;
     --ct-red: #e5484d;
     --ct-danger: #c83d3d;
+    --ct-hero-overlay: linear-gradient(90deg, rgba(255, 255, 255, .76), rgba(255, 255, 255, .48) 55%, rgba(255, 255, 255, .18));
 
     /* derived tokens */
     --ct-surface: var(--ct-white);
@@ -26345,6 +26562,7 @@ html[data-admin-theme="dark"] .copy-trading-admin-refresh .copy-trading-status.i
     --ct-ink: #edf8f2;
     --ct-muted: #a0b9ac;
     --ct-border: rgba(67, 174, 126, .24);
+    --ct-hero-overlay: linear-gradient(90deg, rgba(2, 21, 15, .76), rgba(2, 21, 15, .48) 55%, rgba(2, 21, 15, .24));
     --ct-surface: #091711;
     --ct-soft: #0d2119;
     --ct-green: var(--ct-emerald);
@@ -26363,7 +26581,7 @@ html[data-admin-theme="dark"] .copy-trading-admin-refresh .copy-trading-status.i
     overflow: hidden;
     border: 1px solid var(--ct-border);
     border-radius: 18px;
-    background: linear-gradient(110deg, var(--ct-white) 0%, var(--ct-mint) 55%, var(--ct-mint-soft) 100%);
+    background: var(--ct-mint);
     padding: 1.6rem 2rem;
     box-shadow: var(--ct-shadow)
 }
@@ -26371,13 +26589,32 @@ html[data-admin-theme="dark"] .copy-trading-admin-refresh .copy-trading-status.i
 .copy-trading-customer-refresh .copy-trading-hero-banner::before {
     position: absolute;
     z-index: 0;
-    top: -40%;
-    left: 28%;
-    width: 22rem;
-    height: 22rem;
-    border-radius: 50%;
-    background: color-mix(in srgb, var(--ct-emerald) 9%, transparent);
-    content: ""
+    inset: -8px;
+    background: url("/image%20copy%202.png") center / cover no-repeat;
+    content: "";
+    filter: blur(7px);
+    transform: scale(1.03);
+}
+
+.copy-trading-customer-refresh .copy-trading-hero-banner::after {
+    position: absolute;
+    z-index: 1;
+    inset: 0;
+    background: var(--ct-hero-overlay);
+    content: "";
+    pointer-events: none;
+}
+
+.customer-app-shell[data-customer-theme="dark"] .copy-trading-customer-refresh .copy-trading-hero-banner {
+    background-color: #04150e;
+}
+
+.customer-app-shell[data-customer-theme="dark"] .copy-trading-customer-refresh .copy-trading-hero-banner::before {
+    filter: blur(7px) brightness(.62) saturate(.8);
+}
+
+.customer-app-shell[data-customer-theme="dark"] .copy-trading-customer-refresh .copy-trading-hero-banner::after {
+    background: linear-gradient(90deg, rgba(2, 15, 10, .78), rgba(2, 15, 10, .68) 55%, rgba(2, 15, 10, .58));
 }
 
 .copy-trading-customer-refresh .copy-trading-hero-copy {
@@ -28266,18 +28503,23 @@ html[data-admin-theme="dark"] .copy-trading-admin-refresh .copy-trading-status.i
     border: 1px solid rgba(98, 197, 138, .28);
     border-radius: 8px;
     background-color: var(--home-forest);
-    background-image: linear-gradient(90deg, rgba(0, 42, 29, .12), rgba(0, 49, 34, .05) 60%, rgba(0, 44, 31, .12)), url("/customer-dashboard-bull.png");
-    background-repeat: no-repeat;
-    background-position: center, right center;
-    background-size: cover, auto 150%;
     padding: 1rem 1.25rem;
     box-shadow: 0 6px 18px rgba(0, 61, 43, .14);
+}
+
+.customer-app-shell .client-home .client-home-welcome::before {
+    position: absolute;
+    inset: -8px;
+    background: url("/customer-dashboard-bull.png") center / cover no-repeat;
+    content: "";
+    filter: blur(7px);
+    transform: scale(1.03);
 }
 
 .customer-app-shell .client-home .client-home-welcome::after {
     position: absolute;
     inset: 0;
-    background: linear-gradient(90deg, rgba(0, 43, 30, .35), transparent 78%);
+    background: linear-gradient(90deg, rgba(0, 43, 30, .62), rgba(0, 43, 30, .3) 55%, rgba(0, 43, 30, .18));
     content: "";
     pointer-events: none;
 }
@@ -28287,6 +28529,14 @@ html[data-admin-theme="dark"] .copy-trading-admin-refresh .copy-trading-status.i
     z-index: 1;
     display: grid;
     gap: .22rem;
+}
+
+html[dir="rtl"] .customer-app-shell .client-home .client-home-welcome {
+    justify-content: flex-end;
+}
+
+html[dir="rtl"] .customer-app-shell .client-home .client-home-welcome>div {
+    text-align: right;
 }
 
 .customer-app-shell .client-home .client-home-welcome .client-eyebrow {
@@ -28701,7 +28951,6 @@ html[data-admin-theme="dark"] .copy-trading-admin-refresh .copy-trading-status.i
 
     .customer-app-shell .client-home .client-home-welcome {
         min-height: 6.8rem;
-        background-size: cover, auto 125%;
     }
 
     .customer-app-shell .client-home .client-home-service-grid,
@@ -28722,8 +28971,6 @@ html[data-admin-theme="dark"] .copy-trading-admin-refresh .copy-trading-status.i
 
     .customer-app-shell .client-home .client-home-welcome {
         min-height: 7rem;
-        background-position: center, calc(100% + 4rem) center;
-        background-size: cover, auto 118%;
         padding: .8rem;
     }
 

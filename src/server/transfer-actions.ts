@@ -125,7 +125,7 @@ function cleanText(value: unknown, label: string, maxLength: number, required = 
 
 export async function signInTransferDashboard(usernameInput: string, password: string) {
   if (!process.env.DATABASE_URL) {
-    return { ok: false as const, message: "Dashboard sign-in requires a configured PostgreSQL database." };
+    return { ok: false as const, message: "Dashboard sign-in requires a configured MySQL database." };
   }
   if (
     typeof usernameInput !== "string" ||
@@ -170,7 +170,7 @@ export async function updateMyDashboardAccount(
   passwordConfirmation: string,
 ) {
   const sessionUser = await requireDashboardAccess();
-  if (!process.env.DATABASE_URL) throw new Error("Account settings require a configured PostgreSQL database.");
+  if (!process.env.DATABASE_URL) throw new Error("Account settings require a configured MySQL database.");
   if (typeof currentPassword !== "string" || !currentPassword || currentPassword.length > 512) {
     throw new Error("Enter your current password to confirm these changes.");
   }

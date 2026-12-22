@@ -9,6 +9,7 @@ import { CopyTradingStatus, CopyTradingType } from "@prisma/client";
 import { getActiveAdmin } from "./dashboard-auth";
 import { getVipClient } from "./vip-auth";
 import { prisma } from "./prisma";
+import { createAdminNotification } from "./admin-notifications";
 
 async function requireCustomer() {
   const client = await getVipClient();
@@ -54,17 +55,28 @@ export async function submitOurBrokerApplication(formData: FormData) {
   const existing = await prisma.copyTradingAccount.findUnique({ where: { userId: client.id } });
   if (existing) return { ok: false, errors: { form: ["A Copy Trading account already exists for this customer."] } };
 
-  await prisma.copyTradingAccount.create({
-    data: {
-      userId: client.id,
-      type: CopyTradingType.OUR_BROKER,
-      status: CopyTradingStatus.PENDING,
-      proofImage: parsed.data.proofImage,
-      submittedAt: new Date(),
-    },
+  await prisma.$transaction(async (transaction) => {
+    await transaction.copyTradingAccount.create({
+      data: {
+        userId: client.id,
+        type: CopyTradingType.OUR_BROKER,
+        status: CopyTradingStatus.PENDING,
+        proofImage: parsed.data.proofImage,
+        submittedAt: new Date(),
+      },
+    });
+    await createAdminNotification(transaction, {
+      customerId: client.id,
+      type: "COPY_TRADING_OUR_BROKER_SUBMITTED",
+      title: "Copy trading application submitted",
+      message: "A customer submitted an application through the Ayoub Trader broker.",
+      href: "/dashboard/copy-trading",
+      metadata: { copyTradingType: "OUR_BROKER" },
+    });
   });
   revalidatePath("/app/copy-trading");
   revalidatePath("/dashboard/copy-trading");
+  revalidatePath("/dashboard/notifications");
   return { ok: true };
 }
 
@@ -90,20 +102,31 @@ export async function submitYourBrokerApplication(formData: FormData) {
   const existing = await prisma.copyTradingAccount.findUnique({ where: { userId: client.id } });
   if (existing) return { ok: false, errors: { form: ["A Copy Trading account already exists for this customer."] } };
 
-  await prisma.copyTradingAccount.create({
-    data: {
-      userId: client.id,
-      type: CopyTradingType.YOUR_BROKER,
-      status: CopyTradingStatus.PENDING,
-      brokerName: parsed.data.brokerName,
-      accountLogin: parsed.data.accountLogin,
-      serverName: parsed.data.tradingServer,
-      accessKey: encryptAccessKey(parsed.data.accessKey),
-      submittedAt: new Date(),
-    },
+  await prisma.$transaction(async (transaction) => {
+    await transaction.copyTradingAccount.create({
+      data: {
+        userId: client.id,
+        type: CopyTradingType.YOUR_BROKER,
+        status: CopyTradingStatus.PENDING,
+        brokerName: parsed.data.brokerName,
+        accountLogin: parsed.data.accountLogin,
+        serverName: parsed.data.tradingServer,
+        accessKey: encryptAccessKey(parsed.data.accessKey),
+        submittedAt: new Date(),
+      },
+    });
+    await createAdminNotification(transaction, {
+      customerId: client.id,
+      type: "COPY_TRADING_EXTERNAL_BROKER_SUBMITTED",
+      title: "Copy trading broker details submitted",
+      message: `A customer submitted details for ${parsed.data.brokerName}.`,
+      href: "/dashboard/copy-trading",
+      metadata: { copyTradingType: "YOUR_BROKER", brokerName: parsed.data.brokerName },
+    });
   });
   revalidatePath("/app/copy-trading");
   revalidatePath("/dashboard/copy-trading");
+  revalidatePath("/dashboard/notifications");
   return { ok: true };
 }
 

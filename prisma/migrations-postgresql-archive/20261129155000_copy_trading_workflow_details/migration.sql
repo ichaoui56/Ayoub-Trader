@@ -1,6 +1,3 @@
-ALTER TYPE "CopyTradingStatus" ADD VALUE IF NOT EXISTS 'PENDING';
-ALTER TYPE "CopyTradingStatus" ADD VALUE IF NOT EXISTS 'APPROVED';
-
 CREATE TYPE "BrokerRegistrationType" AS ENUM ('REFERRAL', 'EXISTING_BROKER');
 
 ALTER TABLE "CopyTradingApplication"

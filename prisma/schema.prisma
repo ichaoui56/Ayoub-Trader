@@ -3,7 +3,7 @@ generator client {
 }
 
 datasource db {
-  provider = "postgresql"
+  provider = "mysql"
   url      = env("DATABASE_URL")
 }
 
@@ -68,6 +68,7 @@ model User {
   posts               RoomPost[]
   copyTradingAccount  CopyTradingAccount?  @relation("CopyTradingOwner")
   reviewedCopyTrading CopyTradingAccount[] @relation("CopyTradingReviewer")
+  adminNotifications AdminNotification[]  @relation("AdminNotificationCustomer")
 
   @@index([role, isActive])
 }
@@ -94,7 +95,7 @@ model Room {
   id          String   @id @default(cuid())
   slug        String   @unique
   name        String
-  description String   @default("")
+  description String   @default("") @db.Text
   coverImage  String?
   isPublished Boolean  @default(false)
   createdAt   DateTime @default(now())
@@ -129,7 +130,7 @@ model RoomPost {
   authorId  String?
   author    User?    @relation(fields: [authorId], references: [id], onDelete: SetNull)
   kind      PostKind @default(TEXT)
-  body      String   @default("")
+  body      String   @default("") @db.Text
   isPinned  Boolean  @default(false)
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -145,7 +146,7 @@ model RoomAttachment {
   postId      String
   post        RoomPost       @relation(fields: [postId], references: [id], onDelete: Cascade)
   type        AttachmentType
-  url         String
+  url         String   @db.Text
   mimeType    String
   sizeBytes   Int
   durationSec Int?
@@ -203,4 +204,20 @@ model CopyTradingSettings {
   brokerUrl          String   @default("")                       // "Our broker" affiliate / registration link
   whatsappUrl        String   @default("")                       // support WhatsApp link, e.g. https://wa.me/212XXXXXXXXX
   updatedAt          DateTime @updatedAt
+}
+
+model AdminNotification {
+  id         String   @id @default(cuid())
+  customerId String?
+  customer   User?    @relation("AdminNotificationCustomer", fields: [customerId], references: [id], onDelete: SetNull)
+  type       String
+  title      String
+  message    String   @db.Text
+  href       String?
+  metadata   Json?
+  createdAt  DateTime @default(now())
+  readAt     DateTime?
+
+  @@index([readAt, createdAt])
+  @@index([customerId, createdAt])
 }

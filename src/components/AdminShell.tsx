@@ -4,7 +4,6 @@ import { createContext, useContext, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
-  Bell,
   ChartNoAxesCombined,
   ChevronDown,
   DoorOpen,
@@ -22,6 +21,7 @@ import {
   X,
 } from "lucide-react";
 import Logo from "./Logo";
+import AdminNotificationBell from "./AdminNotificationBell";
 import { signOutAdmin } from "../server/admin-actions";
 
 const primaryNavigation = [
@@ -132,7 +132,7 @@ export default function AdminShell({ children, username }: { children: React.Rea
           <div className="flex min-w-0 items-center gap-3"><button className="grid size-9 place-items-center rounded-md border border-white/10 text-[#91a69b] md:hidden" onClick={() => setMobileOpen(true)} aria-label="Open navigation"><Menu size={18} /></button><div className="hidden text-[11px] text-[#71877b] sm:block">Workspace <span className="mx-2 text-[#33463a]">/</span><span className={`font-semibold ${isCustomerDetailPath && breadcrumbLabel ? "" : "capitalize"} text-[#dce9e1]`}>{currentBreadcrumb}</span></div></div>
           <form action="/dashboard/users" className="admin-global-search"><Search size={16} /><input ref={searchInput} type="search" name="q" placeholder="Search clients..." aria-label="Search users" /><kbd>⌘ K</kbd></form>
           <div className="flex shrink-0 items-center gap-2">
-            <button type="button" className="admin-notification-button" aria-label="Notifications" title="Notifications"><Bell size={17}/><span aria-hidden="true"/></button>
+            <AdminNotificationBell />
             <button type="button" className="admin-theme-toggle" onClick={toggleTheme} aria-label={`Switch to ${theme === "dark" ? "light" : "dark"} mode`} title={`Switch to ${theme === "dark" ? "light" : "dark"} mode`}>{theme === "dark" ? <Sun size={17} /> : <Moon size={17} />}</button>
             <details className="relative"><summary className="flex cursor-pointer list-none items-center gap-2 rounded-md px-2 py-1.5 hover:bg-white/[.04]"><span className="admin-user-avatar">{username.slice(0, 1).toUpperCase()}</span><span className="hidden text-xs font-semibold sm:block">{username}</span><ChevronDown size={14} className="text-[#71877b]" /></summary><div className="absolute right-0 top-12 z-50 w-48 rounded-md border border-white/10 bg-[#10251d] p-1 shadow-xl"><Link className="flex min-h-9 items-center gap-2 rounded px-2 text-xs text-[#b8c8be] hover:bg-white/[.05]" href="/dashboard/profile"><UserRound size={14} />Admin profile</Link><Link className="flex min-h-9 items-center gap-2 rounded px-2 text-xs text-[#b8c8be] hover:bg-white/[.05]" href="/dashboard/settings"><Settings size={14} />Settings</Link></div></details>
           </div>

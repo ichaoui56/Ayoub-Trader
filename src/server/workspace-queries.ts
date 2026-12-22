@@ -44,11 +44,11 @@ export async function getPlatformUsers(filters: PlatformCustomerFilters = {}) {
   const page = pageNumber(filters.page);
   const where: Prisma.UserWhereInput = { role: UserRole.CUSTOMER };
   if (query) where.OR = [
-    { firstName: { contains: query, mode: "insensitive" } },
-    { lastName: { contains: query, mode: "insensitive" } },
-    { username: { contains: query, mode: "insensitive" } },
-    { email: { contains: query, mode: "insensitive" } },
-    { phone: { contains: query, mode: "insensitive" } },
+    { firstName: { contains: query } },
+    { lastName: { contains: query } },
+    { username: { contains: query } },
+    { email: { contains: query } },
+    { phone: { contains: query } },
   ];
   if (filters.status === "ACTIVE") where.isActive = true;
   if (filters.status === "INACTIVE" || filters.status === "SUSPENDED") where.isActive = false;

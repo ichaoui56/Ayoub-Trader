@@ -137,11 +137,11 @@ export async function getPlatformRoomEligibleCustomers(input: { roomId: string; 
     roomAccesses: { none: { roomId: input.roomId } },
     memberships: { some: { status: MembershipStatus.ACTIVE, expiresAt: { gt: now } } },
     ...(search ? { OR: [
-      { firstName: { contains: search, mode: "insensitive" } },
-      { lastName: { contains: search, mode: "insensitive" } },
-      { username: { contains: search, mode: "insensitive" } },
-      { email: { contains: search, mode: "insensitive" } },
-      { phone: { contains: search, mode: "insensitive" } },
+      { firstName: { contains: search } },
+      { lastName: { contains: search } },
+      { username: { contains: search } },
+      { email: { contains: search } },
+      { phone: { contains: search } },
     ] } : {}),
   };
   const [total, users] = await Promise.all([
