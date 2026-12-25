@@ -196,7 +196,17 @@ export async function assignPlatformRoomCustomer(_state: PlatformRoomActionState
     });
     const room = await prisma.room.findUnique({ where: { id: roomId }, select: { id: true, slug: true } });
     if (!membership || !room) throw new Error("An active customer membership and room are required.");
-    await prisma.roomAccess.create({ data: { userId: membership.userId, roomId, grantedById: admin.id } });
+    await prisma.$transaction(async (transaction) => {
+      await transaction.roomAccess.create({ data: { userId: membership.userId, roomId, grantedById: admin.id } });
+      await createAdminNotification(transaction, {
+        customerId: membership.userId,
+        type: "ROOM_ACCESS_GRANTED",
+        title: "Private room access granted",
+        message: `You now have access to ${room.slug}.`,
+        href: `/app/rooms/${room.slug}`,
+        metadata: { roomSlug: room.slug },
+      });
+    });
     refreshRoom(room.slug);
     return { success: true, message: `${displayName(membership.user)} was assigned to the room.` };
   } catch (error) {
@@ -216,7 +226,17 @@ export async function assignPlatformRoomCustomers(_state: PlatformRoomActionStat
       prisma.membership.findMany({ where: { id: { in: membershipIds }, status: MembershipStatus.ACTIVE, expiresAt: { gt: new Date() }, user: { is: { role: UserRole.CUSTOMER, isActive: true } } }, select: { id: true, userId: true } }),
     ]);
     if (!room || memberships.length !== membershipIds.length || new Set(memberships.map(({ userId }) => userId)).size !== memberships.length) throw new Error("One or more selected customers are no longer eligible.");
-    await prisma.roomAccess.createMany({ data: memberships.map(({ userId }) => ({ userId, roomId, grantedById: admin.id })), skipDuplicates: true });
+    await prisma.$transaction(async (transaction) => {
+      await transaction.roomAccess.createMany({ data: memberships.map(({ userId }) => ({ userId, roomId, grantedById: admin.id })), skipDuplicates: true });
+      await Promise.all(memberships.map(({ userId }) => createAdminNotification(transaction, {
+        customerId: userId,
+        type: "ROOM_ACCESS_GRANTED",
+        title: "Private room access granted",
+        message: `You now have access to ${room.slug}.`,
+        href: `/app/rooms/${room.slug}`,
+        metadata: { roomSlug: room.slug },
+      })));
+    });
     refreshRoom(room.slug);
     return { success: true, message: `${memberships.length} customer${memberships.length === 1 ? "" : "s"} assigned to the room.` };
   } catch (error) {
@@ -229,9 +249,19 @@ export async function removePlatformRoomCustomer(_state: PlatformRoomActionState
     await requireAdmin();
     const roomId = value(formData, "roomId", "Room", 40);
     const assignmentId = value(formData, "assignmentId", "Room access", 40);
-    const access = await prisma.roomAccess.findFirst({ where: { id: assignmentId, roomId }, select: { id: true, room: { select: { slug: true } } } });
+    const access = await prisma.roomAccess.findFirst({ where: { id: assignmentId, roomId }, select: { id: true, userId: true, room: { select: { slug: true } } } });
     if (!access) throw new Error("This room access grant no longer exists.");
-    await prisma.roomAccess.delete({ where: { id: access.id } });
+    await prisma.$transaction(async (transaction) => {
+      await transaction.roomAccess.delete({ where: { id: access.id } });
+      await createAdminNotification(transaction, {
+        customerId: access.userId,
+        type: "ROOM_ACCESS_REVOKED",
+        title: "Private room access updated",
+        message: `Your access to ${access.room.slug} has been revoked.`,
+        href: "/app/profile",
+        metadata: { roomSlug: access.room.slug },
+      });
+    });
     refreshRoom(access.room.slug);
     return { success: true, message: "Room access was revoked." };
   } catch (error) {
@@ -247,8 +277,17 @@ export async function removePlatformRoomCustomers(_state: PlatformRoomActionStat
     if (!submittedIds.length || submittedIds.length > 100 || submittedIds.some((id) => typeof id !== "string" || !/^[A-Za-z0-9_-]{1,40}$/.test(id))) throw new Error("Select between one and 100 room grants.");
     const ids = [...new Set(submittedIds as string[])];
     const room = await prisma.room.findUnique({ where: { id: roomId }, select: { slug: true } });
+    const accesses = await prisma.roomAccess.findMany({ where: { id: { in: ids }, roomId }, select: { id: true, userId: true } });
     const deleted = await prisma.roomAccess.deleteMany({ where: { id: { in: ids }, roomId } });
-    if (!room || deleted.count !== ids.length) throw new Error("One or more selected room grants no longer exist.");
+    if (!room || deleted.count !== ids.length || accesses.length !== ids.length) throw new Error("One or more selected room grants no longer exist.");
+    await prisma.$transaction((transaction) => Promise.all(accesses.map(({ userId }) => createAdminNotification(transaction, {
+      customerId: userId,
+      type: "ROOM_ACCESS_REVOKED",
+      title: "Private room access updated",
+      message: `Your access to ${room.slug} has been revoked.`,
+      href: "/app/profile",
+      metadata: { roomSlug: room.slug },
+    }))));
     refreshRoom(room.slug);
     return { success: true, message: `${deleted.count} room access grant${deleted.count === 1 ? "" : "s"} revoked.` };
   } catch (error) {

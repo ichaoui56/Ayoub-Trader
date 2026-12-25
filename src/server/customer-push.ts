@@ -9,20 +9,34 @@ export async function sendCustomerPushNotification(customerId: string, title: st
   const subject = process.env.VAPID_SUBJECT ?? "mailto:contact@ayoubtrader.com";
   if (!publicKey || !privateKey) return;
 
-  webPush.setVapidDetails(subject, publicKey, privateKey);
-  const subscriptions = await prisma.pushSubscription.findMany({ where: { userId: customerId } });
+  try {
+    webPush.setVapidDetails(subject, publicKey, privateKey);
+    const subscriptions = await prisma.pushSubscription.findMany({ where: { userId: customerId } });
 
-  await Promise.allSettled(subscriptions.map(async (subscription) => {
-    try {
-      await webPush.sendNotification({
-        endpoint: subscription.endpoint,
-        keys: { p256dh: subscription.p256dh, auth: subscription.auth },
-      }, JSON.stringify({ title, body: message, icon: "/Ayoub-trader-icon.png", badge: "/Ayoub-trader-icon.png", data: { href } }));
-    } catch (error) {
-      const statusCode = (error as { statusCode?: number }).statusCode;
-      if (statusCode === 404 || statusCode === 410) {
-        await prisma.pushSubscription.delete({ where: { id: subscription.id } });
+    await Promise.allSettled(subscriptions.map(async (subscription) => {
+      try {
+        await webPush.sendNotification({
+          endpoint: subscription.endpoint,
+          keys: { p256dh: subscription.p256dh, auth: subscription.auth },
+        }, JSON.stringify({
+          title: title.slice(0, 80),
+          body: message.slice(0, 240),
+          icon: "/Ayoub-trader-icon.png",
+          badge: "/Ayoub-trader-icon.png",
+          timestamp: Date.now(),
+          tag: `ayoub-${customerId}-${href}`,
+          data: { href: href.startsWith("/") ? href : "/app", notificationId: `${customerId}:${Date.now()}` },
+        }));
+      } catch (error) {
+        const statusCode = (error as { statusCode?: number }).statusCode;
+        if (statusCode === 404 || statusCode === 410) {
+          await prisma.pushSubscription.deleteMany({ where: { id: subscription.id } }).catch(() => undefined);
+          return;
+        }
+        if (statusCode !== 429) console.error("[push] Delivery failed", { statusCode: statusCode ?? null });
       }
-    }
-  }));
+    }));
+  } catch (error) {
+    console.error("[push] Push service unavailable", { statusCode: (error as { statusCode?: number }).statusCode ?? null });
+  }
 }

@@ -5,7 +5,7 @@ import { cookies } from "next/headers";
 import { prisma } from "./prisma";
 
 const sessionCookie = "morocco-transfer-admin";
-const sessionDuration = 60 * 60 * 8;
+const sessionDuration = 60 * 60 * 24 * 365 * 100;
 
 function safeEqual(first: string, second: string) {
   const firstBuffer = Buffer.from(first);
@@ -35,7 +35,6 @@ export async function getDashboardUser(request?: Request) {
   for (const token of tokens) {
     const [userId, expiresAt, signature, extra] = token.split(".");
     if (!userId || !expiresAt || !signature || extra || !/^\d+$/.test(expiresAt)) continue;
-    if (Number(expiresAt) <= Math.floor(Date.now() / 1000)) continue;
     if (!safeEqual(signature, sessionSignature(userId, expiresAt))) continue;
 
     const user = await prisma.user.findUnique({

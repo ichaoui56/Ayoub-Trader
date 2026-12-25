@@ -19,6 +19,10 @@ export async function createAdminNotification(transaction: Prisma.TransactionCli
       href: event.href ?? null,
     },
   });
-  if (event.customerId) await sendCustomerPushNotification(event.customerId, event.title, event.message, event.href);
+  if (event.customerId) {
+    await sendCustomerPushNotification(event.customerId, event.title, event.message, event.href).catch((error) => {
+      console.error("[push] Notification delivery could not complete", { statusCode: (error as { statusCode?: number }).statusCode ?? null });
+    });
+  }
   return notification;
 }

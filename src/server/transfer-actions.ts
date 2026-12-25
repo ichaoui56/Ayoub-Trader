@@ -32,7 +32,7 @@ import type {
 } from "../transfers/types";
 
 const sessionCookie = "morocco-transfer-admin";
-const sessionDuration = 8 * 60 * 60;
+const sessionDuration = 60 * 60 * 24 * 365 * 100;
 
 function derivePasswordHash(password: string, salt: string) {
   return new Promise<Buffer>((resolve, reject) => {

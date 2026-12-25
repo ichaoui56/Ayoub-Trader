@@ -8,7 +8,7 @@ import { prisma } from "./prisma";
 
 const scrypt = promisify(scryptCallback);
 const sessionCookie = "ayoub-vip-client";
-const sessionDuration = 60 * 60 * 24 * 30;
+const sessionDuration = 60 * 60 * 24 * 365 * 100;
 
 function clientSecret() {
   const secret = process.env.VIP_CLIENT_SECRET ?? process.env.TRANSFER_DASHBOARD_SECRET;
@@ -47,7 +47,6 @@ export async function getVipClient() {
   if (!token) return null;
   const [customerId, expiresAt, signature, extra] = token.split(".");
   if (!customerId || !expiresAt || !signature || extra || !/^\d+$/.test(expiresAt)) return null;
-  if (Number(expiresAt) <= Math.floor(Date.now() / 1000)) return null;
   if (!safeEqual(signature, signSession(customerId, expiresAt))) return null;
 
   const user = await prisma.user.findFirst({

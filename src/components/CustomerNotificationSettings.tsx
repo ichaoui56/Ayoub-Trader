@@ -18,12 +18,16 @@ export default function CustomerNotificationSettings() {
   useEffect(() => {
     if (!("Notification" in window) || !("serviceWorker" in navigator) || !("PushManager" in window)) {
       setStatus("unsupported");
+      setMessage("Open Ayoub Trader from an installed iPhone Home Screen app or a supported browser to enable notifications.");
       return;
     }
 
-    navigator.serviceWorker.ready.then(async (registration) => {
+    void navigator.serviceWorker.register("/sw.js", { scope: "/", updateViaCache: "none" }).then(async (registration) => {
       const subscription = await registration.pushManager.getSubscription();
-      setStatus(subscription ? "enabled" : "disabled");
+      setStatus(Notification.permission === "denied" ? "disabled" : subscription ? "enabled" : "disabled");
+      if (Notification.permission === "denied") {
+        setMessage("Notifications are blocked. Enable them in iPhone Settings > Notifications > Ayoub Trader.");
+      }
     }).catch(() => setStatus("disabled"));
   }, []);
 
@@ -41,14 +45,14 @@ export default function CustomerNotificationSettings() {
       const permission = await Notification.requestPermission();
       if (permission !== "granted") {
         setStatus("disabled");
-        setMessage("Notification permission was not granted.");
+        setMessage(permission === "denied" ? "Notifications are blocked. Enable them in iPhone Settings > Notifications > Ayoub Trader." : "Notification permission was not granted.");
         return;
       }
 
       const publicKey = process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY;
       if (!publicKey) throw new Error("Push notifications are not configured on the server.");
 
-      const registration = await navigator.serviceWorker.register("/sw.js");
+      const registration = await navigator.serviceWorker.register("/sw.js", { scope: "/", updateViaCache: "none" });
       await navigator.serviceWorker.ready;
       let subscription = await registration.pushManager.getSubscription();
       if (!subscription) {

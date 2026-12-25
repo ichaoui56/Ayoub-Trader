@@ -16,6 +16,7 @@ Public service and coaching website with a protected operations dashboard. Legac
 2. Set `TRANSFER_ADMIN_USERNAME` and a strong `TRANSFER_ADMIN_PASSWORD` before the first sign-in. Existing dashboard users are not overwritten.
 3. Configure `AYOUB_WHATSAPP_NUMBER`, `AYOUB_BROKER_REFERRAL_URL`, and `AYOUB_BROKER_AUTHORIZATION_URL`. The broker URLs must use HTTPS. Copy-trading activation is blocked until an authorization URL is configured; verify the broker's actual authorization flow before enabling the service.
 4. Configure either `RESEND_API_KEY` plus `RESEND_FROM_EMAIL`, or SMTP settings, to deliver VIP client email-verification links. Also set `NEXT_PUBLIC_SITE_URL` and `SITE_URL` to the canonical HTTPS site origin.
+5. Generate Web Push VAPID keys for push notifications. Use `npx web-push generate-vapid-keys`, set `NEXT_PUBLIC_VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, and `VAPID_SUBJECT`, then restart the production server. VAPID private keys must remain server-only; deploy the public key to client builds and keep the private key out of Git.
 5. Apply the schema and start the app:
 
 ```sh

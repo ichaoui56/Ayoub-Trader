@@ -1,7 +1,16 @@
 "use server";
 
+import { z } from "zod";
 import { getVipClient } from "./vip-auth";
 import { prisma } from "./prisma";
+
+const pushSubscriptionSchema = z.object({
+  endpoint: z.string().url().max(2_000),
+  keys: z.object({
+    p256dh: z.string().min(20).max(1_000),
+    auth: z.string().min(10).max(1_000),
+  }),
+});
 
 export async function getCustomerNotificationsPage(query: string, offset: number) {
   const client = await getVipClient();
@@ -61,12 +70,14 @@ export async function markAllVipNotificationsRead() {
 export async function saveCustomerPushSubscription(subscription: { endpoint: string; keys: { p256dh: string; auth: string } }, userAgent?: string) {
   const client = await getVipClient();
   if (!client) throw new Error("Please sign in again.");
-  if (!subscription.endpoint || !subscription.keys?.p256dh || !subscription.keys?.auth) throw new Error("Invalid push subscription.");
+  const parsed = pushSubscriptionSchema.safeParse(subscription);
+  if (!parsed.success) throw new Error("Invalid push subscription.");
+  const validSubscription = parsed.data;
 
   await prisma.pushSubscription.upsert({
-    where: { userId_endpoint: { userId: client.id, endpoint: subscription.endpoint } },
-    create: { userId: client.id, endpoint: subscription.endpoint, p256dh: subscription.keys.p256dh, auth: subscription.keys.auth, userAgent: userAgent?.slice(0, 500) || null },
-    update: { p256dh: subscription.keys.p256dh, auth: subscription.keys.auth, userAgent: userAgent?.slice(0, 500) || null },
+    where: { userId_endpoint: { userId: client.id, endpoint: validSubscription.endpoint } },
+    create: { userId: client.id, endpoint: validSubscription.endpoint, p256dh: validSubscription.keys.p256dh, auth: validSubscription.keys.auth, userAgent: userAgent?.slice(0, 500) || null },
+    update: { p256dh: validSubscription.keys.p256dh, auth: validSubscription.keys.auth, userAgent: userAgent?.slice(0, 500) || null },
   });
 }
 
