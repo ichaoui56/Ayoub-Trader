@@ -129,7 +129,7 @@ export async function updateCustomerProfile(_state: CustomerProfileActionState, 
       await prisma.$transaction(async (transaction) => {
         await transaction.user.update({ where: { id: client.id }, data: { passwordHash } });
         await createAdminNotification(transaction, {
-          customerId: client.id,
+          customerId: null,
           type: "CUSTOMER_PASSWORD_CHANGED",
           title: "Customer password changed",
           message: `${customerName} changed their password.`,
@@ -153,7 +153,7 @@ export async function updateCustomerProfile(_state: CustomerProfileActionState, 
     await prisma.$transaction(async (transaction) => {
       await transaction.user.update({ where: { id: client.id }, data: { firstName, lastName, phone } });
       await createAdminNotification(transaction, {
-        customerId: client.id,
+        customerId: null,
         type: "CUSTOMER_PROFILE_UPDATED",
         title: "Customer profile updated",
         message: `${name} updated profile information (${notificationFields.join(", ")}).`,

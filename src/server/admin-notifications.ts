@@ -1,9 +1,10 @@
 import "server-only";
 
 import type { Prisma } from "@prisma/client";
+import { sendCustomerPushNotification } from "./customer-push";
 
 export type AdminNotificationEvent = {
-  customerId: string;
+  customerId: string | null;
   type: string;
   title: string;
   message: string;
@@ -12,10 +13,12 @@ export type AdminNotificationEvent = {
 };
 
 export async function createAdminNotification(transaction: Prisma.TransactionClient, event: AdminNotificationEvent) {
-  return transaction.adminNotification.create({
+  const notification = await transaction.adminNotification.create({
     data: {
       ...event,
       href: event.href ?? null,
     },
   });
+  if (event.customerId) await sendCustomerPushNotification(event.customerId, event.title, event.message, event.href);
+  return notification;
 }

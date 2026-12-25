@@ -68,7 +68,7 @@ export default function CustomerAppShell({ children, client, supportEmail, whats
   const avatarInitials = client.name.trim().split(/\s+/).slice(0, 2).map((part) => part[0]).join("").toUpperCase() || "AT";
   const [locallyReadNotifications, setLocallyReadNotifications] = useState<Set<string>>(() => new Set());
   const [notificationsDrawerOpen, setNotificationsDrawerOpen] = useState(false);
-  const [allNotifications, setAllNotifications] = useState<CustomerNotification[]>([]);
+  const [allNotifications, setAllNotifications] = useState<CustomerNotification[]>(notifications);
   const [notificationSearch, setNotificationSearch] = useState("");
   const [appliedNotificationSearch, setAppliedNotificationSearch] = useState("");
   const [notificationsOffset, setNotificationsOffset] = useState(0);

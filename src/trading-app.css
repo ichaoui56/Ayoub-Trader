@@ -7982,6 +7982,67 @@ html[dir="rtl"] .client-profile-page .client-profile-details dd {
     color: var(--profile-green);
 }
 
+.client-profile-notifications {
+    display: grid;
+    gap: .7rem;
+    border: 1px solid var(--profile-border);
+    border-radius: 9px;
+    background: var(--profile-surface);
+    padding: 1rem;
+}
+
+.client-profile-notifications-heading {
+    display: flex;
+    align-items: center;
+    gap: .65rem;
+}
+
+.client-profile-notifications-heading h2 {
+    margin: .12rem 0 0;
+    color: var(--profile-text);
+    font-size: .95rem;
+}
+
+.client-profile-notifications-icon {
+    width: 2.25rem;
+    height: 2.25rem;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    background: rgba(10, 165, 103, .12);
+    color: #078b52;
+}
+
+.client-profile-notifications>p {
+    margin: 0;
+    color: var(--profile-muted);
+    font-size: .72rem;
+    line-height: 1.55;
+}
+
+.client-profile-notifications-message {
+    color: var(--profile-muted);
+}
+
+.client-profile-notifications-button {
+    min-height: 2.75rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: .45rem;
+    border: 1px solid #078b52;
+    border-radius: 8px;
+    background: #078b52;
+    color: #fff;
+    font-weight: 750;
+}
+
+.client-profile-notifications-button.is-enabled {
+    border-color: rgba(10, 165, 103, .28);
+    background: rgba(10, 165, 103, .1);
+    color: #078b52;
+}
+
 .client-profile-page .client-profile-service-link {
     display: flex;
     width: 100%;

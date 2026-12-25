@@ -5,6 +5,7 @@ import { revalidatePath } from "next/cache";
 import { getActiveAdmin } from "./dashboard-auth";
 import { pinata } from "../lib/utils/pinata";
 import { prisma } from "./prisma";
+import { createAdminNotification } from "./admin-notifications";
 
 export type PlatformRoomActionState = { success: boolean; message: string; slug?: string };
 const emptyState: PlatformRoomActionState = { success: false, message: "" };
@@ -333,6 +334,15 @@ export async function publishPlatformRoomPost(_state: PlatformRoomActionState = 
         attachments: { create: uploaded.map((attachment) => ({ ...attachment })) },
       },
     });
+    const members = await prisma.roomAccess.findMany({ where: { roomId, user: { isActive: true } }, select: { userId: true } });
+    await prisma.$transaction((transaction) => Promise.all(members.map(({ userId }) => createAdminNotification(transaction, {
+      customerId: userId,
+      type: "ROOM_POST_CREATED",
+      title: "New private room update",
+      message: body ? `New post in ${room.slug}: ${body.slice(0, 180)}` : `New media post in ${room.slug}.`,
+      href: `/app/rooms/${room.slug}`,
+      metadata: { roomSlug: room.slug },
+    }))));
     refreshRoom(room.slug);
     return { success: true, message: "Room post published." };
   } catch (error) {

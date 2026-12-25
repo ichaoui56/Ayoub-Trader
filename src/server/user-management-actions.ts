@@ -6,6 +6,7 @@ import { revalidatePath } from "next/cache";
 import { getActiveAdmin } from "./dashboard-auth";
 import { hashVipPassword } from "./vip-auth";
 import { prisma } from "./prisma";
+import { createAdminNotification } from "./admin-notifications";
 
 type ActionState = { success: boolean; message: string };
 
@@ -190,6 +191,13 @@ export async function setPlatformMembership(_state: ActionState, formData: FormD
       await prisma.membership.create({ data: { userId, status: MembershipStatus.ACTIVE, startsAt: now, expiresAt } });
     }
 
+    await prisma.$transaction((transaction) => createAdminNotification(transaction, {
+      customerId: userId,
+      type: "MEMBERSHIP_UPDATED",
+      title: adjustment === "add" ? "Private room access extended" : "Private room access updated",
+      message: adjustment === "add" ? `Your private room membership was extended by ${months} month${months === 1 ? "" : "s"}.` : `Your private room membership was reduced by ${months} month${months === 1 ? "" : "s"}.`,
+      href: "/app/profile",
+    }));
     refreshUser(userId);
     return { success: true, message: `Private room access ${adjustment === "add" ? "extended" : "reduced"}.` };
   } catch (error) {

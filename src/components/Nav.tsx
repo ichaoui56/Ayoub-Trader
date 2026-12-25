@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { ArrowRight, Download, Globe2, House, LogIn, Menu, Share2, X } from "lucide-react";
+import { ArrowRight, ArrowUpRight, ChevronRight, Download, Globe2, House, LogIn, Share2, X } from "lucide-react";
 import { MENU_LINKS, NAV_LINKS } from "../content";
 import { useLocale } from "./LocaleProvider";
 import Logo from "./Logo";
@@ -100,11 +100,16 @@ export default function Nav({ isCustomerLoggedIn }: { isCustomerLoggedIn: boolea
               type="button"
               aria-expanded={open}
               aria-controls="site-menu"
-              onClick={() => setOpen(true)}
-              className="site-nav__menu"
+              aria-label={open ? t("Close menu") : t("Open menu")}
+              onClick={() => setOpen((current) => !current)}
+              className={`site-nav__menu${open ? " is-open" : ""}`}
             >
-              <span className="md:hidden">{t("Menu")}</span>
-              <Menu className="site-nav__menu-icon" size={20} aria-hidden="true" />
+              <span className="site-nav__hamburger" aria-hidden="true">
+                <span />
+                <span />
+                <span />
+              </span>
+              <span className="site-nav__menu-label">{t("Menu")}</span>
               <span className="hidden md:inline 2xl:hidden">{t("Explore")}</span>
               <span className="hidden 2xl:inline">{t("Menu")}</span>
             </button>
@@ -172,24 +177,60 @@ export default function Nav({ isCustomerLoggedIn }: { isCustomerLoggedIn: boolea
       </dialog>
 
       {open && (
-        <div ref={panel} id="site-menu" role="dialog" aria-modal="true" aria-label={t("Site menu")} className="fixed inset-0 z-50 flex flex-col bg-ink px-5 py-4 text-paper md:px-[4vw]">
-          <div className="flex h-12 items-center justify-between">
+        <div ref={panel} id="site-menu" role="dialog" aria-modal="true" aria-label={t("Site menu")} className="site-mobile-menu fixed inset-0 z-50 text-paper">
+          <div className="site-mobile-menu__header">
             <Logo href={pathname === "/" ? "#top" : "/#top"} />
-            <button type="button" onClick={() => setOpen(false)} className="border border-paper/50 px-4 py-2 text-sm font-semibold hover:border-signal">
-              {t("Close")} <span aria-hidden="true">×</span>
+            <button type="button" onClick={() => setOpen(false)} className="site-mobile-menu__close" aria-label={t("Close menu")}>
+              {t("Close")}
+              <X size={18} aria-hidden="true" />
             </button>
           </div>
-          <ul className="my-auto">
-            {MENU_LINKS.map((l) => (
-              <li key={l.href} className="border-b border-paper/15">
-                <Link href={homeHref(l.href)} onClick={() => setOpen(false)} className="flex items-baseline justify-between gap-4 py-5 font-display text-[clamp(1.8rem,6vw,4rem)] font-extrabold leading-none hover:text-signal">
-                  <span>{t(l.label)}</span>
-                  <span className="text-sm font-normal text-paper/60">{l.n} ↗</span>
-                </Link>
-              </li>
-            ))}
-          </ul>
-          <p className="text-sm text-paper/60">{t("Trade with discipline.")}</p>
+
+          <nav className="site-mobile-menu__nav" aria-label={t("Primary navigation")}>
+            <ul>
+              {MENU_LINKS.map((l) => (
+                <li key={l.href}>
+                  <Link href={homeHref(l.href)} onClick={() => setOpen(false)} className="site-mobile-menu__link">
+                    <span className="site-mobile-menu__label">{t(l.label)}</span>
+                    <span className="site-mobile-menu__number" aria-hidden="true">{l.n}</span>
+                    <ArrowUpRight className="site-mobile-menu__arrow" size={18} aria-hidden="true" />
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
+
+          <div className="site-mobile-menu__secondary">
+            <button
+              type="button"
+              className="site-mobile-menu__action"
+              onClick={() => {
+                setOpen(false);
+                installDialog.current?.showModal();
+              }}
+            >
+              <Download size={18} aria-hidden="true" />
+              <span>{t("Download")}</span>
+            </button>
+            <Link href={isCustomerLoggedIn ? "/app" : "/vip/login"} onClick={() => setOpen(false)} className="site-mobile-menu__action">
+              <LogIn size={18} aria-hidden="true" />
+              <span>{isCustomerLoggedIn ? t("Open dashboard") : t("Login")}</span>
+              <ChevronRight className="site-mobile-menu__action-arrow" size={18} aria-hidden="true" />
+            </Link>
+            <div className="site-mobile-menu__language">
+              <div className="site-mobile-menu__language-label">
+                <Globe2 size={18} aria-hidden="true" />
+                <span>{t("Language")} · {locale.toUpperCase()}</span>
+              </div>
+              <div className="site-mobile-menu__locales" role="group" aria-label={t("Choose language")}>
+                {(["en", "fr", "ar"] as const).map((option) => (
+                  <button key={option} type="button" aria-pressed={locale === option} onClick={() => setLocale(option)}>
+                    {option.toUpperCase()}
+                  </button>
+                ))}
+              </div>
+            </div>
+          </div>
         </div>
       )}
     </>

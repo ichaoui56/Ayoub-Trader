@@ -115,7 +115,7 @@ export async function submitCoachingSubscription(input: unknown): Promise<Coachi
     });
 
     if (admin) await createAdminNotification(transaction, {
-      customerId: customer.id,
+      customerId: null,
       type: "COACHING_PAYMENT_PENDING",
       title: "New coaching payment",
       message: `${customer.name} submitted a payment for ${plan.name}.`,
@@ -355,7 +355,7 @@ export async function bookCoachingSession(input: unknown): Promise<CoachingActio
 
       await transaction.coachingSession.create({ data: { subscriptionId: subscription.id, userId: customer.id, date, startTime: parsed.data.startTime, endTime: parsed.data.endTime, status: "SCHEDULED", creditDeducted: true, notes: parsed.data.notes || null } });
       await transaction.coachingSubscription.update({ where: { id: subscription.id }, data: { usedSessions: { increment: 1 }, remainingSessions: { decrement: 1 } } });
-      await createAdminNotification(transaction, { customerId: customer.id, type: "COACHING_SESSION_BOOKED", title: "New coaching booking", message: `${customer.name} booked coaching for ${parsed.data.date} at ${parsed.data.startTime}.`, href: "/dashboard/coaching" });
+      await createAdminNotification(transaction, { customerId: null, type: "COACHING_SESSION_BOOKED", title: "New coaching booking", message: `${customer.name} booked coaching for ${parsed.data.date} at ${parsed.data.startTime}.`, href: "/dashboard/coaching" });
     });
   } catch (error) {
     return { ok: false, error: error instanceof Error ? error.message : "Booking failed." };
@@ -425,6 +425,14 @@ export async function updateCoachingSessionStatus(sessionId: string, status: Coa
       await transaction.coachingSubscription.update({ where: { id: session.subscriptionId }, data: { usedSessions: { decrement: 1 }, remainingSessions: { increment: 1 } } });
     }
     await transaction.coachingSession.update({ where: { id: sessionId }, data: { status, meetingUrl: meetingUrl?.trim() || null, notes: notes?.trim() || null } });
+    await createAdminNotification(transaction, {
+      customerId: session.userId,
+      type: `COACHING_SESSION_${status}`,
+      title: status === "COMPLETED" ? "Coaching session completed" : status === "CANCELLED" ? "Coaching session cancelled" : status === "NO_SHOW" ? "Coaching session marked as no-show" : "Coaching session scheduled",
+      message: `Your coaching session on ${session.date} at ${session.startTime} is now ${status.toLowerCase().replace("_", " ")}.`,
+      href: "/app/coaching",
+      metadata: { sessionId },
+    });
   });
   refresh();
   return { ok: true };

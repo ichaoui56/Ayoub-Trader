@@ -66,7 +66,7 @@ export async function submitOurBrokerApplication(formData: FormData) {
       },
     });
     await createAdminNotification(transaction, {
-      customerId: client.id,
+      customerId: null,
       type: "COPY_TRADING_OUR_BROKER_SUBMITTED",
       title: "Copy trading application submitted",
       message: "A customer submitted an application through the Ayoub Trader broker.",
@@ -116,7 +116,7 @@ export async function submitYourBrokerApplication(formData: FormData) {
       },
     });
     await createAdminNotification(transaction, {
-      customerId: client.id,
+      customerId: null,
       type: "COPY_TRADING_EXTERNAL_BROKER_SUBMITTED",
       title: "Copy trading broker details submitted",
       message: `A customer submitted details for ${parsed.data.brokerName}.`,
@@ -261,6 +261,17 @@ export async function reviewCopyTradingAccount(accountId: string, action: "appro
         expiresAt: expiresAt === undefined ? account.expiresAt : expiresAt,
       },
     });
+
+    const copyTradingTitles: Record<typeof action, [string, string]> = {
+      approve: ["Copy Trading approved", `Your Copy Trading account has been approved${adminNote.trim() ? `: ${adminNote.trim()}` : "."}`],
+      activate: ["Copy Trading activated", `Your Copy Trading account is now active${adminNote.trim() ? `: ${adminNote.trim()}` : "."}`],
+      reactivate: ["Copy Trading reactivated", `Your Copy Trading account has been reactivated${adminNote.trim() ? `: ${adminNote.trim()}` : "."}`],
+      extend: ["Copy Trading access extended", `Your Copy Trading access has been extended${adminNote.trim() ? `: ${adminNote.trim()}` : "."}`],
+      reject: ["Copy Trading application rejected", `Your Copy Trading application was rejected${adminNote.trim() ? `: ${adminNote.trim()}` : "."}`],
+      suspend: ["Copy Trading account suspended", `Your Copy Trading account has been suspended${adminNote.trim() ? `: ${adminNote.trim()}` : "."}`],
+    };
+    const [copyTradingTitle, copyTradingMessage] = copyTradingTitles[action];
+    await createAdminNotification(tx, { customerId: account.userId, type: `COPY_TRADING_${action.toUpperCase()}`, title: copyTradingTitle, message: copyTradingMessage, href: "/app/copy-trading", metadata: { accountId } });
 
     if (action === "approve" || action === "activate" || action === "reactivate" || action === "extend") {
       const rooms = await tx.room.findMany({ where: { isPublished: true }, select: { id: true } });

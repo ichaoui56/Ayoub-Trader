@@ -5,6 +5,7 @@ import { ArrowRight, BadgeCheck, CalendarDays, ChartNoAxesCombined, ChevronRight
 import type { getCustomerAppData } from "../server/workspace-queries";
 import { useLocale } from "./LocaleProvider";
 import VipProfileForm from "./VipProfileForm";
+import CustomerNotificationSettings from "./CustomerNotificationSettings";
 
 type CustomerData = Awaited<ReturnType<typeof getCustomerAppData>>;
 
@@ -98,6 +99,7 @@ export default function CustomerProfileView({ data }: { data: CustomerData }) {
       </section>
     </div>
 
+    <CustomerNotificationSettings />
     <VipProfileForm name={data.client.name} phone={data.client.phone} />
   </div>;
 }
