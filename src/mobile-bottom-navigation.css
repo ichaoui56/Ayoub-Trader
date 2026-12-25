@@ -1,0 +1,315 @@
+/* Premium mobile bottom navigation */
+
+/* Theme tokens: every colour is defined here only */
+.customer-app-shell {
+  --nav-bg: rgba(5, 24, 17, .95) !important;
+  --nav-sheen: rgba(40, 120, 88, .34) !important;
+  --nav-border: rgba(72, 232, 165, .32) !important;
+  --nav-text: #bcd2c7 !important;
+  --nav-on-accent: #ffffff !important;
+  --nav-pill-top: rgba(8, 82, 55, .55) !important;
+  --nav-pill-bottom: rgba(22, 178, 118, .72) !important;
+  --nav-accent-light: #6dffc6 !important;
+  --nav-accent: #12c984 !important;
+  --nav-accent-deep: #046c49 !important;
+  --nav-indicator: #b5ffdc !important;
+  --nav-glow: rgba(30, 238, 154, .46) !important;
+  --nav-glow-soft: rgba(30, 238, 154, .13) !important;
+  --nav-highlight: rgba(205, 255, 231, .14) !important;
+  --nav-shadow: rgba(0, 0, 0, .48) !important;
+}
+
+.customer-app-shell[data-customer-theme="light"] {
+  --nav-bg: rgba(250, 255, 252, .96) !important;
+  --nav-sheen: rgba(170, 244, 210, .45) !important;
+  --nav-border: rgba(16, 150, 98, .26) !important;
+  --nav-text: #3f6354 !important;
+  --nav-pill-top: #12b579 !important;
+  --nav-pill-bottom: #067a51 !important;
+  --nav-glow: rgba(8, 168, 106, .36) !important;
+  --nav-glow-soft: rgba(8, 168, 106, .12) !important;
+  --nav-highlight: rgba(255, 255, 255, .55) !important;
+  --nav-shadow: rgba(10, 80, 52, .18) !important;
+}
+
+@media (max-width: 760px) {
+  .customer-app-shell {
+    --nav-lift: max(22px, calc(env(safe-area-inset-bottom, 0px) + 4px)) !important;
+  }
+
+  .customer-app-shell .customer-main-content {
+    padding-bottom: calc(114px + var(--nav-lift)) !important;
+  }
+
+  .customer-app-shell.customer-app-shell nav.customer-bottom-navigation {
+    position: fixed !important;
+    top: auto !important;
+    right: max(10px, env(safe-area-inset-right, 0px)) !important;
+    bottom: var(--nav-lift) !important;
+    left: max(10px, env(safe-area-inset-left, 0px)) !important;
+    z-index: 80 !important;
+    display: block !important;
+    height: auto !important;
+    min-height: 0 !important;
+    overflow: visible !important;
+    padding: 6px !important;
+    border: 1px solid var(--nav-border) !important;
+    border-radius: 32px !important;
+    background: linear-gradient(135deg, var(--nav-sheen), transparent 45%), var(--nav-bg) !important;
+    box-shadow: 0 18px 44px var(--nav-shadow), 0 0 28px var(--nav-glow-soft), inset 0 1px 0 var(--nav-highlight) !important;
+    -webkit-backdrop-filter: blur(22px) saturate(160%) !important;
+    backdrop-filter: blur(22px) saturate(160%) !important;
+  }
+
+  /* Raised shoulder behind the centre button */
+  .customer-app-shell.customer-app-shell nav.customer-bottom-navigation::before,
+  .customer-app-shell.customer-app-shell nav.customer-bottom-navigation::after {
+    content: "" !important;
+    position: absolute !important;
+    top: -25px !important;
+    left: 50% !important;
+    width: 148px !important;
+    height: 26px !important;
+    pointer-events: none !important;
+    transform: translateX(-50%) !important;
+    -webkit-mask-size: 100% 100% !important;
+    mask-size: 100% 100% !important;
+  }
+
+  .customer-app-shell.customer-app-shell nav.customer-bottom-navigation::before {
+    background: var(--nav-bg) !important;
+    -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 148 26'%3E%3Cpath d='M0 24.5C30 24.5 36 1 74 1s44 23.5 74 23.5V26H0Z'/%3E%3C/svg%3E") !important;
+    mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 148 26'%3E%3Cpath d='M0 24.5C30 24.5 36 1 74 1s44 23.5 74 23.5V26H0Z'/%3E%3C/svg%3E") !important;
+  }
+
+  .customer-app-shell.customer-app-shell nav.customer-bottom-navigation::after {
+    background: var(--nav-border) !important;
+    -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 148 26'%3E%3Cpath d='M0 24.5C30 24.5 36 1 74 1s44 23.5 74 23.5' fill='none' stroke='black' stroke-width='1.3'/%3E%3C/svg%3E") !important;
+    mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 148 26'%3E%3Cpath d='M0 24.5C30 24.5 36 1 74 1s44 23.5 74 23.5' fill='none' stroke='black' stroke-width='1.3'/%3E%3C/svg%3E") !important;
+  }
+
+  /* Row: also removes the old inner box */
+  .customer-app-shell.customer-app-shell nav.customer-bottom-navigation>div {
+    --nav-index: 0 !important;
+    --nav-direction: 1 !important;
+    --nav-pill-opacity: 0 !important;
+    position: relative !important;
+    z-index: 1 !important;
+    display: grid !important;
+    grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
+    gap: 0 !important;
+    width: 100% !important;
+    max-width: 38rem !important;
+    height: 66px !important;
+    margin: 0 auto !important;
+    overflow: visible !important;
+    padding: 0 !important;
+    border: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+
+  /* Which tab is active (drives the sliding pill) */
+  .customer-app-shell.customer-app-shell nav.customer-bottom-navigation>div:has(>[aria-current="page"]:nth-child(1)) { --nav-index: 0 !important; --nav-pill-opacity: 1 !important; }
+  .customer-app-shell.customer-app-shell nav.customer-bottom-navigation>div:has(>[aria-current="page"]:nth-child(2)) { --nav-index: 1 !important; --nav-pill-opacity: 1 !important; }
+  .customer-app-shell.customer-app-shell nav.customer-bottom-navigation>div:has(>[aria-current="page"]:nth-child(3)) { --nav-index: 2 !important; --nav-pill-opacity: 0 !important; }
+  .customer-app-shell.customer-app-shell nav.customer-bottom-navigation>div:has(>[aria-current="page"]:nth-child(4)) { --nav-index: 3 !important; --nav-pill-opacity: 1 !important; }
+  .customer-app-shell.customer-app-shell nav.customer-bottom-navigation>div:has(>[aria-current="page"]:nth-child(5)) { --nav-index: 4 !important; --nav-pill-opacity: 1 !important; }
+
+  [dir="rtl"] .customer-app-shell.customer-app-shell nav.customer-bottom-navigation>div,
+  .customer-app-shell[dir="rtl"] nav.customer-bottom-navigation>div {
+    --nav-direction: -1 !important;
+  }
+
+  /* Sliding pill and its light bar */
+  .customer-app-shell.customer-app-shell nav.customer-bottom-navigation>div::before,
+  .customer-app-shell.customer-app-shell nav.customer-bottom-navigation>div::after {
+    content: "" !important;
+    position: absolute !important;
+    inset-inline-start: 4px !important;
+    width: calc(20% - 8px) !important;
+    pointer-events: none !important;
+    opacity: var(--nav-pill-opacity) !important;
+    transform: translateX(calc(var(--nav-index) * var(--nav-direction) * (100% + 8px))) !important;
+    transition: transform 460ms cubic-bezier(.34, 1.32, .5, 1), opacity 220ms ease !important;
+  }
+
+  .customer-app-shell.customer-app-shell nav.customer-bottom-navigation>div::before {
+    top: 0 !important;
+    bottom: 0 !important;
+    z-index: -1 !important;
+    border-radius: 24px !important;
+    background:
+      radial-gradient(90% 55% at 50% 0%, var(--nav-highlight), transparent 75%),
+      linear-gradient(180deg, var(--nav-pill-top), var(--nav-pill-bottom)) !important;
+    box-shadow: 0 8px 20px var(--nav-glow-soft), inset 0 0 0 1px var(--nav-highlight) !important;
+  }
+
+  .customer-app-shell.customer-app-shell nav.customer-bottom-navigation>div::after {
+    bottom: 3px !important;
+    z-index: 1 !important;
+    height: 3px !important;
+    background: linear-gradient(90deg, transparent 22%, var(--nav-indicator) 36% 64%, transparent 78%) !important;
+    filter: drop-shadow(0 0 5px var(--nav-glow)) !important;
+  }
+
+  .customer-app-shell.customer-app-shell nav.customer-bottom-navigation .customer-bottom-navigation-link {
+    position: relative !important;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 4px !important;
+    min-width: 0 !important;
+    height: 66px !important;
+    min-height: 0 !important;
+    overflow: visible !important;
+    padding: 2px 0 6px !important;
+    border: 0 !important;
+    border-radius: 24px !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    color: var(--nav-text) !important;
+    text-decoration: none !important;
+    -webkit-tap-highlight-color: transparent !important;
+    transition: color 240ms ease, transform 140ms ease !important;
+  }
+
+  .customer-app-shell.customer-app-shell nav.customer-bottom-navigation .customer-bottom-navigation-link::before,
+  .customer-app-shell.customer-app-shell nav.customer-bottom-navigation .customer-bottom-navigation-link::after {
+    content: none !important;
+  }
+
+  .customer-app-shell.customer-app-shell nav.customer-bottom-navigation .customer-bottom-navigation-link:active {
+    transform: scale(.94) !important;
+  }
+
+  .customer-app-shell.customer-app-shell nav.customer-bottom-navigation .customer-bottom-navigation-link:focus-visible {
+    outline: 2px solid var(--nav-accent) !important;
+    outline-offset: -2px !important;
+  }
+
+  .customer-app-shell.customer-app-shell nav.customer-bottom-navigation .customer-bottom-navigation-link.is-current {
+    color: var(--nav-on-accent) !important;
+  }
+
+  .customer-app-shell.customer-app-shell nav.customer-bottom-navigation .customer-bottom-navigation-icon {
+    display: grid !important;
+    place-items: center !important;
+    width: 26px !important;
+    height: 26px !important;
+    border: 0 !important;
+    border-radius: 50% !important;
+    background: transparent !important;
+    color: inherit !important;
+    transition: transform 300ms cubic-bezier(.34, 1.6, .5, 1) !important;
+  }
+
+  .customer-app-shell.customer-app-shell nav.customer-bottom-navigation .customer-bottom-navigation-link svg {
+    width: 23px !important;
+    height: 23px !important;
+    color: inherit !important;
+    stroke: currentColor !important;
+    opacity: 1 !important;
+  }
+
+  .customer-app-shell.customer-app-shell nav.customer-bottom-navigation .customer-bottom-navigation-link.is-current .customer-bottom-navigation-icon {
+    transform: translateY(-2px) scale(1.1) !important;
+  }
+
+  .customer-app-shell.customer-app-shell nav.customer-bottom-navigation .customer-bottom-navigation-link>span:last-child {
+    display: block !important;
+    width: 100% !important;
+    overflow: hidden !important;
+    color: inherit !important;
+    font-family: var(--font-sans, "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif) !important;
+    font-size: clamp(11px, 3.3vw, 13px) !important;
+    font-weight: 650 !important;
+    line-height: 16px !important;
+    text-align: center !important;
+    text-overflow: ellipsis !important;
+    white-space: nowrap !important;
+  }
+
+  /* Centre action: Copy Trading */
+  .customer-app-shell.customer-app-shell nav.customer-bottom-navigation .customer-bottom-navigation-link.is-copy-trading {
+    justify-content: flex-end !important;
+    padding: 0 0 4px !important;
+  }
+
+  .customer-app-shell.customer-app-shell nav.customer-bottom-navigation .customer-bottom-navigation-link.is-copy-trading.is-current {
+    color: var(--nav-text) !important;
+  }
+
+  .customer-app-shell.customer-app-shell nav.customer-bottom-navigation .customer-bottom-navigation-link.is-copy-trading .customer-bottom-navigation-icon {
+    position: absolute !important;
+    top: -26px !important;
+    left: 50% !important;
+    width: 54px !important;
+    height: 54px !important;
+    background:
+      radial-gradient(circle at 32% 22%, var(--nav-highlight), transparent 45%),
+      linear-gradient(150deg, var(--nav-accent), var(--nav-accent-deep)) !important;
+    box-shadow: 0 8px 22px var(--nav-glow), inset 0 1px 1px var(--nav-highlight) !important;
+    color: var(--nav-on-accent) !important;
+    transform: translateX(-50%) !important;
+    transition: box-shadow 300ms ease !important;
+  }
+
+  /* Orbiting light ring */
+  .customer-app-shell.customer-app-shell nav.customer-bottom-navigation .customer-bottom-navigation-link.is-copy-trading .customer-bottom-navigation-icon::before {
+    content: "" !important;
+    position: absolute !important;
+    inset: -5px !important;
+    border-radius: 50% !important;
+    background: conic-gradient(var(--nav-accent-deep), var(--nav-accent), var(--nav-accent-light), var(--nav-accent-deep)) !important;
+    -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 2.5px), black calc(100% - 2px)) !important;
+    mask: radial-gradient(farthest-side, transparent calc(100% - 2.5px), black calc(100% - 2px)) !important;
+    animation: customer-nav-orbit 5s linear infinite !important;
+  }
+
+  .customer-app-shell.customer-app-shell nav.customer-bottom-navigation .customer-bottom-navigation-link.is-copy-trading.is-current .customer-bottom-navigation-icon {
+    box-shadow: 0 0 30px 6px var(--nav-glow), 0 0 0 8px var(--nav-glow-soft) !important;
+  }
+
+  .customer-app-shell.customer-app-shell nav.customer-bottom-navigation .customer-bottom-navigation-link.is-copy-trading svg {
+    width: 29px !important;
+    height: 29px !important;
+    color: var(--nav-on-accent) !important;
+  }
+
+  .customer-app-shell.customer-app-shell nav.customer-bottom-navigation .customer-bottom-navigation-link.is-copy-trading>span:last-child {
+    max-width: 7em !important;
+    overflow: visible !important;
+    font-weight: 750 !important;
+    line-height: 14px !important;
+    white-space: normal !important;
+  }
+}
+
+/* !important is ignored inside keyframes, so none here */
+@keyframes customer-nav-orbit {
+  to { transform: rotate(1turn); }
+}
+
+@media (min-width: 600px) and (max-width: 760px) {
+  .customer-app-shell.customer-app-shell nav.customer-bottom-navigation {
+    right: 8% !important;
+    left: 8% !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .customer-app-shell.customer-app-shell nav.customer-bottom-navigation>div::before,
+  .customer-app-shell.customer-app-shell nav.customer-bottom-navigation>div::after,
+  .customer-app-shell.customer-app-shell nav.customer-bottom-navigation .customer-bottom-navigation-link,
+  .customer-app-shell.customer-app-shell nav.customer-bottom-navigation .customer-bottom-navigation-icon {
+    transition: none !important;
+  }
+
+  .customer-app-shell.customer-app-shell nav.customer-bottom-navigation .customer-bottom-navigation-link.is-copy-trading .customer-bottom-navigation-icon::before {
+    animation: none !important;
+  }
+}

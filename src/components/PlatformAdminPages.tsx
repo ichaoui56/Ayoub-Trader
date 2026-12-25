@@ -4,11 +4,13 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useActionState, useEffect, useRef, useState, useTransition } from "react";
 import type { CSSProperties, ReactNode } from "react";
-import { Activity, ArrowRight, ArrowUpRight, AtSign, BadgeCheck, CalendarDays, ChartNoAxesCombined, Check, ChevronDown, ChevronLeft, ChevronRight, CircleCheck, Crown, DoorOpen, LayoutGrid, LockKeyhole, Mail, Pencil, Phone, Plus, Search, ShieldCheck, Table2, UserRound, Users, X } from "lucide-react";
+import { Activity, ArrowRight, ArrowUpRight, AtSign, BadgeCheck, Bell, CalendarDays, Camera, ChartNoAxesCombined, Check, ChevronDown, ChevronLeft, ChevronRight, CircleCheck, Crown, DoorOpen, Globe2, LayoutGrid, LockKeyhole, Mail, Palette, Pencil, Phone, Plus, Search, ShieldCheck, Table2, UserRound, Users, X } from "lucide-react";
 import KpiCard from "./KpiCard";
 import roomsStyles from "./RoomsManagement.module.css";
 import { useAdminBreadcrumb } from "./AdminShell";
 import { createPlatformCustomer, setPlatformMembership, setPlatformPrivateRoomAccess, updatePlatformCustomerProfile } from "../server/user-management-actions";
+import { updateAdminAccount } from "../server/admin-actions";
+import "../admin-profile.css";
 import type { getPlatformRoomData, getPlatformRooms, getPlatformUserDetail, getPlatformUsers } from "../server/workspace-queries";
 
 type PlatformUsers = Awaited<ReturnType<typeof getPlatformUsers>>;
@@ -420,6 +422,82 @@ export function AdminSettingsPage({ username, email }: { username: string; email
   return <div className="platform-page"><PageTitle eyebrow="System" title="Settings" detail="Platform configuration and account security." /><dl className="platform-details"><div><dt>Username</dt><dd>{username}</dd></div><div><dt>Email</dt><dd>{email ?? "No email configured"}</dd></div></dl></div>;
 }
 
-export function AdminProfilePage({ username, email }: { username: string; email: string | null }) {
-  return <div className="platform-page"><PageTitle eyebrow="Account" title="Admin profile" detail="Current signed-in administrator." /><dl className="platform-details"><div><dt>Username</dt><dd>{username}</dd></div><div><dt>Email</dt><dd>{email ?? "No email configured"}</dd></div></dl></div>;
+export function AdminProfilePage({ admin, stats }: {
+  admin: { username: string; email: string | null; firstName: string; lastName: string; profileImage: string | null; isActive: boolean; createdAt: string; role: string };
+  stats: { totalUsers: number; totalSessions: number };
+}) {
+  const router = useRouter();
+  const [firstName, setFirstName] = useState(admin.firstName);
+  const [lastName, setLastName] = useState(admin.lastName);
+  const [username, setUsername] = useState(admin.username);
+  const [email, setEmail] = useState(admin.email ?? "");
+  const [profileImage, setProfileImage] = useState(admin.profileImage);
+  const [currentPassword, setCurrentPassword] = useState("");
+  const [uploading, setUploading] = useState(false);
+  const [pending, setPending] = useState(false);
+  const [notice, setNotice] = useState<{ type: "success" | "error"; text: string } | null>(null);
+  const fullName = `${admin.firstName} ${admin.lastName}`.trim() || admin.username;
+  const initials = `${admin.firstName?.[0] ?? ""}${admin.lastName?.[0] ?? admin.username?.[0] ?? ""}`.toUpperCase();
+
+  function openEdit() {
+    setFirstName(admin.firstName); setLastName(admin.lastName); setUsername(admin.username); setEmail(admin.email ?? ""); setProfileImage(admin.profileImage); setCurrentPassword(""); setNotice(null);
+    requestAnimationFrame(() => (document.getElementById("admin-profile-edit-dialog") as HTMLDialogElement | null)?.showModal());
+  }
+
+  function closeEdit() {
+    (document.getElementById("admin-profile-edit-dialog") as HTMLDialogElement | null)?.close();
+  }
+
+  async function uploadProfileImage(file: File) {
+    setNotice(null);
+    if (!["image/png", "image/webp", "image/jpeg"].includes(file.type) || file.size > 100000) {
+      setNotice({ type: "error", text: "Choose a compressed PNG, JPG or WebP image up to 100 KB." }); return;
+    }
+    setUploading(true);
+    try {
+      const form = new FormData(); form.append("file", file, file.name);
+      const response = await fetch("/api/files", { method: "POST", body: form, credentials: "same-origin" });
+      const result: unknown = await response.json();
+      if (!response.ok) throw new Error(typeof result === "object" && result && "error" in result && typeof result.error === "string" ? result.error : "Image upload failed.");
+      if (typeof result !== "string") throw new Error("Image storage returned an invalid URL.");
+      setProfileImage(result); setNotice({ type: "success", text: "Profile photo uploaded. Save changes to apply it." });
+    } catch (error) { setNotice({ type: "error", text: error instanceof Error ? error.message : "Image upload failed." }); }
+    finally { setUploading(false); }
+  }
+
+  async function saveProfile() {
+    setPending(true); setNotice(null);
+    try {
+      await updateAdminAccount({ username, email, currentPassword, newPassword: "", confirmation: "", firstName, lastName, profileImage });
+      closeEdit(); setCurrentPassword(""); router.refresh(); setNotice({ type: "success", text: "Profile updated successfully." });
+    } catch (error) { setNotice({ type: "error", text: error instanceof Error ? error.message : "Could not update the profile." }); }
+    finally { setPending(false); }
+  }
+
+  const settings = [
+    { label: "Security", description: "Update your password and security settings.", Icon: LockKeyhole, href: "/dashboard/settings#security" },
+    { label: "Notifications", description: "Manage your notification preferences.", Icon: Bell, href: "/dashboard/settings#notifications" },
+    { label: "Appearance", description: "Customize your dashboard theme.", Icon: Palette, href: "/dashboard/settings#appearance" },
+    { label: "Language", description: "Choose your preferred language.", Icon: Globe2, href: "/dashboard/settings#language" },
+  ] as const;
+
+  return <main className="admin-profile-page">
+    <header className="admin-profile-hero"><div><p><ShieldCheck size={14}/>ADMINISTRATOR</p><h1>Admin Profile</h1><span>View and manage your administrator account information.</span></div><div className="admin-profile-hero-chart" aria-hidden="true"><span/><span/><span/><span/><span/><i/><i/><i/><i/></div></header>
+
+    <div className="admin-profile-layout">
+      <section className="admin-profile-personal"><header><div><span className="admin-profile-section-icon"><UserRound size={20}/></span><div><h2>Personal Information</h2><p>Your basic information.</p></div></div><button type="button" onClick={openEdit}><Pencil size={14}/>Edit Profile</button></header>
+        <div className="admin-profile-personal-body"><div className="admin-profile-avatar-area"><div className="admin-profile-avatar">{profileImage ? <img src={profileImage} alt={fullName}/> : <strong>{initials}</strong>}<span><Camera size={13}/></span></div><label className="admin-profile-change-photo"><Camera size={14}/>{uploading ? "Uploading..." : "Change Photo"}<input type="file" accept="image/png,image/jpeg,image/webp" disabled={uploading} onChange={(event) => event.target.files?.[0] && void uploadProfileImage(event.target.files[0])}/></label></div>
+          <dl className="admin-profile-details"><div><dt><UserRound size={15}/>Full Name</dt><dd>{fullName}</dd></div><div><dt><AtSign size={15}/>Username</dt><dd>{admin.username}</dd></div><div><dt><Mail size={15}/>Email Address</dt><dd>{admin.email || "Not configured"}</dd></div><div><dt><ShieldCheck size={15}/>Role</dt><dd>{admin.role === "ADMIN" ? "Administrator" : admin.role}</dd></div><div><dt><CircleCheck size={15}/>Account Status</dt><dd><span className={admin.isActive ? "admin-profile-status is-active" : "admin-profile-status is-inactive"}>{admin.isActive ? "Active" : "Inactive"}</span></dd></div><div><dt><CalendarDays size={15}/>Member Since</dt><dd>{new Intl.DateTimeFormat("en-US", { month: "long", day: "numeric", year: "numeric", timeZone: "UTC" }).format(new Date(admin.createdAt))}</dd></div></dl>
+        </div>
+      </section>
+
+      <aside className="admin-profile-account-card"><header><div className="admin-profile-account-icon"><Crown size={22}/></div><div><h2>Administrator Account</h2><p>Manage the platform and users.</p></div></header><div className="admin-profile-shield" aria-hidden="true"><div/><ShieldCheck size={56}/><span/></div><div className="admin-profile-stat-row"><article><span><Users size={18}/></span><div><strong>{stats.totalUsers.toLocaleString()}</strong><small>Total Users</small></div></article><article><span><ChartNoAxesCombined size={18}/></span><div><strong>{stats.totalSessions.toLocaleString()}</strong><small>Total Sessions</small></div></article></div></aside>
+    </div>
+
+    <section className="admin-profile-settings"><header><span className="admin-profile-section-icon"><LockKeyhole size={20}/></span><div><h2>Account Settings</h2><p>Manage your account preferences.</p></div></header><div className="admin-profile-settings-grid">{settings.map(({ label, description, Icon, href }) => <Link className="admin-profile-setting-card" href={href} key={label}><span className="admin-profile-setting-icon"><Icon size={20}/></span><div><strong>{label}</strong><p>{description}</p></div><ChevronRight size={17}/></Link>)}</div></section>
+
+    {notice && <div className={`admin-profile-toast is-${notice.type}`} role="status">{notice.type === "success" ? <CircleCheck size={16}/> : <X size={16}/>}<span>{notice.text}</span><button type="button" aria-label="Dismiss" onClick={() => setNotice(null)}><X size={14}/></button></div>}
+
+    <dialog id="admin-profile-edit-dialog" className="admin-profile-dialog" onCancel={(event) => { event.preventDefault(); closeEdit(); }} onClick={(event) => { if (event.target === event.currentTarget) closeEdit(); }} aria-label="Edit administrator profile"><section><header><div><p>PROFILE SETTINGS</p><h2>Edit Profile</h2></div><button type="button" aria-label="Close" onClick={closeEdit}><X size={18}/></button></header><div className="admin-profile-dialog-body"><div className="admin-profile-edit-avatar"><div className="admin-profile-avatar">{profileImage ? <img src={profileImage} alt={fullName}/> : <strong>{`${firstName?.[0] ?? ""}${lastName?.[0] ?? username?.[0] ?? ""}`.toUpperCase()}</strong>}</div><label><Camera size={14}/>Upload Photo<input type="file" accept="image/png,image/jpeg,image/webp" disabled={uploading} onChange={(event) => event.target.files?.[0] && void uploadProfileImage(event.target.files[0])}/></label></div><div className="admin-profile-edit-grid"><label>First name<input value={firstName} onChange={(event) => setFirstName(event.target.value)} maxLength={80} required/></label><label>Last name<input value={lastName} onChange={(event) => setLastName(event.target.value)} maxLength={80} required/></label><label>Username<input value={username} onChange={(event) => setUsername(event.target.value.toLowerCase())} minLength={3} maxLength={100} required/></label><label>Email address<input value={email} onChange={(event) => setEmail(event.target.value)} type="email" maxLength={254} required/></label><label className="admin-profile-password-field">Current password<input value={currentPassword} onChange={(event) => setCurrentPassword(event.target.value)} type="password" autoComplete="current-password" maxLength={512} required/><small>Required to confirm account changes.</small></label></div>{notice && <p className={`admin-profile-form-notice is-${notice.type}`} role="status">{notice.text}</p>}</div><footer><button type="button" className="admin-profile-cancel" onClick={closeEdit}>Cancel</button><button type="button" className="admin-profile-save" disabled={pending || uploading || !currentPassword || !firstName.trim() || !lastName.trim()} onClick={() => void saveProfile()}>{pending ? "Saving..." : "Save Changes"}</button></footer></section></dialog>
+  </main>;
 }

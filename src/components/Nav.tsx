@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { ArrowRight, Download, Globe2, House, LogIn, Share2, X } from "lucide-react";
+import { ArrowRight, Download, Globe2, House, LogIn, Menu, Share2, X } from "lucide-react";
 import { MENU_LINKS, NAV_LINKS } from "../content";
 import { useLocale } from "./LocaleProvider";
 import Logo from "./Logo";
@@ -69,12 +69,25 @@ export default function Nav({ isCustomerLoggedIn }: { isCustomerLoggedIn: boolea
             <button
               type="button"
               className="site-nav__install"
+              aria-label={t("Install app")}
               aria-haspopup="dialog"
+              title={t("Install app")}
               onClick={() => installDialog.current?.showModal()}
             >
-              <Download size={14} aria-hidden="true" />
+              <Download size={16} aria-hidden="true" />
               <span>{t("Install app")}</span>
             </button>
+            <Link href={isCustomerLoggedIn ? "/app" : "/vip/login"} className="site-nav__mobile-login" aria-label={isCustomerLoggedIn ? t("Open dashboard") : t("Log in to platform")} title={isCustomerLoggedIn ? t("Open dashboard") : t("Log in to platform")}>
+              <LogIn size={16} aria-hidden="true" />
+            </Link>
+            <label className="site-mobile-language">
+              <Globe2 size={15} aria-hidden="true" />
+              <select value={locale} onChange={(event) => setLocale(event.target.value as "en" | "fr" | "ar")} aria-label={t("Choose language")}>
+                <option value="en">EN</option>
+                <option value="fr">FR</option>
+                <option value="ar">AR</option>
+              </select>
+            </label>
             <div className="site-language-switch" role="group" aria-label={t("Choose language")}>
               {(["en", "fr", "ar"] as const).map((option) => (
                 <button key={option} type="button" aria-pressed={locale === option} onClick={() => setLocale(option)}>
@@ -91,6 +104,7 @@ export default function Nav({ isCustomerLoggedIn }: { isCustomerLoggedIn: boolea
               className="site-nav__menu"
             >
               <span className="md:hidden">{t("Menu")}</span>
+              <Menu className="site-nav__menu-icon" size={20} aria-hidden="true" />
               <span className="hidden md:inline 2xl:hidden">{t("Explore")}</span>
               <span className="hidden 2xl:inline">{t("Menu")}</span>
             </button>

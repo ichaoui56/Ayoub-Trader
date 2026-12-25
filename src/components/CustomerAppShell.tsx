@@ -8,11 +8,13 @@ import { signOutCustomer } from "../server/customer-account-actions";
 import { getCustomerNotificationsPage, markVipNotificationRead } from "../server/customer-app-actions";
 import Logo from "./Logo";
 import { useLocale } from "./LocaleProvider";
+import "../mobile-bottom-navigation.css";
 
 const navigation = [
   { href: "/app", label: "Home", Icon: House, exact: true },
   { href: "/app/rooms", label: "Rooms", Icon: UsersRound },
   { href: "/app/copy-trading", label: "Copy Trading", Icon: ChartNoAxesCombined },
+  { href: "/app/coaching", label: "Coaching", Icon: Headset },
   { href: "/app/profile", label: "Account", Icon: UserRound },
 ];
 
@@ -355,7 +357,7 @@ export default function CustomerAppShell({ children, client, supportEmail, whats
       <nav className="customer-bottom-navigation" aria-label={t("Customer navigation")}>
         <div>{navigation.map(({ href, label, Icon, exact }) => {
           const active = exact ? pathname === href : pathname === href || pathname.startsWith(`${href}/`);
-          return <Link key={href} href={href} aria-current={active ? "page" : undefined} className={`customer-bottom-navigation-link${active ? " is-current" : ""}`}><span className="customer-bottom-navigation-icon"><Icon size={20} strokeWidth={active ? 2.3 : 1.8} aria-hidden="true" /></span><span>{t(label)}</span></Link>;
+          return <Link key={href} href={href} aria-current={active ? "page" : undefined} className={`customer-bottom-navigation-link${active ? " is-current" : ""}${label === "Copy Trading" ? " is-copy-trading" : ""}`}><span className="customer-bottom-navigation-icon"><Icon size={20} strokeWidth={active ? 2.3 : 1.8} aria-hidden="true" /></span><span>{t(label)}</span></Link>;
         })}</div>
       </nav>
     </div>

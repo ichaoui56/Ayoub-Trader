@@ -19,7 +19,7 @@ export async function verifyAdminCurrentPassword(password: string) {
   return { valid: Boolean(user?.isActive && await verifyVipPassword(password, user.passwordHash)) };
 }
 
-export async function updateAdminAccount(input: { username: string; email: string; currentPassword: string; newPassword: string; confirmation: string }) {
+export async function updateAdminAccount(input: { username: string; email: string; currentPassword: string; newPassword: string; confirmation: string; firstName?: string; lastName?: string; profileImage?: string | null }) {
   const admin = await requireAdmin();
   const username = input.username.trim().toLowerCase();
   const email = input.email.trim().toLowerCase();
@@ -29,13 +29,19 @@ export async function updateAdminAccount(input: { username: string; email: strin
   if (input.newPassword && input.newPassword.length < 12) throw new Error("Use at least 12 characters for a new administrator password.");
   if (input.newPassword !== input.confirmation) throw new Error("New passwords do not match.");
   if (!input.currentPassword) throw new Error("Enter your current password to confirm account changes.");
-  const user = await prisma.user.findUnique({ where: { id: admin.id }, select: { passwordHash: true, isActive: true, username: true, email: true } });
+  const firstName = input.firstName?.trim().slice(0, 80);
+  const lastName = input.lastName?.trim().slice(0, 80);
+  if (firstName && firstName.length < 1) throw new Error("Enter a valid first name.");
+  if (lastName && lastName.length < 1) throw new Error("Enter a valid last name.");
+  const profileImage = input.profileImage?.trim() || null;
+  if (profileImage && !/^https:\/\//i.test(profileImage)) throw new Error("The profile image URL is invalid.");
+  const user = await prisma.user.findUnique({ where: { id: admin.id }, select: { passwordHash: true, isActive: true, username: true, email: true, firstName: true, lastName: true, profileImage: true } });
   if (!user?.isActive || !(await verifyVipPassword(input.currentPassword, user.passwordHash))) throw new Error("Your current password did not match.");
   const duplicate = await prisma.user.findFirst({ where: { id: { not: admin.id }, OR: [{ username }, { email }] }, select: { id: true } });
   if (duplicate) throw new Error("That username or email is already in use.");
-  const changed = username !== user.username || email !== (user.email ?? "") || Boolean(input.newPassword);
+  const changed = username !== user.username || email !== (user.email ?? "") || Boolean(input.newPassword) || (firstName !== undefined && firstName !== user.firstName) || (lastName !== undefined && lastName !== user.lastName) || (input.profileImage !== undefined && profileImage !== user.profileImage);
   if (!changed) throw new Error("There are no account changes to save.");
-  await prisma.user.update({ where: { id: admin.id }, data: { username, email, ...(input.newPassword ? { passwordHash: await hashVipPassword(input.newPassword) } : {}) } });
+  await prisma.user.update({ where: { id: admin.id }, data: { username, email, ...(firstName !== undefined ? { firstName } : {}), ...(lastName !== undefined ? { lastName } : {}), ...(input.profileImage !== undefined ? { profileImage } : {}), ...(input.newPassword ? { passwordHash: await hashVipPassword(input.newPassword) } : {}) } });
   revalidatePath("/dashboard/profile");
   revalidatePath("/dashboard/settings");
   return { ok: true as const, username, email: email || null };

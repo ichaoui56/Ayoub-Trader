@@ -1,0 +1,97 @@
+.coaching-plans-page{display:grid;gap:16px;max-width:1420px;margin:0 auto;padding:4px 0 32px;color:var(--admin-text-primary)}
+.coaching-plans-hero{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto 190px;align-items:center;gap:22px;min-height:170px;overflow:hidden;border:1px solid rgb(119 211 178/.18);border-radius:16px;background:linear-gradient(112deg,#073a36 0%,#075b49 60%,#087b5c 100%);padding:22px 26px;color:#f3fbf7;box-shadow:0 14px 34px rgb(3 55 38/.16)}
+.coaching-plans-hero::before{position:absolute;right:9%;bottom:-120px;width:440px;height:210px;border:1px solid rgb(181 255 222/.17);border-radius:50%;content:"";transform:rotate(-13deg);pointer-events:none}
+.coaching-plans-hero-copy{position:relative;z-index:1;display:grid;gap:5px;max-width:590px}
+.coaching-plans-back{display:inline-flex;width:max-content;align-items:center;gap:6px;margin-bottom:5px;color:#bde8d6;text-decoration:none;font-size:.68rem;font-weight:700}
+.coaching-plans-back:hover{color:#fff}
+.coaching-plans-hero-copy>p{display:flex;align-items:center;gap:6px;margin:0;color:#80e0ba;font-size:.6rem;font-weight:800;letter-spacing:.1em}
+.coaching-plans-hero h1{margin:0;color:#fff;font-size:1.7rem;line-height:1.2}
+.coaching-plans-hero-copy>span{max-width:500px;color:rgb(238 255 247/.78);font-size:.76rem;line-height:1.5}
+.coaching-plans-create{position:relative;z-index:2;display:inline-flex;min-height:40px;align-items:center;justify-content:center;gap:7px;border:1px solid #4ed5a5;border-radius:7px;background:#36c995;padding:0 13px;color:#063b2e;font-size:.7rem;font-weight:800;white-space:nowrap;cursor:pointer;transition:background 160ms ease,transform 160ms ease}
+.coaching-plans-create:hover{transform:translateY(-1px);background:#63dfb5}
+.coaching-plans-hero-visual{position:relative;z-index:1;width:190px;height:130px;align-self:end}
+.coaching-plans-hero-visual img{width:100%;height:100%;object-fit:contain;object-position:center bottom;filter:drop-shadow(0 10px 16px rgb(0 20 18/.28))}
+.coaching-plans-summary{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border:1px solid var(--admin-border);border-radius:10px;background:var(--admin-surface);box-shadow:0 5px 16px rgb(17 27 60/.035)}
+.coaching-plans-summary>div{display:grid;grid-template-columns:38px 1fr;grid-template-rows:auto auto;align-content:center;column-gap:10px;min-height:82px;padding:13px 17px}
+.coaching-plans-summary>div+div{border-left:1px solid var(--admin-border)}
+.coaching-plans-summary-icon{grid-row:1/3;width:36px;height:36px;display:grid;place-items:center;align-self:center;border:1px solid color-mix(in srgb,var(--admin-primary) 22%,transparent);border-radius:9px;background:color-mix(in srgb,var(--admin-primary) 10%,var(--admin-surface));color:var(--admin-primary)}
+.coaching-plans-summary-icon.is-active{color:var(--admin-success)}
+.coaching-plans-summary-icon.is-featured{color:#ce9b35}
+.coaching-plans-summary-icon.is-subscribers{color:#4494bc}
+.coaching-plans-summary p{margin:0;color:var(--admin-text-secondary);font-size:.62rem}
+.coaching-plans-summary strong{margin-top:2px;font-size:1.1rem;line-height:1.2}
+.coaching-plans-directory{min-width:0}
+.coaching-plans-directory-head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin:4px 0 14px}
+.coaching-plans-directory-head>div:first-child>p{margin:0 0 4px;color:var(--admin-primary);font-size:.6rem;font-weight:800;letter-spacing:.08em}
+.coaching-plans-directory-head h2{display:flex;align-items:center;gap:9px;margin:0;font-size:1rem}
+.coaching-plans-directory-head h2 span{border:1px solid var(--admin-border);border-radius:999px;padding:3px 7px;color:var(--admin-text-secondary);font-size:.58rem;font-weight:700}
+.coaching-plans-controls{display:flex;align-items:center;gap:9px}
+.coaching-plans-search{display:flex;width:min(250px,28vw);min-height:38px;align-items:center;gap:7px;border:1px solid var(--admin-border);border-radius:7px;background:var(--admin-surface);padding:0 10px;color:var(--admin-text-secondary)}
+.coaching-plans-search:focus-within{border-color:var(--admin-primary);box-shadow:0 0 0 3px color-mix(in srgb,var(--admin-primary) 12%,transparent)}
+.coaching-plans-search input{width:100%;min-width:0;border:0;outline:0;background:transparent;color:var(--admin-text-primary);font:inherit;font-size:.68rem}
+.coaching-plans-search input::placeholder{color:var(--admin-text-secondary)}
+.coaching-plans-filter{display:flex;align-items:center;gap:2px;border:1px solid var(--admin-border);border-radius:7px;background:var(--admin-surface);padding:3px}
+.coaching-plans-filter button{min-height:29px;border:0;border-radius:5px;background:transparent;padding:0 9px;color:var(--admin-text-secondary);font-size:.62rem;font-weight:700;cursor:pointer}
+.coaching-plans-filter button.is-selected{background:var(--admin-hover);color:var(--admin-text-primary)}
+.coaching-plans-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.coaching-directory-card{position:relative;display:flex;min-width:0;min-height:268px;flex-direction:column;overflow:hidden;border:1px solid var(--admin-border);border-radius:10px;background:var(--admin-surface);padding:17px;box-shadow:0 5px 16px rgb(17 27 60/.035);transition:border-color 180ms ease,box-shadow 180ms ease,transform 180ms ease}
+.coaching-directory-card:hover{transform:translateY(-2px);border-color:color-mix(in srgb,var(--admin-primary) 45%,var(--admin-border));box-shadow:0 12px 26px rgb(17 27 60/.09)}
+.coaching-directory-card.is-featured{border-color:color-mix(in srgb,var(--admin-primary) 42%,var(--admin-border))}
+.coaching-directory-card.is-featured::before{position:absolute;top:0;left:0;width:100%;height:3px;background:linear-gradient(90deg,#18a979,#79dfb5);content:""}
+.coaching-directory-card>header{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.coaching-directory-badges{display:flex;flex-wrap:wrap;gap:5px}
+.coaching-directory-badges>span{display:inline-flex;min-height:22px;align-items:center;gap:4px;border-radius:999px;padding:0 7px;font-size:.56rem;font-weight:800}
+.coaching-directory-badges .is-active{background:color-mix(in srgb,var(--admin-success) 13%,transparent);color:var(--admin-success)}
+.coaching-directory-badges .is-inactive{background:var(--admin-hover);color:var(--admin-text-secondary)}
+.coaching-directory-badges .is-featured{background:rgb(206 155 53/.12);color:#b28121}
+.coaching-directory-price{display:grid;justify-items:end;white-space:nowrap}
+.coaching-directory-price span{font-size:1.22rem;line-height:1.1}
+.coaching-directory-price small{margin-top:3px;color:var(--admin-text-secondary);font-size:.58rem}
+.coaching-directory-card h3{margin:11px 0 5px;font-size:.98rem;line-height:1.25}
+.coaching-directory-description{min-height:39px;margin:0;color:var(--admin-text-secondary);font-size:.67rem;line-height:1.5}
+.coaching-directory-card dl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:15px 0 13px;padding:12px 0;border-top:1px solid var(--admin-border);border-bottom:1px solid var(--admin-border)}
+.coaching-directory-card dl>div{display:grid;gap:5px;min-width:0}
+.coaching-directory-card dt{display:flex;align-items:center;gap:4px;color:var(--admin-text-secondary);font-size:.54rem;line-height:1.3}
+.coaching-directory-card dt svg{flex:0 0 auto;color:var(--admin-primary)}
+.coaching-directory-card dd{margin:0;font-size:.75rem;font-weight:800}
+.coaching-directory-card>footer{display:flex;align-items:center;gap:6px;margin-top:auto}
+.coaching-directory-card>footer button{display:inline-flex;min-height:33px;align-items:center;justify-content:center;gap:5px;border:1px solid var(--admin-border);border-radius:6px;background:var(--admin-surface);padding:0 9px;color:var(--admin-text-secondary);font-size:.6rem;font-weight:750;cursor:pointer}
+.coaching-directory-card>footer button:hover:not(:disabled){border-color:var(--admin-primary);color:var(--admin-primary)}
+.coaching-directory-card>footer button:disabled{cursor:wait;opacity:.55}
+.coaching-directory-card>footer .coaching-directory-edit{border-color:color-mix(in srgb,var(--admin-primary) 25%,var(--admin-border));background:color-mix(in srgb,var(--admin-primary) 8%,var(--admin-surface));color:var(--admin-primary)}
+.coaching-directory-card>footer .coaching-directory-delete{width:34px;margin-left:auto;padding:0;color:#d65050}
+.coaching-plans-notice{display:flex;align-items:center;gap:8px;border:1px solid var(--admin-border);border-radius:7px;margin:0 0 12px;padding:9px 11px;font-size:.67rem}
+.coaching-plans-notice.is-success{background:color-mix(in srgb,var(--admin-success) 9%,var(--admin-surface));color:var(--admin-success)}
+.coaching-plans-notice.is-error{background:rgb(239 68 68/.08);color:#d64545}
+.coaching-plans-notice>button{width:26px;height:26px;display:grid;place-items:center;border:0;border-radius:5px;margin-left:auto;background:transparent;color:inherit;cursor:pointer}
+.coaching-plans-empty{display:grid;min-height:220px;justify-items:center;align-content:center;border:1px dashed var(--admin-border);border-radius:10px;background:var(--admin-surface);padding:28px;text-align:center}
+.coaching-plans-empty>span{width:42px;height:42px;display:grid;place-items:center;border:1px solid var(--admin-border);border-radius:10px;margin-bottom:10px;color:var(--admin-primary)}
+.coaching-plans-empty strong{font-size:.84rem}
+.coaching-plans-empty p{margin:5px 0 14px;color:var(--admin-text-secondary);font-size:.67rem}
+.coaching-plans-empty .coaching-admin-primary{gap:6px}
+.coaching-directory-form>label{margin-top:10px}
+.coaching-directory-form>header h2{font-size:1rem}
+.coaching-directory-form>footer .coaching-admin-primary{gap:6px}
+html[data-admin-theme="light"] .coaching-plans-hero{border-color:#d6e8df;background:linear-gradient(112deg,#f4faf7 0%,#e5f3ec 58%,#d1ecdf 100%);color:#12342f;box-shadow:0 14px 34px rgb(38 98 74/.10)}
+html[data-admin-theme="light"] .coaching-plans-hero::before{border-color:rgb(0 184 121/.16)}
+html[data-admin-theme="light"] .coaching-plans-back{color:#087a5a}
+html[data-admin-theme="light"] .coaching-plans-back:hover{color:#063f31}
+html[data-admin-theme="light"] .coaching-plans-hero-copy>p{color:#087a5a}
+html[data-admin-theme="light"] .coaching-plans-hero h1{color:#12342f}
+html[data-admin-theme="light"] .coaching-plans-hero-copy>span{color:#587168}
+html[data-admin-theme="light"] .coaching-plans-create{border-color:#08785a;background:#08785a;color:#fff}
+html[data-admin-theme="light"] .coaching-plans-create:hover{background:#076b50}
+
+html[data-admin-theme="dark"] .coaching-plans-hero{border-color:rgb(119 211 178/.18);background:linear-gradient(112deg,#073a36 0%,#075b49 60%,#087b5c 100%);color:#f3fbf7;box-shadow:0 14px 34px rgb(3 55 38/.16)}
+html[data-admin-theme="dark"] .coaching-plans-hero::before{border-color:rgb(181 255 222/.17)}
+html[data-admin-theme="dark"] .coaching-plans-back{color:#bde8d6}
+html[data-admin-theme="dark"] .coaching-plans-back:hover{color:#fff}
+html[data-admin-theme="dark"] .coaching-plans-hero-copy>p{color:#80e0ba}
+html[data-admin-theme="dark"] .coaching-plans-hero h1{color:#fff}
+html[data-admin-theme="dark"] .coaching-plans-hero-copy>span{color:rgb(238 255 247/.78)}
+html[data-admin-theme="dark"] .coaching-plans-create{border-color:#4ed5a5;background:#36c995;color:#063b2e}
+html[data-admin-theme="dark"] .coaching-plans-create:hover{background:#63dfb5}
+
+@media(max-width:1050px){.coaching-plans-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.coaching-plans-hero{grid-template-columns:minmax(0,1fr) auto 150px}.coaching-plans-hero-visual{width:150px}}
+@media(max-width:760px){.coaching-plans-page{gap:12px}.coaching-plans-hero{grid-template-columns:minmax(0,1fr) auto;min-height:150px;padding:20px}.coaching-plans-hero-visual{display:none}.coaching-plans-summary{grid-template-columns:repeat(2,minmax(0,1fr))}.coaching-plans-summary>div:nth-child(3){border-left:0;border-top:1px solid var(--admin-border)}.coaching-plans-summary>div:nth-child(4){border-top:1px solid var(--admin-border)}.coaching-plans-directory-head{align-items:flex-start;flex-direction:column}.coaching-plans-controls{width:100%}.coaching-plans-search{width:auto;flex:1}}
+@media(max-width:560px){.coaching-plans-hero{grid-template-columns:1fr;gap:14px}.coaching-plans-hero h1{font-size:1.45rem}.coaching-plans-create{justify-self:start}.coaching-plans-summary>div{min-height:70px;padding:10px}.coaching-plans-controls{align-items:stretch;flex-direction:column}.coaching-plans-search{width:100%;min-height:40px}.coaching-plans-filter button{flex:1}.coaching-plans-grid{grid-template-columns:1fr}.coaching-directory-card{min-height:250px}.coaching-directory-card dl{gap:5px}.coaching-directory-card dt{font-size:.51rem}}

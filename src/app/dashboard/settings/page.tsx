@@ -1,5 +1,5 @@
 import { getActiveAdmin } from "../../../server/dashboard-auth";
-import { AdminSettingsPage } from "../../../components/PlatformAdminPages";
+import AdminSettingsPage from "../../../components/AdminSettingsPage";
 
 export default async function SettingsPage() {
   const admin = await getActiveAdmin();

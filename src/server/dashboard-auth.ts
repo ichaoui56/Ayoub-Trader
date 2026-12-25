@@ -40,7 +40,7 @@ export async function getDashboardUser(request?: Request) {
 
     const user = await prisma.user.findUnique({
       where: { id: userId },
-      select: { id: true, username: true, email: true, role: true, isActive: true },
+      select: { id: true, username: true, email: true, role: true, isActive: true, firstName: true, lastName: true, profileImage: true, createdAt: true },
     });
     if (user?.isActive) return user;
   }

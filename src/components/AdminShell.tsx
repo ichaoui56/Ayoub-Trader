@@ -6,7 +6,12 @@ import { usePathname } from "next/navigation";
 import {
   ChartNoAxesCombined,
   ChevronDown,
+  ChevronRight,
+  CalendarDays,
+  CreditCard,
+  Clock3,
   DoorOpen,
+  Headphones,
   LayoutDashboard,
   LogOut,
   Menu,
@@ -23,6 +28,7 @@ import {
 import Logo from "./Logo";
 import AdminNotificationBell from "./AdminNotificationBell";
 import { signOutAdmin } from "../server/admin-actions";
+import "../admin-sidebar.css";
 
 const primaryNavigation = [
   { href: "/dashboard", label: "Dashboard", Icon: LayoutDashboard, exact: true },
@@ -47,20 +53,44 @@ export default function AdminShell({ children, username }: { children: React.Rea
   const [sidebarPreferenceReady, setSidebarPreferenceReady] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [breadcrumbLabel, setBreadcrumbLabel] = useState<string | null>(null);
-  const [theme, setTheme] = useState<"light" | "dark">("dark");
+  const [theme, setTheme] = useState<"light" | "dark">("light");
+  const [coachingOpen, setCoachingOpen] = useState(() => pathname.startsWith("/dashboard/coaching"));
   const isCustomerDetailPath = /^\/dashboard\/users\/[^/]+$/.test(pathname);
   const currentBreadcrumb = pathname === "/dashboard"
     ? "Overview"
-    : isCustomerDetailPath
-      ? breadcrumbLabel ?? "Customer"
-      : pathname.split("/").at(-1)?.replaceAll("-", " ");
+    : pathname === "/dashboard/coaching/sessions"
+      ? "Coaching / Sessions"
+      : isCustomerDetailPath
+        ? breadcrumbLabel ?? "Customer"
+        : pathname.split("/").at(-1)?.replaceAll("-", " ");
   const sidebarWidth = collapsed ? "md:pl-[88px]" : "md:pl-[268px]";
 
   useEffect(() => {
+    const media = window.matchMedia("(prefers-color-scheme: dark)");
     const savedTheme = window.localStorage.getItem("ayoub-trader-admin-theme");
-    const initialTheme = savedTheme === "light" ? "light" : "dark";
-    document.documentElement.dataset.adminTheme = initialTheme;
-    setTheme(initialTheme);
+    const preference = savedTheme === "light" || savedTheme === "dark" ? savedTheme : "system";
+    const resolvedTheme = preference === "system" ? (media.matches ? "dark" : "light") : preference;
+    document.documentElement.dataset.adminTheme = resolvedTheme;
+    setTheme(resolvedTheme);
+    const syncSystemTheme = () => {
+      if (window.localStorage.getItem("ayoub-trader-admin-theme") === "system") {
+        const resolved = media.matches ? "dark" : "light";
+        document.documentElement.dataset.adminTheme = resolved;
+        setTheme(resolved);
+      }
+    };
+    media.addEventListener("change", syncSystemTheme);
+    return () => media.removeEventListener("change", syncSystemTheme);
+  }, []);
+
+  useEffect(() => {
+    const syncSidebar = () => {
+      const savedPreference = window.localStorage.getItem("ayoub-trader-admin-sidebar");
+      setCollapsed(savedPreference === "collapsed");
+    };
+    syncSidebar();
+    window.addEventListener("ayoub-trader-sidebar-preference", syncSidebar);
+    return () => window.removeEventListener("ayoub-trader-sidebar-preference", syncSidebar);
   }, []);
 
   useEffect(() => {
@@ -75,6 +105,10 @@ export default function AdminShell({ children, username }: { children: React.Rea
     if (!sidebarPreferenceReady) return;
     window.localStorage.setItem("ayoub-trader-admin-sidebar", collapsed ? "collapsed" : "expanded");
   }, [collapsed, sidebarPreferenceReady]);
+
+  useEffect(() => {
+    if (pathname.startsWith("/dashboard/coaching")) setCoachingOpen(true);
+  }, [pathname]);
 
   useEffect(() => {
     function handleSearchShortcut(event: KeyboardEvent) {
@@ -106,12 +140,12 @@ export default function AdminShell({ children, username }: { children: React.Rea
     <AdminBreadcrumbContext.Provider value={setBreadcrumbLabel}>
     <div className="admin-shell min-h-screen bg-[#050d0c] text-[#f3f8f5]">
       {mobileOpen && <button className="fixed inset-0 z-40 bg-black/70 md:hidden" onClick={() => setMobileOpen(false)} aria-label="Close navigation" />}
-      <aside className={`admin-sidebar fixed inset-y-0 left-0 z-50 flex w-64 flex-col border-r border-emerald-400/10 bg-[#071410] transition-all duration-200 ${collapsed ? "md:w-[76px]" : "md:w-64"} ${mobileOpen ? "translate-x-0" : "-translate-x-full md:translate-x-0"}`}>
-        <div className={`flex h-[76px] items-center border-b border-emerald-400/10 px-4 ${collapsed ? "md:justify-center md:px-2" : "justify-between"}`}>
+      <aside className={`admin-sidebar fixed inset-y-0 left-0 z-50 flex w-64 flex-col transition-[width,transform] duration-220 ease-out ${collapsed ? "is-collapsed md:w-[76px]" : "is-expanded md:w-64"} ${mobileOpen ? "translate-x-0" : "-translate-x-full md:translate-x-0"}`}>
+        <div className={`admin-sidebar-header flex h-[92px] items-center px-4 ${collapsed ? "md:justify-center md:px-2" : "justify-between"}`}>
           <Logo href="/dashboard" compact className={collapsed ? "md:hidden" : ""} />
           <span className={`hidden text-xs font-extrabold tracking-[.14em] text-[#00d68f] ${collapsed ? "md:block" : ""}`}>AT</span>
           <button className="grid size-9 place-items-center rounded-md text-[#91a59a] hover:bg-white/5 hover:text-white md:hidden" onClick={() => setMobileOpen(false)} aria-label="Close navigation"><X size={18} /></button>
-          <button className="hidden size-9 place-items-center rounded-md text-[#91a59a] hover:bg-white/5 hover:text-white md:grid" onClick={() => setCollapsed((value) => !value)} aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"} title={collapsed ? "Expand sidebar" : "Collapse sidebar"}>{collapsed ? <PanelLeftOpen size={17} /> : <PanelLeftClose size={17} />}</button>
+          <button className="admin-sidebar-collapse hidden size-9 place-items-center md:grid" onClick={() => setCollapsed((value) => !value)} aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"} title={collapsed ? "Expand sidebar" : "Collapse sidebar"}>{collapsed ? <PanelLeftOpen size={17} /> : <PanelLeftClose size={17} />}</button>
         </div>
         <nav className="min-h-0 flex-1 overflow-y-auto px-3 py-5" aria-label="Admin navigation">
           <p className={`mb-2 px-3 text-[9px] font-extrabold tracking-[.16em] text-[#53695d] ${collapsed ? "md:hidden" : ""}`}>MAIN</p>
@@ -119,12 +153,24 @@ export default function AdminShell({ children, username }: { children: React.Rea
           <p className={`mb-2 mt-6 px-3 text-[9px] font-extrabold tracking-[.16em] text-[#53695d] ${collapsed ? "md:hidden" : ""}`}>TRADING MANAGEMENT</p>
           <Link href="/dashboard/rooms" onClick={() => setMobileOpen(false)} title={collapsed ? "Private Rooms" : undefined} aria-current={isActive("/dashboard/rooms") ? "page" : undefined} className={`admin-nav-link mb-1 flex min-h-10 items-center gap-3 rounded-md px-3 text-xs font-semibold transition ${isActive("/dashboard/rooms") ? "is-active" : "text-[#91a69b] hover:bg-white/[.04] hover:text-white"}`}><DoorOpen size={17} /><span className={collapsed ? "md:hidden" : ""}>Private Rooms</span></Link>
           <Link href="/dashboard/copy-trading" onClick={() => setMobileOpen(false)} title={collapsed ? "Copy Trading" : undefined} aria-current={isActive("/dashboard/copy-trading") ? "page" : undefined} className={`admin-nav-link mb-1 flex min-h-10 items-center gap-3 rounded-md px-3 text-xs font-semibold transition ${isActive("/dashboard/copy-trading") ? "is-active" : "text-[#91a69b] hover:bg-white/[.04] hover:text-white"}`}><ChartNoAxesCombined size={17} /><span className={collapsed ? "md:hidden" : ""}>Copy Trading</span></Link>
+          <div className="admin-coaching-menu">
+            <div className={`admin-coaching-parent ${isActive("/dashboard/coaching") ? "is-active" : ""}`}>
+              <Link href="/dashboard/coaching" onClick={() => setMobileOpen(false)} title={collapsed ? "Coaching" : undefined} aria-current={pathname === "/dashboard/coaching" ? "page" : undefined} className="admin-coaching-link"><Headphones size={17} /><span className={collapsed ? "md:hidden" : ""}>Coaching</span></Link>
+              {!collapsed && <button type="button" className="admin-coaching-toggle" onClick={() => setCoachingOpen((value) => !value)} aria-expanded={coachingOpen} aria-controls="coaching-submenu" aria-label={coachingOpen ? "Collapse Coaching submenu" : "Expand Coaching submenu"}><ChevronRight size={15} /></button>}
+            </div>
+            <div id="coaching-submenu" className={`admin-coaching-submenu ${coachingOpen && !collapsed ? "is-open" : ""}`}>
+              <Link href="/dashboard/coaching/plans" onClick={() => setMobileOpen(false)} aria-current={pathname === "/dashboard/coaching/plans" ? "page" : undefined} className={pathname === "/dashboard/coaching/plans" ? "is-active" : ""}><CalendarDays size={14} /><span>Plans</span></Link>
+              <Link href="/dashboard/coaching/subscriptions" onClick={() => setMobileOpen(false)} aria-current={pathname === "/dashboard/coaching/subscriptions" ? "page" : undefined} className={pathname === "/dashboard/coaching/subscriptions" ? "is-active" : ""}><CreditCard size={14} /><span>Subscriptions</span></Link>
+              <Link href="/dashboard/coaching/sessions" onClick={() => setMobileOpen(false)} aria-current={pathname === "/dashboard/coaching/sessions" ? "page" : undefined} className={pathname === "/dashboard/coaching/sessions" ? "is-active" : ""}><Clock3 size={14} /><span>Sessions</span></Link>
+            </div>
+          </div>
           {primaryNavigation.slice(1).map(({ href, label, Icon }) => <Link key={href} href={href} onClick={() => setMobileOpen(false)} title={collapsed ? label : undefined} aria-current={isActive(href) ? "page" : undefined} className={`admin-nav-link mb-1 flex min-h-10 items-center gap-3 rounded-md px-3 text-xs font-semibold transition ${isActive(href) ? "is-active" : "text-[#91a69b] hover:bg-white/[.04] hover:text-white"}`}><Icon size={17} /><span className={collapsed ? "md:hidden" : ""}>{label}</span></Link>)}
         </nav>
-        <div className="border-t border-emerald-400/10 p-3">
-          <Link href="/dashboard/settings" className={`mb-1 flex min-h-10 items-center gap-3 rounded-md px-3 text-xs font-semibold text-[#91a59a] hover:bg-white/[.04] hover:text-white`} title={collapsed ? "Settings" : undefined}><Settings size={17} /><span className={collapsed ? "md:hidden" : ""}>Settings</span></Link>
-          <Link href="/dashboard/profile" className="flex min-h-10 items-center gap-3 rounded-md px-3 text-xs font-semibold text-[#91a59a] hover:bg-white/[.04] hover:text-white" title={collapsed ? "Admin profile" : undefined}><UserRound size={17} /><span className={collapsed ? "md:hidden" : ""}>Admin profile</span></Link>
-          <form action={signOutAdmin}><button className="mt-1 flex min-h-10 w-full items-center gap-3 rounded-md px-3 text-xs font-semibold text-[#91a59a] hover:bg-white/[.04] hover:text-red-300" title={collapsed ? "Log out" : undefined}><LogOut size={17} /><span className={collapsed ? "md:hidden" : ""}>Log out</span></button></form>
+        <div className="admin-sidebar-bottom">
+          <Link href="/dashboard/settings" className={`admin-sidebar-bottom-link ${isActive("/dashboard/settings") ? "is-active" : ""}`} title={collapsed ? "Settings" : undefined} aria-current={isActive("/dashboard/settings") ? "page" : undefined}><Settings size={17} /><span className={collapsed ? "md:hidden" : ""}>Settings</span></Link>
+          <Link href="/dashboard/profile" className={`admin-sidebar-bottom-link ${isActive("/dashboard/profile") ? "is-active" : ""}`} title={collapsed ? "Admin profile" : undefined} aria-current={isActive("/dashboard/profile") ? "page" : undefined}><UserRound size={17} /><span className={collapsed ? "md:hidden" : ""}>Admin profile</span></Link>
+          <form action={signOutAdmin}><button className="admin-sidebar-logout" title={collapsed ? "Log out" : undefined}><LogOut size={17} /><span className={collapsed ? "md:hidden" : ""}>Log out</span></button></form>
+          <div className={`admin-sidebar-profile ${collapsed ? "md:justify-center" : ""}`}><span className="admin-sidebar-avatar">{username.slice(0, 1).toUpperCase()}<i/></span><div className={collapsed ? "md:hidden" : ""}><strong>{username}</strong><small>Online</small></div></div>
         </div>
       </aside>
       <div className={`min-h-screen transition-[padding] duration-200 ${sidebarWidth}`}>

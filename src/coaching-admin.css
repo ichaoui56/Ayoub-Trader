@@ -1,0 +1,3038 @@
+.coaching-admin-page {
+    max-width: 1420px;
+    margin: 0 auto;
+    padding: 4px 0 32px
+}
+
+.coaching-admin-heading,
+.coaching-admin-section-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px
+}
+
+.coaching-admin-heading {
+    margin-bottom: 20px
+}
+
+.coaching-admin-heading p,
+.coaching-admin-section-head p {
+    margin: 0 0 4px;
+    color: var(--admin-text-secondary);
+    font-size: .68rem;
+    font-weight: 800;
+    text-transform: uppercase
+}
+
+.coaching-admin-heading h1 {
+    margin: 0;
+    font-size: 1.7rem
+}
+
+.coaching-admin-heading>div:last-child {
+    display: flex;
+    gap: 8px
+}
+
+.coaching-admin-primary,
+.coaching-admin-secondary,
+.coaching-admin-danger {
+    display: inline-flex;
+    min-height: 40px;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    border-radius: 7px;
+    padding: 0 13px;
+    font-size: .72rem;
+    font-weight: 800;
+    cursor: pointer;
+    text-decoration: none
+}
+
+.coaching-admin-primary {
+    border: 1px solid var(--admin-primary);
+    background: var(--admin-primary);
+    color: #06251a
+}
+
+.coaching-admin-secondary {
+    border: 1px solid var(--admin-border);
+    background: var(--admin-surface);
+    color: var(--admin-text-primary)
+}
+
+.coaching-admin-danger {
+    border: 1px solid #ef4444;
+    background: #ef4444;
+    color: white
+}
+
+.coaching-kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 10px
+}
+
+.coaching-kpi {
+    display: flex;
+    min-height: 118px;
+    justify-content: space-between;
+    border: 1px solid var(--admin-border);
+    border-radius: 8px;
+    background: var(--admin-surface);
+    padding: 18px
+}
+
+.coaching-kpi>div {
+    display: flex;
+    flex-direction: column
+}
+
+.coaching-kpi span {
+    color: var(--admin-text-secondary);
+    font-size: .68rem
+}
+
+.coaching-kpi strong {
+    margin: 8px 0 4px;
+    font-size: 1.65rem
+}
+
+.coaching-kpi small {
+    color: var(--admin-text-secondary);
+    font-size: .62rem
+}
+
+.coaching-kpi-icon {
+    width: 38px;
+    height: 38px;
+    display: grid;
+    flex: 0 0 auto;
+    place-items: center;
+    border-radius: 7px;
+    background: var(--admin-hover);
+    color: var(--admin-primary)
+}
+
+.coaching-admin-section {
+    margin-top: 14px;
+    border: 1px solid var(--admin-border);
+    border-radius: 8px;
+    background: var(--admin-surface);
+    padding: 18px
+}
+
+.coaching-admin-section-head {
+    margin-bottom: 14px
+}
+
+.coaching-admin-section-head h2 {
+    margin: 0;
+    font-size: .95rem
+}
+
+.coaching-plan-admin-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px
+}
+
+.coaching-plan-admin-card {
+    border: 1px solid var(--admin-border);
+    border-radius: 8px;
+    background: var(--admin-surface-secondary);
+    padding: 16px
+}
+
+.coaching-plan-admin-top {
+    display: flex;
+    gap: 6px
+}
+
+.coaching-plan-admin-top>span {
+    border-radius: 999px;
+    padding: 3px 7px;
+    font-size: .58rem;
+    font-weight: 800
+}
+
+.status-active {
+    background: color-mix(in srgb, var(--admin-success) 14%, transparent);
+    color: var(--admin-success)
+}
+
+.status-inactive {
+    background: var(--admin-hover);
+    color: var(--admin-text-secondary)
+}
+
+.status-featured {
+    background: color-mix(in srgb, var(--admin-primary) 12%, transparent);
+    color: var(--admin-primary)
+}
+
+.coaching-plan-admin-card h3 {
+    margin: 12px 0 5px;
+    font-size: .9rem
+}
+
+.coaching-plan-admin-card>p {
+    min-height: 38px;
+    margin: 0;
+    color: var(--admin-text-secondary);
+    font-size: .68rem;
+    line-height: 1.55
+}
+
+.coaching-plan-admin-price {
+    display: flex;
+    align-items: baseline;
+    gap: 5px;
+    border-bottom: 1px solid var(--admin-border);
+    padding: 12px 0
+}
+
+.coaching-plan-admin-price strong {
+    font-size: 1.45rem
+}
+
+.coaching-plan-admin-price span {
+    color: var(--admin-text-secondary);
+    font-size: .62rem
+}
+
+.coaching-plan-admin-card dl {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    margin: 10px 0
+}
+
+.coaching-plan-admin-card dl div {
+    display: grid
+}
+
+.coaching-plan-admin-card dt {
+    color: var(--admin-text-secondary);
+    font-size: .58rem
+}
+
+.coaching-plan-admin-card dd {
+    margin: 3px 0 0;
+    font-weight: 800
+}
+
+.coaching-plan-admin-actions {
+    display: flex;
+    gap: 6px
+}
+
+.coaching-plan-admin-actions button,
+.coaching-session-list button,
+.coaching-subscription-table button {
+    display: inline-flex;
+    min-height: 34px;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    border: 1px solid var(--admin-border);
+    border-radius: 6px;
+    background: transparent;
+    padding: 0 9px;
+    color: var(--admin-text-secondary);
+    font-size: .62rem;
+    font-weight: 750;
+    cursor: pointer
+}
+
+.coaching-plan-admin-actions button.danger {
+    width: 34px;
+    margin-left: auto;
+    color: #ef4444
+}
+
+.coaching-subscription-table {
+    overflow-x: auto
+}
+
+.coaching-subscription-table table {
+    width: 100%;
+    border-collapse: collapse
+}
+
+.coaching-subscription-table th {
+    text-align: left;
+    color: var(--admin-text-secondary);
+    font-size: .58rem;
+    text-transform: uppercase
+}
+
+.coaching-subscription-table th,
+.coaching-subscription-table td {
+    border-bottom: 1px solid var(--admin-border);
+    padding: 10px 8px
+}
+
+.coaching-subscription-table td {
+    font-size: .68rem
+}
+
+.coaching-subscription-table td>strong,
+.coaching-subscription-table td>span,
+.coaching-subscription-table td>small {
+    display: block
+}
+
+.coaching-subscription-table td>small {
+    margin-top: 3px;
+    color: var(--admin-text-secondary)
+}
+
+.coaching-status {
+    width: max-content;
+    border-radius: 999px;
+    padding: 4px 7px;
+    font-size: .58rem;
+    font-weight: 800
+}
+
+.coaching-status-active {
+    background: color-mix(in srgb, var(--admin-success) 14%, transparent);
+    color: var(--admin-success)
+}
+
+.coaching-status-pending {
+    background: color-mix(in srgb, var(--admin-warning) 14%, transparent);
+    color: var(--admin-warning)
+}
+
+.coaching-status-expired,
+.coaching-status-rejected,
+.coaching-status-cancelled {
+    background: color-mix(in srgb, #ef4444 12%, transparent);
+    color: #ef4444
+}
+
+.coaching-session-list {
+    display: grid;
+    gap: 7px
+}
+
+.coaching-session-list article {
+    display: grid;
+    grid-template-columns: minmax(160px, 1fr) 180px auto;
+    align-items: center;
+    border: 1px solid var(--admin-border);
+    border-radius: 7px;
+    padding: 9px 10px
+}
+
+.coaching-session-list article>div:first-child {
+    display: grid
+}
+
+.coaching-session-list article>div:first-child span {
+    color: var(--admin-text-secondary);
+    font-size: .62rem
+}
+
+.coaching-session-list article time {
+    color: var(--admin-text-secondary);
+    font-size: .66rem
+}
+
+.coaching-session-card {
+    position: relative;
+    grid-template-columns: minmax(160px, 1fr) 180px auto !important
+}
+
+.coaching-session-scheduled {
+    border-left: 3px solid var(--admin-accent-blue);
+    background: color-mix(in srgb, var(--admin-accent-blue) 4%, var(--admin-surface))
+}
+
+.coaching-session-completed {
+    border-left: 3px solid var(--admin-success);
+    background: color-mix(in srgb, var(--admin-success) 5%, var(--admin-surface))
+}
+
+.coaching-session-cancelled {
+    border-left: 3px solid #ef4444;
+    background: color-mix(in srgb, #ef4444 5%, var(--admin-surface))
+}
+
+.coaching-session-no_show {
+    border-left: 3px solid var(--admin-warning);
+    background: color-mix(in srgb, var(--admin-warning) 6%, var(--admin-surface))
+}
+
+.coaching-admin-actions {
+    display: flex;
+    gap: 5px
+}
+
+.coaching-session-list .coaching-admin-actions button {
+    min-height: 34px;
+    min-width: 72px;
+    justify-content: center;
+    border-radius: 7px;
+    font-weight: 800;
+    transition: background 160ms ease, color 160ms ease, border-color 160ms ease
+}
+
+.coaching-session-list .coaching-admin-actions button.is-completed {
+    border-color: var(--admin-success);
+    background: var(--admin-success);
+    color: #fff;
+    opacity: 1
+}
+
+.coaching-session-list .coaching-admin-actions button.is-cancelled {
+    border-color: #ef4444;
+    background: #ef4444;
+    color: #fff;
+    opacity: 1
+}
+
+.coaching-session-list .coaching-admin-actions button.is-no-show {
+    border-color: var(--admin-warning);
+    background: var(--admin-warning);
+    color: #fff;
+    opacity: 1
+}
+
+.coaching-status-spinner {
+    width: 13px;
+    height: 13px;
+    display: inline-block;
+    border: 2px solid rgb(0 0 0 / 25%);
+    border-top-color: #000;
+    border-radius: 50%;
+    animation: coaching-status-spin .7s linear infinite
+}
+
+@keyframes coaching-status-spin {
+    to { transform: rotate(360deg) }
+}
+
+.coaching-dialog {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: min(680px, calc(100vw - 28px));
+    max-height: calc(100dvh - 32px);
+    margin: 0;
+    border: 0;
+    border-radius: 12px;
+    background: transparent;
+    padding: 0;
+    color: var(--admin-text-primary)
+}
+
+.coaching-dialog::backdrop {
+    background: rgba(4, 12, 9, .62);
+    backdrop-filter: blur(5px)
+}
+
+.coaching-dialog-panel {
+    max-height: calc(100dvh - 32px);
+    overflow: auto;
+    border: 1px solid var(--admin-border);
+    border-radius: 12px;
+    background: var(--admin-surface);
+    padding: 22px;
+    box-shadow: 0 24px 72px rgba(4, 20, 15, .24)
+}
+
+.coaching-dialog-panel>header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    border-bottom: 1px solid var(--admin-border);
+    padding-bottom: 13px
+}
+
+.coaching-dialog-panel>header p {
+    margin: 0 0 3px;
+    color: var(--admin-text-secondary);
+    font-size: .62rem;
+    text-transform: uppercase;
+    font-weight: 800
+}
+
+.coaching-dialog-panel>header h2 {
+    margin: 0;
+    font-size: 1.05rem
+}
+
+.coaching-dialog-panel>header button {
+    width: 34px;
+    height: 34px;
+    display: grid;
+    place-items: center;
+    border: 1px solid var(--admin-border);
+    border-radius: 6px;
+    background: var(--admin-surface-secondary);
+    color: var(--admin-text-secondary);
+    cursor: pointer
+}
+
+.coaching-dialog-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin: 14px 0 10px
+}
+
+.coaching-dialog-panel label {
+    display: grid;
+    gap: 5px;
+    color: var(--admin-text-secondary);
+    font-size: .65rem;
+    font-weight: 700
+}
+
+.coaching-dialog-panel input,
+.coaching-dialog-panel textarea,
+.coaching-dialog-panel select {
+    width: 100%;
+    min-height: 40px;
+    border: 1px solid var(--admin-border);
+    border-radius: 6px;
+    background: var(--admin-surface-secondary);
+    padding: 8px 10px;
+    color: var(--admin-text-primary)
+}
+
+.coaching-dialog-panel textarea {
+    min-height: 92px;
+    resize: vertical
+}
+
+.coaching-dialog-checks {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin: 12px 0
+}
+
+.coaching-dialog-checks label {
+    display: flex;
+    align-items: center
+}
+
+.coaching-dialog-checks input[type="checkbox"] {
+    width: auto;
+    min-height: auto
+}
+
+.coaching-dialog-panel>footer {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    border-top: 1px solid var(--admin-border);
+    margin-top: 14px;
+    padding-top: 14px
+}
+
+.coaching-schedule-dialog {
+    width: min(980px, calc(100vw - 28px))
+}
+
+.coaching-bulk-editor {
+    display: grid;
+    grid-template-columns: minmax(180px, 1fr) auto minmax(150px, 190px) auto;
+    align-items: end;
+    gap: 12px;
+    border: 1px solid var(--admin-border);
+    border-radius: 8px;
+    background: var(--admin-surface-secondary);
+    padding: 12px
+}
+
+.coaching-bulk-editor>div:first-child {
+    display: grid;
+    gap: 3px
+}
+
+.coaching-bulk-editor>div:first-child strong {
+    font-size: .72rem
+}
+
+.coaching-bulk-editor>div:first-child span {
+    color: var(--admin-text-secondary);
+    font-size: .58rem
+}
+
+.coaching-bulk-toggle,
+.coaching-bulk-time {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--admin-text-secondary);
+    font-size: .62rem;
+    font-weight: 700
+}
+
+.coaching-bulk-toggle {
+    align-self: end;
+    min-height: 38px
+}
+
+.coaching-bulk-time {
+    align-self: end;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 5px
+}
+
+.coaching-bulk-time input {
+    min-height: 38px;
+    border: 1px solid var(--admin-border);
+    border-radius: 7px;
+    background: var(--admin-surface);
+    padding: 0 9px;
+    color: var(--admin-text-primary)
+}
+
+.coaching-bulk-actions {
+    display: flex;
+    align-items: center;
+    gap: 6px
+}
+
+.coaching-bulk-actions button {
+    min-height: 38px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    border: 1px solid var(--admin-border);
+    border-radius: 7px;
+    background: var(--admin-surface);
+    padding: 0 10px;
+    color: var(--admin-text-primary);
+    font-size: .58rem;
+    font-weight: 800;
+    white-space: nowrap;
+    cursor: pointer
+}
+
+.coaching-bulk-actions button:first-child {
+    border-color: var(--admin-primary);
+    color: var(--admin-primary)
+}
+
+@media(max-width:760px) {
+    .coaching-bulk-editor {
+        grid-template-columns: 1fr
+    }
+
+    .coaching-bulk-actions {
+        width: 100%
+    }
+
+    .coaching-bulk-actions button {
+        flex: 1
+    }
+}
+
+.coaching-week-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    margin-top: 14px
+}
+
+.coaching-day-editor {
+    min-height: 128px;
+    border: 1px solid var(--admin-border);
+    border-radius: 7px;
+    background: var(--admin-surface-secondary);
+    padding: 11px
+}
+
+.coaching-day-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between
+}
+
+.coaching-toggle {
+    position: relative;
+    width: 38px;
+    height: 20px
+}
+
+.coaching-toggle input {
+    position: absolute;
+    opacity: 0
+}
+
+.coaching-toggle span {
+    position: absolute;
+    inset: 0;
+    border-radius: 999px;
+    background: #64766f
+}
+
+.coaching-toggle span::after {
+    content: "";
+    position: absolute;
+    width: 14px;
+    height: 14px;
+    top: 3px;
+    left: 3px;
+    border-radius: 50%;
+    background: white;
+    transition: .15s
+}
+
+.coaching-toggle input:checked+span {
+    background: var(--admin-primary)
+}
+
+.coaching-toggle input:checked+span::after {
+    transform: translateX(18px)
+}
+
+.coaching-time-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    margin: 10px 0
+}
+
+.coaching-time-chip {
+    display: inline-flex;
+    height: 30px;
+    align-items: center;
+    gap: 5px;
+    border: 1px solid var(--admin-border);
+    border-radius: 6px;
+    background: var(--admin-surface);
+    padding: 0 5px 0 8px;
+    color: var(--admin-text-primary);
+    font-size: .62rem
+}
+
+.coaching-time-chip button {
+    width: 20px;
+    height: 20px;
+    display: grid;
+    place-items: center;
+    border: 0;
+    border-radius: 4px;
+    background: var(--admin-hover);
+    color: var(--admin-text-secondary)
+}
+
+.coaching-time-add {
+    display: flex;
+    gap: 6px
+}
+
+.coaching-time-add input {
+    max-width: 130px
+}
+
+.coaching-time-add button {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    border: 1px solid var(--admin-border);
+    border-radius: 6px;
+    background: var(--admin-surface);
+    padding: 0 8px;
+    color: var(--admin-primary);
+    font-size: .62rem;
+    font-weight: 800
+}
+
+.coaching-unavailable {
+    margin: 28px 0 0;
+    color: var(--admin-text-secondary);
+    font-size: .68rem
+}
+
+.coaching-subscription-detail dl {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin: 14px 0
+}
+
+.coaching-subscription-detail dl div {
+    border: 1px solid var(--admin-border);
+    border-radius: 6px;
+    padding: 9px
+}
+
+.coaching-subscription-detail dt {
+    color: var(--admin-text-secondary);
+    font-size: .58rem
+}
+
+.coaching-subscription-detail dd {
+    margin: 4px 0 0;
+    font-size: .72rem;
+    font-weight: 800
+}
+
+.coaching-error {
+    color: #ef4444;
+    font-size: .68rem
+}
+
+.coaching-success {
+    color: var(--admin-success);
+    font-size: .68rem
+}
+
+@media(max-width:1100px) {
+    .coaching-kpi-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr))
+    }
+
+    .coaching-plan-admin-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr))
+    }
+}
+
+@media(max-width:720px) {
+    .coaching-admin-heading {
+        align-items: flex-start
+    }
+
+    .coaching-admin-heading>div:last-child {
+        width: 100%;
+        flex-direction: column
+    }
+
+    .coaching-admin-heading>div:last-child button {
+        width: 100%
+    }
+
+    .coaching-kpi-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr))
+    }
+
+    .coaching-plan-admin-grid,
+    .coaching-week-grid,
+    .coaching-dialog-grid,
+    .coaching-subscription-detail dl {
+        grid-template-columns: 1fr
+    }
+
+    .coaching-session-list article {
+        grid-template-columns: 1fr;
+        gap: 7px
+    }
+
+    .coaching-admin-section-head {
+        align-items: flex-start
+    }
+
+    .coaching-dialog-panel {
+        padding: 14px
+    }
+
+    .coaching-admin-primary,
+    .coaching-admin-secondary {
+        min-height: 38px
+    }
+}
+
+@media(max-width:480px) {
+    .coaching-kpi-grid {
+        grid-template-columns: 1fr
+    }
+
+    .coaching-kpi {
+        min-height: 90px
+    }
+
+    .coaching-admin-heading {
+        flex-direction: column
+    }
+
+    .coaching-subscription-table th:nth-child(3),
+    .coaching-subscription-table td:nth-child(3) {
+        display: none
+    }
+}
+
+.coaching-subscription-filters {
+    display: grid;
+    grid-template-columns: minmax(220px, 1.4fr) repeat(4, minmax(120px, .7fr));
+    gap: 8px;
+    margin-bottom: 12px
+}
+
+.coaching-subscription-filters label {
+    position: relative
+}
+
+.coaching-subscription-filters label svg {
+    position: absolute;
+    left: 10px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--admin-text-secondary)
+}
+
+.coaching-subscription-filters input {
+    padding-left: 32px
+}
+
+.coaching-subscription-card-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px
+}
+
+.coaching-subscription-card {
+    border: 1px solid var(--admin-border);
+    border-radius: 8px;
+    background: var(--admin-surface-secondary);
+    padding: 14px
+}
+
+.coaching-subscription-card header {
+    display: grid;
+    grid-template-columns: 38px 1fr auto;
+    gap: 8px;
+    align-items: center
+}
+
+.coaching-avatar {
+    width: 38px;
+    height: 38px;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    background: var(--admin-hover);
+    color: var(--admin-primary);
+    font-size: .68rem;
+    font-weight: 800
+}
+
+.coaching-subscription-card header div {
+    display: grid
+}
+
+.coaching-subscription-card header strong {
+    font-size: .72rem
+}
+
+.coaching-subscription-card header small {
+    margin-top: 3px;
+    color: var(--admin-text-secondary);
+    font-size: .58rem
+}
+
+.coaching-subscription-card dl {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin: 12px 0
+}
+
+.coaching-subscription-card dl div {
+    border-top: 1px solid var(--admin-border);
+    padding-top: 8px
+}
+
+.coaching-subscription-card dt {
+    color: var(--admin-text-secondary);
+    font-size: .58rem
+}
+
+.coaching-subscription-card dd {
+    margin: 3px 0 0;
+    font-size: .68rem;
+    font-weight: 800
+}
+
+.coaching-remaining {
+    color: var(--admin-text-secondary);
+    font-size: .62rem
+}
+
+.coaching-subscription-card>button {
+    width: 100%;
+    min-height: 36px;
+    border: 1px solid var(--admin-border);
+    border-radius: 6px;
+    background: var(--admin-surface);
+    color: var(--admin-primary);
+    font-size: .64rem;
+    font-weight: 800
+}
+
+.coaching-empty {
+    color: var(--admin-text-secondary);
+    font-size: .72rem
+}
+
+@media(max-width:1100px) {
+    .coaching-subscription-filters {
+        grid-template-columns: repeat(2, minmax(0, 1fr))
+    }
+
+    .coaching-subscription-card-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr))
+    }
+}
+
+@media(max-width:720px) {
+
+    .coaching-subscription-filters,
+    .coaching-subscription-card-grid {
+        grid-template-columns: 1fr
+    }
+}
+
+/* Premium coaching dashboard alignment */
+.coaching-dashboard {
+    display: grid;
+    gap: .8rem;
+    max-width: 1420px;
+    margin: 0 auto;
+    color: var(--admin-text-primary)
+}
+
+.coaching-hero-banner {
+    position: relative;
+    isolation: isolate;
+    display: flex;
+    min-height: 132px;
+    align-items: center;
+    overflow: hidden;
+    border: 1px solid rgb(255 255 255/.18);
+    border-radius: 18px;
+    background: linear-gradient(112deg, #072b31 0%, #0b4a42 58%, #08785a 100%);
+    padding: 22px 24px;
+    box-shadow: 0 12px 30px rgb(3 55 38/.14)
+}
+
+.coaching-hero-banner::before {
+    position: absolute;
+    z-index: -1;
+    inset: 0 0 0 auto;
+    width: 62%;
+    background: radial-gradient(ellipse at 80% 20%, rgb(98 226 184/.38), transparent 38%), linear-gradient(135deg, transparent 0 35%, rgb(255 255 255/.08) 36% 37%, transparent 38% 100%);
+    content: "";
+    clip-path: polygon(28% 0, 100% 0, 100% 100%, 0 100%)
+}
+
+.coaching-hero-banner::after {
+    position: absolute;
+    z-index: -1;
+    inset: auto -5% -58% 42%;
+    height: 140%;
+    border-radius: 50%;
+    border: 1px solid rgb(179 255 225/.22);
+    content: "";
+    transform: rotate(-8deg)
+}
+
+.coaching-hero-copy {
+    position: relative;
+    z-index: 2;
+    display: grid;
+    gap: 4px;
+}
+
+.coaching-hero-copy p {
+    margin: 0;
+    color: #a9efd4;
+    font-size: .61rem;
+    font-weight: 800;
+    letter-spacing: .12em
+}
+
+.coaching-hero-copy h1 {
+    margin: 0;
+    color: #fff;
+    font-size: 1.85rem
+}
+
+.coaching-hero-copy span {
+    color: rgb(239 255 248/.82);
+    font-size: .79rem
+}
+
+.coaching-hero-actions {
+    position: absolute;
+    z-index: 3;
+    right: 24px;
+    bottom: 22px;
+    display: flex;
+    gap: 8px
+}
+
+.coaching-hero-primary,
+.coaching-hero-secondary {
+    display: inline-flex;
+    min-height: 38px;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    border-radius: 999px;
+    padding: 0 12px;
+    font-size: .68rem;
+    font-weight: 800;
+    cursor: pointer
+}
+
+.coaching-hero-primary {
+    border: 1px solid rgb(255 255 255/.24);
+    background: rgb(255 255 255/.16);
+    color: #fff
+}
+
+.coaching-hero-secondary {
+    border: 1px solid rgb(255 255 255/.25);
+    background: #fff;
+    color: #12342f
+}
+
+.coaching-hero-primary:hover,
+.coaching-hero-secondary:hover {
+    filter: brightness(.97);
+    transform: translateY(-1px)
+}
+
+.coaching-hero-visual {
+    position: absolute;
+    z-index: 1;
+    right: 90px;
+    top: 10px;
+    width: 210px;
+    height: 112px;
+    opacity: .88
+}
+
+.coaching-hero-device {
+    position: absolute;
+    right: 0;
+    top: 5px;
+    width: 130px;
+    height: 95px;
+    display: grid;
+    place-items: center;
+    border: 6px solid rgb(15 44 47/.92);
+    border-radius: 12px;
+    background: linear-gradient(145deg, #d8eee8, #71b6a5);
+    color: #0b4a42;
+    box-shadow: 0 18px 30px rgb(0 35 30/.25);
+    transform: rotate(2deg)
+}
+
+.coaching-hero-device::after {
+    position: absolute;
+    right: -24px;
+    top: -11px;
+    width: 48px;
+    height: 62px;
+    border: 3px solid rgb(255 255 255/.78);
+    border-radius: 9px;
+    background: #e9f5f1;
+    content: ""
+}
+
+.coaching-hero-person {
+    position: absolute;
+    z-index: 2;
+    right: 36px;
+    top: 34px;
+    width: 38px;
+    height: 38px;
+    display: grid;
+    place-items: center;
+    border: 3px solid #fff;
+    border-radius: 50%;
+    background: #0b5d4c;
+    color: #fff;
+    font-size: .64rem;
+    font-weight: 800
+}
+
+.coaching-kpis {
+    grid-template-columns: repeat(5, minmax(0, 1fr))
+}
+
+.admin-shell main .coaching-kpi {
+    position: relative;
+    min-height: 118px;
+    align-items: flex-start;
+    padding: 16px;
+    border-radius: 14px
+}
+
+.coaching-kpi .admin-overview-kpi-label {
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis
+}
+
+.coaching-kpi.is-mint .admin-overview-kpi-icon {
+    background: #dff7ed;
+    color: #00a66f
+}
+
+.coaching-kpi.is-amber .admin-overview-kpi-icon {
+    background: #fff3df;
+    color: #e69513
+}
+
+.coaching-kpi.is-violet .admin-overview-kpi-icon {
+    background: #f0ebff;
+    color: #7651e8
+}
+
+.coaching-kpi.is-blue .admin-overview-kpi-icon {
+    background: #e8f2ff;
+    color: #287ce0
+}
+
+.coaching-kpi-arrow {
+    position: absolute;
+    right: 14px;
+    top: 14px;
+    color: var(--admin-text-secondary)
+}
+
+.coaching-plan-banner {
+    position: relative;
+    display: flex;
+    min-height: 140px;
+    align-items: center;
+    overflow: hidden;
+    border: 1px solid var(--admin-border);
+    border-radius: 16px;
+    background: linear-gradient(110deg, var(--admin-surface) 0%, var(--admin-surface) 58%, color-mix(in srgb, #dff5ee 60%, var(--admin-surface)) 100%);
+    box-shadow: 0 5px 16px rgb(17 27 60/.04)
+}
+
+.coaching-plan-banner::after {
+    position: absolute;
+    right: -20px;
+    bottom: -78px;
+    width: 360px;
+    height: 160px;
+    border: 1px solid color-mix(in srgb, var(--admin-primary) 18%, transparent);
+    border-radius: 50%;
+    content: "";
+    transform: rotate(-12deg);
+    box-shadow: -35px -18px 0 -34px var(--admin-primary)
+}
+
+.coaching-plan-banner-art {
+    width: 140px;
+    height: 140px;
+    display: grid;
+    flex: 0 0 140px;
+    place-items: center;
+    border-radius: 0 16px 16px 0;
+    background: linear-gradient(145deg, #06444a, #087d68);
+    color: #fff
+}
+
+.coaching-plan-banner-art>svg {
+    filter: drop-shadow(0 8px 12px rgb(0 0 0/.16))
+}
+
+.coaching-plan-banner-art>span {
+    position: absolute;
+    margin: 44px 0 0 62px;
+    width: 42px;
+    height: 42px;
+    display: grid;
+    place-items: center;
+    border: 4px solid #fff;
+    border-radius: 50%;
+    background: #b8ece0;
+    color: #087d68
+}
+
+.coaching-plan-banner-copy {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    margin-left: 18px
+}
+
+.coaching-plan-banner-copy p {
+    margin: 0 0 5px;
+    color: var(--admin-primary);
+    font-size: .61rem;
+    font-weight: 800
+}
+
+.coaching-plan-banner-copy h2 {
+    margin: 0;
+    font-size: 1.05rem
+}
+
+.coaching-plan-banner-copy>span {
+    margin: 4px 0 10px;
+    color: var(--admin-text-secondary);
+    font-size: .68rem
+}
+
+.coaching-plan-banner-copy button,
+.coaching-plan-banner-copy a {
+    width: max-content;
+    min-height: 34px;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    border: 0;
+    border-radius: 999px;
+    background: #087d68;
+    padding: 0 11px;
+    color: #fff;
+    font-size: .62rem;
+    font-weight: 800;
+    text-decoration: none
+}
+
+.coaching-plan-grid-section {
+    display: none
+}
+
+.coaching-dashboard-lower {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: .8rem
+}
+
+.coaching-recent-panel,
+.coaching-sessions-panel {
+    margin-top: 0;
+    min-height: 260px;
+    border-radius: 14px
+}
+
+.coaching-admin-section-head>a {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    border-radius: 9px;
+    background: #eaf8f2;
+    padding: .34rem .55rem;
+    color: var(--admin-primary-hover);
+    font-size: .62rem;
+    font-weight: 750;
+    text-decoration: none
+}
+
+.coaching-admin-section-head p {
+    display: flex;
+    align-items: center;
+    gap: 5px
+}
+
+.coaching-admin-section-head p svg {
+    color: var(--admin-primary)
+}
+
+.coaching-subscription-table th {
+    border-bottom: 1px solid var(--admin-border);
+    padding: 10px 8px
+}
+
+.coaching-subscription-table td {
+    height: 58px
+}
+
+.coaching-subscription-table tbody tr {
+    transition: background 180ms ease
+}
+
+.coaching-subscription-table tbody tr:hover {
+    background: color-mix(in srgb, var(--admin-hover) 55%, transparent)
+}
+
+.coaching-status {
+    min-height: 22px;
+    display: inline-flex;
+    align-items: center
+}
+
+.coaching-empty-state {
+    min-height: 170px;
+    display: grid;
+    align-content: center;
+    justify-items: center;
+    gap: 6px;
+    color: var(--admin-text-secondary);
+    text-align: center
+}
+
+.coaching-empty-state svg {
+    color: var(--admin-primary)
+}
+
+.coaching-empty-state strong {
+    color: var(--admin-text-primary);
+    font-size: .72rem
+}
+
+.coaching-empty-state span {
+    font-size: .62rem
+}
+
+.coaching-session-list article {
+    display: grid;
+    grid-template-columns: minmax(110px, 1fr) 150px auto;
+    border: 1px solid var(--admin-border);
+    border-radius: 10px;
+    padding: 10px
+}
+
+.coaching-session-list article>div:first-child strong {
+    font-size: .72rem
+}
+
+.coaching-session-list article>div:first-child span {
+    font-size: .61rem
+}
+
+.coaching-session-list article time {
+    font-size: .66rem
+}
+
+.coaching-session-list {
+    gap: 8px
+}
+
+html[data-admin-theme="light"] .coaching-hero-banner {
+    border-color: #d6e8df;
+    background: linear-gradient(112deg, #f4faf7 0%, #e5f3ec 58%, #d1ecdf 100%);
+    box-shadow: 0 12px 30px rgb(38 98 74 / 10%)
+}
+
+html[data-admin-theme="light"] .coaching-hero-banner::before {
+    background: radial-gradient(ellipse at 80% 20%, rgb(0 184 121 / 18%), transparent 38%), linear-gradient(135deg, transparent 0 35%, rgb(255 255 255 / 55%) 36% 37%, transparent 38% 100%)
+}
+
+html[data-admin-theme="light"] .coaching-hero-banner::after {
+    border-color: rgb(0 184 121 / 16%)
+}
+
+html[data-admin-theme="light"] .coaching-hero-copy p {
+    color: #087a5a
+}
+
+html[data-admin-theme="light"] .coaching-hero-copy h1 {
+    color: #12342f
+}
+
+html[data-admin-theme="light"] .coaching-hero-copy span {
+    color: #587168
+}
+
+html[data-admin-theme="light"] .coaching-hero-primary {
+    border-color: #08785a;
+    background: #08785a;
+    color: #fff
+}
+
+html[data-admin-theme="light"] .coaching-hero-secondary {
+    border-color: #bad8c9;
+    background: #fff;
+    color: #12342f
+}
+
+html[data-admin-theme="dark"] .coaching-hero-banner {
+    border-color: rgb(255 255 255 / 18%);
+    background: linear-gradient(112deg, #072b31 0%, #0b4a42 58%, #08785a 100%);
+    box-shadow: 0 12px 30px rgb(3 55 38 / 14%)
+}
+
+html[data-admin-theme="dark"] .coaching-hero-copy p {
+    color: #a9efd4
+}
+
+html[data-admin-theme="dark"] .coaching-hero-copy h1 {
+    color: #fff
+}
+
+html[data-admin-theme="dark"] .coaching-hero-copy span {
+    color: rgb(239 255 248 / 82%)
+}
+
+html[data-admin-theme="dark"] .coaching-hero-primary {
+    border-color: rgb(255 255 255 / 24%);
+    background: rgb(255 255 255 / 16%);
+    color: #fff
+}
+
+html[data-admin-theme="dark"] .coaching-hero-secondary {
+    border-color: rgb(255 255 255 / 25%);
+    background: #dff8ef;
+    color: #07362f
+}
+
+@media(max-width:1100px) {
+    .coaching-kpis {
+        grid-template-columns: repeat(3, minmax(0, 1fr))
+    }
+
+    .coaching-hero-visual {
+        right: 65px
+    }
+
+    .coaching-dashboard-lower {
+        grid-template-columns: 1fr
+    }
+
+    .coaching-plan-grid-section {
+        display: none
+    }
+}
+
+@media(max-width:720px) {
+    .coaching-hero-banner {
+        min-height: 190px;
+        align-items: flex-start;
+        flex-direction: column
+    }
+
+    .coaching-hero-actions {
+        left: 24px;
+        right: 24px;
+        bottom: 18px
+    }
+
+    .coaching-hero-primary,
+    .coaching-hero-secondary {
+        flex: 1
+    }
+
+    .coaching-hero-visual {
+        right: -20px;
+        top: -5px;
+        opacity: .38
+    }
+
+    .coaching-kpis {
+        grid-template-columns: repeat(2, minmax(0, 1fr))
+    }
+
+    .coaching-plan-banner {
+        min-height: 155px
+    }
+
+    .coaching-plan-banner-art {
+        width: 112px;
+        flex-basis: 112px
+    }
+
+    .coaching-plan-banner-copy {
+        margin-left: 14px
+    }
+
+    .coaching-dashboard-lower {
+        grid-template-columns: minmax(0, 1fr)
+    }
+}
+
+@media(max-width:480px) {
+    .coaching-kpis {
+        grid-template-columns: 1fr
+    }
+
+    .coaching-hero-actions {
+        flex-direction: column
+    }
+
+    .coaching-hero-banner {
+        min-height: 220px
+    }
+
+    .coaching-hero-primary,
+    .coaching-hero-secondary {
+        width: 100%
+    }
+
+    .coaching-plan-banner-art {
+        display: none
+    }
+
+    .coaching-plan-banner-copy {
+        margin: 16px
+    }
+
+    .coaching-session-list article,
+    .coaching-session-card {
+        grid-template-columns: 1fr !important;
+        gap: 7px
+    }
+
+    .coaching-session-list .coaching-admin-actions {
+        width: 100%
+    }
+
+    .coaching-subscription-table {
+        overflow-x: auto
+    }
+
+    .coaching-subscription-table table {
+        min-width: 520px
+    }
+}
+
+/* Subscriptions workspace */
+.subscriptions-dashboard {
+    display: grid;
+    gap: .8rem;
+    max-width: 1420px;
+    margin: 0 auto;
+    color: var(--admin-text-primary)
+}
+
+.subscriptions-hero {
+    position: relative;
+    isolation: isolate;
+    display: flex;
+    min-height: 132px;
+    align-items: center;
+    overflow: hidden;
+    border: 1px solid rgb(255 255 255/.18);
+    border-radius: 18px;
+    background: linear-gradient(112deg, #072b31 0%, #0b4a42 58%, #08785a 100%);
+    padding: 22px 24px;
+    box-shadow: 0 12px 30px rgb(3 55 38/.14)
+}
+
+.subscriptions-hero::before {
+    position: absolute;
+    z-index: -1;
+    inset: 0 0 0 auto;
+    width: 62%;
+    background: radial-gradient(ellipse at 80% 20%, rgb(98 226 184/.38), transparent 38%), linear-gradient(135deg, transparent 0 35%, rgb(255 255 255/.08) 36% 37%, transparent 38%);
+    content: "";
+    clip-path: polygon(28% 0, 100% 0, 100% 100%, 0 100%)
+}
+
+.subscriptions-hero>div:first-child {
+    position: relative;
+    z-index: 2;
+    display: grid;
+    gap: 4px
+}
+
+.subscriptions-hero>div:first-child p {
+    margin: 0;
+    color: #a9efd4;
+    font-size: .61rem;
+    font-weight: 800;
+    letter-spacing: .12em
+}
+
+.subscriptions-hero h1 {
+    margin: 0;
+    color: #fff;
+    font-size: 1.85rem
+}
+
+.subscriptions-hero>div:first-child span {
+    color: rgb(239 255 248/.82);
+    font-size: .79rem
+}
+
+.subscriptions-hero-actions {
+    position: absolute;
+    z-index: 3;
+    right: 24px;
+    bottom: 22px;
+    display: flex;
+    gap: 8px
+}
+
+.subscriptions-hero-primary,
+.subscriptions-hero-secondary {
+    display: inline-flex;
+    min-height: 38px;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    border-radius: 999px;
+    padding: 0 12px;
+    font-size: .68rem;
+    font-weight: 800;
+    text-decoration: none;
+    cursor: pointer
+}
+
+.subscriptions-hero-primary {
+    border: 1px solid rgb(255 255 255/.24);
+    background: rgb(255 255 255/.16);
+    color: #fff
+}
+
+.subscriptions-hero-secondary {
+    border: 1px solid rgb(255 255 255/.25);
+    background: #fff;
+    color: #12342f
+}
+
+.subscriptions-hero-visual {
+    position: absolute;
+    z-index: 1;
+    right: 78px;
+    top: -2px;
+    width: 280px;
+    height: 134px
+}
+
+ .subscriptions-hero-visual img {
+    width: 100%;
+    height: 136px;
+    object-fit: contain;
+    object-position: right bottom;
+    filter: drop-shadow(0 14px 18px rgb(0 35 30/.22));
+    opacity: .72
+}
+
+html[data-admin-theme="light"] .subscriptions-hero {
+    border-color: #d6e8df;
+    background: linear-gradient(112deg, #f4faf7 0%, #e5f3ec 58%, #d1ecdf 100%);
+    box-shadow: 0 12px 30px rgb(38 98 74 / 10%)
+}
+
+html[data-admin-theme="light"] .subscriptions-hero::before {
+    background: radial-gradient(ellipse at 80% 20%, rgb(0 184 121 / 18%), transparent 38%), linear-gradient(135deg, transparent 0 35%, rgb(255 255 255 / 55%) 36% 37%, transparent 38%)
+}
+
+html[data-admin-theme="light"] .subscriptions-hero>div:first-child p {
+    color: #087a5a
+}
+
+html[data-admin-theme="light"] .subscriptions-hero h1 {
+    color: #12342f
+}
+
+html[data-admin-theme="light"] .subscriptions-hero>div:first-child span {
+    color: #587168
+}
+
+html[data-admin-theme="light"] .subscriptions-hero-primary {
+    border-color: #08785a;
+    background: #08785a;
+    color: #fff
+}
+
+html[data-admin-theme="light"] .subscriptions-hero-secondary {
+    border-color: #bad8c9;
+    background: #fff;
+    color: #12342f
+}
+
+html[data-admin-theme="dark"] .subscriptions-hero {
+    border-color: rgb(255 255 255 / 18%);
+    background: linear-gradient(112deg, #072b31 0%, #0b4a42 58%, #08785a 100%);
+    box-shadow: 0 12px 30px rgb(3 55 38 / 14%)
+}
+
+html[data-admin-theme="dark"] .subscriptions-hero::before {
+    background: radial-gradient(ellipse at 80% 20%, rgb(98 226 184 / 38%), transparent 38%), linear-gradient(135deg, transparent 0 35%, rgb(255 255 255 / 8%) 36% 37%, transparent 38%)
+}
+
+html[data-admin-theme="dark"] .subscriptions-hero>div:first-child p {
+    color: #a9efd4
+}
+
+html[data-admin-theme="dark"] .subscriptions-hero h1 {
+    color: #fff
+}
+
+html[data-admin-theme="dark"] .subscriptions-hero>div:first-child span {
+    color: rgb(239 255 248 / 82%)
+}
+
+html[data-admin-theme="dark"] .subscriptions-hero-primary {
+    border-color: rgb(255 255 255 / 24%);
+    background: rgb(255 255 255 / 16%);
+    color: #fff
+}
+
+html[data-admin-theme="dark"] .subscriptions-hero-secondary {
+    border-color: rgb(255 255 255 / 25%);
+    background: #dff8ef;
+    color: #07362f
+}
+
+.subscriptions-kpis {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: .75rem
+}
+
+.subscriptions-kpi {
+    position: relative;
+    display: flex;
+    min-height: 118px;
+    align-items: flex-start;
+    gap: .8rem;
+    overflow: hidden;
+    border: 1px solid var(--admin-border);
+    border-radius: 14px;
+    background: var(--admin-surface);
+    padding: 16px;
+    box-shadow: 0 5px 16px rgb(17 27 60/.04);
+    transition: transform 220ms ease, box-shadow 220ms ease
+}
+
+.subscriptions-kpi::after {
+    position: absolute;
+    right: -32px;
+    bottom: -54px;
+    width: 150px;
+    height: 82px;
+    border-radius: 50%;
+    content: "";
+    opacity: .34
+}
+
+.subscriptions-kpi.is-green::after {
+    background: #aee8cf
+}
+
+.subscriptions-kpi.is-blue::after {
+    background: #a9cdf4
+}
+
+.subscriptions-kpi.is-amber::after {
+    background: #f6c779
+}
+
+.subscriptions-kpi.is-violet::after {
+    background: #bdafe9
+}
+
+.subscriptions-kpi.is-mint::after {
+    background: #94dcbf
+}
+
+.subscriptions-kpi-icon {
+    width: 42px;
+    height: 42px;
+    display: grid;
+    flex: 0 0 42px;
+    place-items: center;
+    border-radius: 50%
+}
+
+.subscriptions-kpi.is-green .subscriptions-kpi-icon {
+    background: #e1f8ef;
+    color: #00a66f
+}
+
+.subscriptions-kpi.is-blue .subscriptions-kpi-icon {
+    background: #e8f2ff;
+    color: #287ce0
+}
+
+.subscriptions-kpi.is-amber .subscriptions-kpi-icon {
+    background: #fff3df;
+    color: #e69513
+}
+
+.subscriptions-kpi.is-violet .subscriptions-kpi-icon {
+    background: #f0ebff;
+    color: #7651e8
+}
+
+.subscriptions-kpi.is-mint .subscriptions-kpi-icon {
+    background: #daf6ec;
+    color: #008f64
+}
+
+.subscriptions-kpi>div {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    gap: 4px
+}
+
+.subscriptions-kpi>div>span {
+    color: var(--admin-text-secondary);
+    font-size: .68rem;
+    font-weight: 650
+}
+
+.subscriptions-kpi strong {
+    font-size: 1.48rem
+}
+
+.subscriptions-kpi small {
+    color: var(--admin-text-secondary);
+    font-size: .61rem
+}
+
+.subscriptions-kpi:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 10px 22px rgb(17 27 60/.08)
+}
+
+.subscriptions-directory {
+    border: 1px solid var(--admin-border);
+    border-radius: 14px;
+    background: var(--admin-surface);
+    padding: .95rem;
+    box-shadow: 0 5px 16px rgb(17 27 60/.04)
+}
+
+.subscriptions-directory-head {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 12px
+}
+
+.subscriptions-directory-head p {
+    margin: 0 0 4px;
+    color: var(--admin-primary);
+    font-size: .58rem;
+    font-weight: 800
+}
+
+.subscriptions-directory-head h2 {
+    margin: 0;
+    font-size: .88rem
+}
+
+.subscriptions-directory-head h2 span {
+    margin-left: 7px;
+    color: var(--admin-text-secondary);
+    font-size: .62rem;
+    font-weight: 600
+}
+
+.subscriptions-view-toggle {
+    display: flex;
+    border: 1px solid var(--admin-border);
+    border-radius: 8px;
+    background: var(--admin-surface-secondary);
+    padding: 3px
+}
+
+.subscriptions-view-toggle button {
+    display: inline-flex;
+    min-height: 30px;
+    align-items: center;
+    gap: 5px;
+    border: 0;
+    border-radius: 6px;
+    background: transparent;
+    padding: 0 9px;
+    color: var(--admin-text-secondary);
+    font-size: .62rem;
+    font-weight: 750
+}
+
+.subscriptions-view-toggle button.is-active {
+    background: var(--admin-primary);
+    color: #fff
+}
+
+.subscriptions-filters {
+    display: grid;
+    grid-template-columns: minmax(220px, 1.4fr) repeat(4, minmax(120px, .7fr));
+    gap: 8px;
+    margin-bottom: 12px
+}
+
+.subscriptions-filters select,
+.subscriptions-filters input {
+    width: 100%;
+    min-height: 40px;
+    border: 1px solid var(--admin-border);
+    border-radius: 7px;
+    background: var(--admin-surface-secondary);
+    padding: 0 10px;
+    color: var(--admin-text-primary);
+    font-size: .66rem
+}
+
+.subscriptions-search {
+    position: relative
+}
+
+.subscriptions-search svg {
+    position: absolute;
+    z-index: 1;
+    left: 10px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--admin-text-secondary)
+}
+
+.subscriptions-search input {
+    padding-left: 32px
+}
+
+.subscriptions-card-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px
+}
+
+.subscriber-card {
+    min-width: 0;
+    border: 1px solid var(--admin-border);
+    border-radius: 12px;
+    background: var(--admin-surface);
+    padding: 13px;
+    box-shadow: 0 3px 12px rgb(17 27 60/.025);
+    transition: transform 180ms ease, border-color 180ms ease, box-shadow 180ms ease
+}
+
+.subscriber-card:hover {
+    transform: translateY(-2px);
+    border-color: color-mix(in srgb, var(--admin-primary) 28%, var(--admin-border));
+    box-shadow: 0 9px 20px rgb(17 27 60/.07)
+}
+
+.subscriber-card header {
+    display: grid;
+    grid-template-columns: 44px minmax(0, 1fr) auto 28px;
+    align-items: start;
+    gap: 8px
+}
+
+.subscriber-avatar {
+    width: 44px;
+    height: 44px;
+    display: grid;
+    overflow: hidden;
+    place-items: center;
+    border-radius: 50%;
+    background: #e3f8ef;
+    color: #00976a;
+    font-size: .72rem;
+    font-weight: 800
+}
+
+.subscriber-avatar img,
+.table-user img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover
+}
+
+.subscriber-card header>div {
+    display: grid;
+    min-width: 0
+}
+
+.subscriber-card header strong {
+    overflow: hidden;
+    font-size: .72rem;
+    text-overflow: ellipsis;
+    white-space: nowrap
+}
+
+.subscriber-card header small {
+    overflow: hidden;
+    margin-top: 3px;
+    color: var(--admin-text-secondary);
+    font-size: .58rem;
+    text-overflow: ellipsis;
+    white-space: nowrap
+}
+
+.subscriber-menu {
+    width: 28px;
+    height: 28px;
+    display: grid;
+    place-items: center;
+    border: 0;
+    border-radius: 6px;
+    background: transparent;
+    color: var(--admin-text-secondary)
+}
+
+.subscriber-menu:hover {
+    background: var(--admin-hover);
+    color: var(--admin-primary)
+}
+
+.subscription-status {
+    width: max-content;
+    min-height: 22px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 999px;
+    padding: 0 7px;
+    font-size: .54rem;
+    font-weight: 800
+}
+
+.status-active {
+    background: #e1f8ef;
+    color: #008d62
+}
+
+.status-pending {
+    background: #fff3df;
+    color: #a96800
+}
+
+.status-expired,
+.status-rejected,
+.status-cancelled {
+    background: #fdebec;
+    color: #c84a50
+}
+
+.subscriber-plan {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    border-top: 1px solid var(--admin-border);
+    margin-top: 10px;
+    padding-top: 10px
+}
+
+.subscriber-plan>svg {
+    color: #ad7e1c
+}
+
+.subscriber-plan>div {
+    display: grid
+}
+
+.subscriber-plan strong {
+    font-size: .66rem
+}
+
+.subscriber-plan span {
+    margin-top: 2px;
+    color: var(--admin-text-secondary);
+    font-size: .58rem
+}
+
+.subscriber-dates {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    margin: 9px 0
+}
+
+.subscriber-dates div {
+    display: grid
+}
+
+.subscriber-dates dt {
+    color: var(--admin-text-secondary);
+    font-size: .55rem
+}
+
+.subscriber-dates dd {
+    margin: 3px 0 0;
+    font-size: .59rem;
+    font-weight: 700
+}
+
+.subscriber-payment {
+    display: flex;
+    min-height: 24px;
+    align-items: center;
+    gap: 6px;
+    border-radius: 6px;
+    background: var(--admin-surface-secondary);
+    padding: 5px 7px
+}
+
+.subscriber-payment>span {
+    color: var(--admin-text-secondary);
+    font-size: .55rem
+}
+
+.subscriber-payment strong {
+    font-size: .58rem
+}
+
+.subscriber-payment small {
+    min-width: 0;
+    margin-left: auto;
+    overflow: hidden;
+    color: var(--admin-text-secondary);
+    font-size: .52rem;
+    text-overflow: ellipsis;
+    white-space: nowrap
+}
+
+.subscriber-credits {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    margin-top: 11px
+}
+
+.subscriber-credits>div {
+    display: flex;
+    align-items: baseline;
+    gap: 5px
+}
+
+.subscriber-credits strong {
+    font-size: 1.12rem
+}
+
+.subscriber-credits span,
+.subscriber-credits small {
+    color: var(--admin-text-secondary);
+    font-size: .56rem
+}
+
+.subscriber-progress {
+    height: 5px;
+    overflow: hidden;
+    border-radius: 999px;
+    background: var(--admin-surface-secondary);
+    margin: 7px 0 10px
+}
+
+.subscriber-progress span {
+    height: 100%;
+    display: block;
+    border-radius: 999px;
+    background: var(--admin-primary)
+}
+
+.subscriber-progress.is-warning span {
+    background: #e69513
+}
+
+.subscriber-progress.is-low span {
+    background: #d95d63
+}
+
+.subscriber-details {
+    width: 100%;
+    min-height: 34px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    border: 1px solid color-mix(in srgb, var(--admin-primary) 40%, var(--admin-border));
+    border-radius: 999px;
+    background: transparent;
+    color: var(--admin-primary);
+    font-size: .62rem;
+    font-weight: 800
+}
+
+.subscriber-details:hover {
+    background: var(--admin-hover)
+}
+
+.subscriptions-table-wrap {
+    overflow-x: auto;
+    border: 1px solid var(--admin-border);
+    border-radius: 10px
+}
+
+.subscriptions-table-wrap table {
+    width: 100%;
+    min-width: 1080px;
+    border-collapse: collapse
+}
+
+.subscriptions-table-wrap th {
+    text-align: left;
+    color: var(--admin-text-secondary);
+    font-size: .55rem;
+    text-transform: uppercase
+}
+
+.subscriptions-table-wrap th,
+.subscriptions-table-wrap td {
+    border-bottom: 1px solid var(--admin-border);
+    padding: 10px 8px
+}
+
+.subscriptions-table-wrap td {
+    font-size: .62rem
+}
+
+.subscriptions-table-wrap tbody tr:hover {
+    background: color-mix(in srgb, var(--admin-hover) 55%, transparent)
+}
+
+.table-user {
+    display: flex;
+    align-items: center;
+    gap: 7px
+}
+
+.table-user>b,
+.table-user>img {
+    width: 32px;
+    height: 32px;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    background: #e3f8ef;
+    color: #00976a;
+    font-size: .58rem
+}
+
+.payment-status {
+    min-height: 22px;
+    display: inline-flex;
+    align-items: center;
+    border-radius: 999px;
+    padding: 0 7px;
+    font-size: .54rem;
+    font-weight: 800
+}
+
+.payment-approved {
+    background: #e1f8ef;
+    color: #008d62
+}
+
+.payment-pending {
+    background: #fff3df;
+    color: #a96800
+}
+
+.payment-rejected {
+    background: #fdebec;
+    color: #c84a50
+}
+
+.table-action {
+    min-height: 30px;
+    border: 1px solid var(--admin-border);
+    border-radius: 6px;
+    background: var(--admin-surface);
+    padding: 0 8px;
+    color: var(--admin-primary);
+    font-size: .58rem;
+    font-weight: 800
+}
+
+.subscriptions-pagination {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-top: 1px solid var(--admin-border);
+    margin-top: 10px;
+    padding-top: 10px
+}
+
+.subscriptions-pagination p {
+    margin: 0;
+    color: var(--admin-text-secondary);
+    font-size: .62rem
+}
+
+.subscriptions-pagination div {
+    display: flex;
+    align-items: center;
+    gap: 6px
+}
+
+.subscriptions-pagination button,
+.subscriptions-pagination span {
+    min-height: 30px;
+    display: inline-flex;
+    align-items: center;
+    border: 1px solid var(--admin-border);
+    border-radius: 6px;
+    background: var(--admin-surface-secondary);
+    padding: 0 8px;
+    color: var(--admin-text-secondary);
+    font-size: .58rem
+}
+
+.subscriptions-pagination span {
+    border: 0;
+    background: transparent
+}
+
+.subscriptions-empty {
+    grid-column: 1/-1;
+    min-height: 280px;
+    display: grid;
+    align-content: center;
+    justify-items: center;
+    gap: 7px;
+    color: var(--admin-text-secondary);
+    text-align: center
+}
+
+.subscriptions-empty svg {
+    color: var(--admin-primary)
+}
+
+.subscriptions-empty strong {
+    color: var(--admin-text-primary);
+    font-size: .78rem
+}
+
+.subscriptions-empty span {
+    font-size: .62rem
+}
+
+.subscriptions-empty button {
+    min-height: 36px;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    border: 0;
+    border-radius: 7px;
+    background: var(--admin-primary);
+    padding: 0 10px;
+    color: #fff;
+    font-size: .62rem;
+    font-weight: 800
+}
+
+.subscriptions-add-note {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    color: var(--admin-text-secondary);
+    padding: 16px 0
+}
+
+.subscriptions-add-note svg {
+    flex: 0 0 auto;
+    color: var(--admin-primary)
+}
+
+.subscriptions-add-note p {
+    margin: 0;
+    font-size: .68rem;
+    line-height: 1.55
+}
+
+.subscription-detail-content dl {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    margin: 14px 0
+}
+
+.subscription-detail-content dl div {
+    border: 1px solid var(--admin-border);
+    border-radius: 7px;
+    padding: 9px
+}
+
+.subscription-detail-content dt {
+    color: var(--admin-text-secondary);
+    font-size: .58rem
+}
+
+.subscription-detail-content dd {
+    margin: 4px 0 0;
+    font-size: .68rem;
+    font-weight: 800
+}
+
+.subscription-detail-content dd a {
+    color: var(--admin-primary)
+}
+
+.subscription-review-actions {
+    display: grid;
+    grid-template-columns: minmax(180px, 1fr) auto auto;
+    gap: 8px
+}
+
+.subscription-review-actions input {
+    min-height: 40px;
+    border: 1px solid var(--admin-border);
+    border-radius: 7px;
+    background: var(--admin-surface-secondary);
+    padding: 0 9px;
+    color: var(--admin-text-primary)
+}
+
+html[data-admin-theme="dark"] .subscriptions-kpi.is-green .subscriptions-kpi-icon {
+    background: #15392d;
+    color: #43d5a1
+}
+
+html[data-admin-theme="dark"] .subscriptions-kpi.is-blue .subscriptions-kpi-icon {
+    background: #1d3043;
+    color: #79b7ff
+}
+
+html[data-admin-theme="dark"] .subscriptions-kpi.is-amber .subscriptions-kpi-icon {
+    background: #3a3021;
+    color: #ffc461
+}
+
+html[data-admin-theme="dark"] .subscriptions-kpi.is-violet .subscriptions-kpi-icon {
+    background: #2b2540;
+    color: #b29aff
+}
+
+html[data-admin-theme="dark"] .subscriptions-kpi.is-mint .subscriptions-kpi-icon {
+    background: #18372d;
+    color: #56d8a8
+}
+
+@media(max-width:1100px) {
+    .subscriptions-kpis {
+        grid-template-columns: repeat(3, minmax(0, 1fr))
+    }
+
+    .subscriptions-filters {
+        grid-template-columns: repeat(2, minmax(0, 1fr))
+    }
+
+    .subscriptions-card-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr))
+    }
+
+    .subscriptions-hero-visual {
+        right: 65px
+    }
+}
+
+@media(max-width:720px) {
+    .subscriptions-hero {
+        min-height: 190px;
+        align-items: flex-start
+    }
+
+    .subscriptions-hero-actions {
+        left: 24px;
+        right: 24px;
+        bottom: 18px
+    }
+
+    .subscriptions-hero-primary,
+    .subscriptions-hero-secondary {
+        flex: 1
+    }
+
+    .subscriptions-hero-visual {
+        right: -20px;
+        top: -5px;
+        opacity: .38
+    }
+
+    .subscriptions-kpis {
+        grid-template-columns: repeat(2, minmax(0, 1fr))
+    }
+
+    .subscriptions-directory-head {
+        align-items: flex-start
+    }
+
+    .subscriptions-filters {
+        grid-template-columns: 1fr
+    }
+
+    .subscriptions-card-grid {
+        grid-template-columns: 1fr
+    }
+
+    .subscriptions-pagination {
+        align-items: flex-start;
+        gap: 8px
+    }
+
+    .subscription-detail-content dl {
+        grid-template-columns: 1fr
+    }
+
+    .subscription-review-actions {
+        grid-template-columns: 1fr
+    }
+}
+
+@media(max-width:480px) {
+    .subscriptions-kpis {
+        grid-template-columns: 1fr
+    }
+
+    .subscriptions-hero {
+        min-height: 220px
+    }
+
+    .subscriptions-hero-actions {
+        flex-direction: column
+    }
+
+    .subscriptions-hero-primary,
+    .subscriptions-hero-secondary {
+        width: 100%
+    }
+
+    .subscriptions-directory-head {
+        flex-direction: column
+    }
+
+    .subscriptions-view-toggle {
+        width: 100%
+    }
+
+    .subscriptions-view-toggle button {
+        flex: 1;
+        justify-content: center
+    }
+
+    .subscriber-card header {
+        grid-template-columns: 44px minmax(0, 1fr) 28px
+    }
+
+    .subscriber-card header>.subscription-status {
+        grid-column: 2;
+        margin-top: 5px
+    }
+
+    .subscriptions-pagination {
+        flex-direction: column
+    }
+
+    .subscriptions-hero-visual {
+        right: -50px !important;
+        opacity: .22 !important
+    }
+}
+
+.subscription-details-dialog {
+    width: min(760px, calc(100vw - 28px))
+}
+
+.subscription-session-history {
+    border-top: 1px solid var(--admin-border);
+    margin-top: 14px;
+    padding-top: 14px
+}
+
+.subscription-session-history>header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 8px
+}
+
+.subscription-session-history>header p,
+.subscription-session-history>header h3 {
+    margin: 0
+}
+
+.subscription-session-history>header p {
+    color: var(--admin-primary);
+    font-size: .54rem;
+    font-weight: 800;
+    letter-spacing: .08em
+}
+
+.subscription-session-history>header h3 {
+    margin-top: 3px;
+    font-size: .78rem
+}
+
+.subscription-session-history>header>strong {
+    min-width: 28px;
+    height: 28px;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    background: var(--admin-hover);
+    color: var(--admin-primary);
+    font-size: .62rem
+}
+
+.subscription-session-list {
+    display: grid;
+    gap: 6px;
+    max-height: 220px;
+    overflow: auto
+}
+
+.subscription-session-list article {
+    display: grid;
+    grid-template-columns: minmax(180px, 1fr) auto auto;
+    align-items: center;
+    gap: 8px;
+    border: 1px solid var(--admin-border);
+    border-radius: 7px;
+    background: var(--admin-surface-secondary);
+    padding: 8px 9px
+}
+
+.subscription-session-list article>div {
+    display: flex;
+    align-items: center;
+    gap: 6px
+}
+
+.subscription-session-list article>div strong,
+.subscription-session-list time {
+    font-size: .62rem
+}
+
+.subscription-session-list article>a {
+    color: var(--admin-primary);
+    font-size: .58rem;
+    font-weight: 800;
+    text-decoration: none
+}
+
+.session-history-status,
+.coaching-session-history-status {
+    width: max-content;
+    border-radius: 999px;
+    padding: 4px 7px;
+    font-size: .52rem;
+    font-weight: 800
+}
+
+.session-history-status.status-scheduled,
+.coaching-session-history-status.status-scheduled {
+    background: color-mix(in srgb, var(--admin-accent-blue) 12%, transparent);
+    color: var(--admin-accent-blue)
+}
+
+.session-history-status.status-completed,
+.coaching-session-history-status.status-completed {
+    background: color-mix(in srgb, var(--admin-success) 12%, transparent);
+    color: var(--admin-success)
+}
+
+.session-history-status.status-cancelled,
+.coaching-session-history-status.status-cancelled,
+.session-history-status.status-no_show,
+.coaching-session-history-status.status-no_show {
+    background: rgb(239 68 68 / 10%);
+    color: #d84d4d
+}
+
+.subscription-session-empty {
+    border: 1px dashed var(--admin-border);
+    border-radius: 7px;
+    margin: 0;
+    padding: 16px;
+    color: var(--admin-text-secondary);
+    text-align: center;
+    font-size: .62rem
+}
+
+.coaching-session-history-page {
+    display: grid;
+    gap: 14px;
+    max-width: 1420px;
+    margin: 0 auto
+}
+
+.coaching-session-history-hero {
+    min-height: 150px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 18px;
+    border: 1px solid var(--admin-border);
+    border-radius: 12px;
+    background: var(--admin-surface);
+    padding: 22px
+}
+
+.coaching-session-history-hero p,
+.coaching-session-history-directory header p {
+    margin: 0 0 4px;
+    color: var(--admin-primary);
+    font-size: .58rem;
+    font-weight: 800;
+    letter-spacing: .08em
+}
+
+.coaching-session-history-hero h1 {
+    margin: 0;
+    font-size: 1.55rem
+}
+
+.coaching-session-history-hero span {
+    color: var(--admin-text-secondary);
+    font-size: .72rem
+}
+
+.coaching-session-history-hero>a {
+    min-height: 38px;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    border: 1px solid var(--admin-border);
+    border-radius: 7px;
+    background: var(--admin-surface-secondary);
+    padding: 0 10px;
+    color: var(--admin-text-primary);
+    font-size: .62rem;
+    font-weight: 800;
+    text-decoration: none
+}
+
+.coaching-session-history-kpis {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 10px
+}
+
+.coaching-session-history-kpis article {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    border: 1px solid var(--admin-border);
+    border-radius: 9px;
+    background: var(--admin-surface);
+    padding: 12px
+}
+
+.coaching-session-history-kpis article>span {
+    width: 36px;
+    height: 36px;
+    display: grid;
+    place-items: center;
+    border-radius: 8px;
+    background: var(--admin-hover);
+    color: var(--admin-primary)
+}
+
+.coaching-session-history-kpis div {
+    display: grid;
+    gap: 2px
+}
+
+.coaching-session-history-kpis small {
+    color: var(--admin-text-secondary);
+    font-size: .58rem
+}
+
+.coaching-session-history-kpis strong {
+    font-size: 1.05rem
+}
+
+.coaching-session-history-directory {
+    border: 1px solid var(--admin-border);
+    border-radius: 10px;
+    background: var(--admin-surface);
+    padding: 14px
+}
+
+.coaching-session-history-directory>header h2 {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0
+}
+
+.coaching-session-history-directory>header h2 span {
+    border: 1px solid var(--admin-border);
+    border-radius: 999px;
+    padding: 3px 7px;
+    color: var(--admin-text-secondary);
+    font-size: .58rem
+}
+
+.coaching-session-history-filters {
+    display: grid;
+    grid-template-columns: minmax(220px, 1fr) 170px 170px;
+    gap: 8px;
+    margin: 12px 0
+}
+
+.coaching-session-history-filters label {
+    min-height: 38px;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    border: 1px solid var(--admin-border);
+    border-radius: 7px;
+    background: var(--admin-surface-secondary);
+    padding: 0 9px;
+    color: var(--admin-text-secondary)
+}
+
+.coaching-session-history-filters input,
+.coaching-session-history-filters select {
+    width: 100%;
+    min-height: 38px;
+    border: 1px solid var(--admin-border);
+    border-radius: 7px;
+    background: var(--admin-surface-secondary);
+    color: var(--admin-text-primary)
+}
+
+.coaching-session-history-filters input {
+    border: 0;
+    background: transparent
+}
+
+.coaching-session-history-filters select {
+    padding: 0 8px
+}
+
+.coaching-session-history-table {
+    overflow-x: auto
+}
+
+.coaching-session-history-table table {
+    width: 100%;
+    border-collapse: collapse
+}
+
+.coaching-session-history-table th,
+.coaching-session-history-table td {
+    border-bottom: 1px solid var(--admin-border);
+    padding: 10px;
+    text-align: left;
+    font-size: .62rem
+}
+
+.coaching-session-history-table th {
+    color: var(--admin-text-secondary);
+    font-size: .54rem
+}
+
+.coaching-session-history-user {
+    display: flex;
+    align-items: center;
+    gap: 8px
+}
+
+.coaching-session-history-user>span {
+    width: 32px;
+    height: 32px;
+    display: grid;
+    flex: 0 0 32px;
+    place-items: center;
+    border-radius: 50%;
+    background: var(--admin-hover);
+    color: var(--admin-primary)
+}
+
+.coaching-session-history-user div {
+    display: grid;
+    gap: 2px
+}
+
+.coaching-session-history-user small {
+    color: var(--admin-text-secondary)
+}
+
+.coaching-session-history-actions {
+    display: flex;
+    gap: 5px
+}
+
+.coaching-session-history-actions button {
+    min-height: 30px;
+    border: 1px solid var(--admin-border);
+    border-radius: 6px;
+    background: var(--admin-surface-secondary);
+    padding: 0 8px;
+    color: var(--admin-text-secondary);
+    font-size: .55rem;
+    font-weight: 800;
+    cursor: pointer
+}
+
+.coaching-session-history-actions button:disabled {
+    cursor: default;
+    opacity: .5
+}
+
+.coaching-session-history-empty {
+    display: grid;
+    min-height: 220px;
+    place-items: center;
+    align-content: center;
+    gap: 6px;
+    color: var(--admin-text-secondary)
+}
+
+.coaching-session-history-empty strong {
+    color: var(--admin-text-primary)
+}
+
+.coaching-session-history-empty p {
+    margin: 0;
+    font-size: .62rem
+}
+
+.subscriptions-pagination button.is-current {
+    border-color: var(--admin-primary);
+    background: var(--admin-primary);
+    color: #fff
+}
+
+.coaching-hero-visual {
+    width: 300px;
+    height: 128px
+}
+
+.coaching-hero-visual img {
+    width: 100%;
+    height: 132px;
+    object-fit: contain;
+    object-position: right bottom;
+    filter: drop-shadow(0 14px 18px rgb(0 35 30/.22))
+}
+
+@media(max-width:720px) {
+    .coaching-hero-visual {
+        width: 220px;
+        height: 170px
+    }
+
+    .coaching-hero-visual img {
+        height: 170px
+    }
+}
+
+@media(max-width:480px) {
+    .coaching-hero-visual {
+        right: -50px !important;
+        opacity: .25 !important
+    }
+}
+
+@media(max-width:820px) {
+    .coaching-session-history-kpis {
+        grid-template-columns: repeat(2, minmax(0, 1fr))
+    }
+
+    .coaching-session-history-filters {
+        grid-template-columns: 1fr
+    }
+
+    .coaching-session-history-hero {
+        align-items: flex-start;
+        flex-direction: column
+    }
+}
+
+@media(max-width:560px) {
+    .coaching-session-history-kpis {
+        grid-template-columns: 1fr
+    }
+
+    .subscription-session-list article {
+        grid-template-columns: 1fr
+    }
+
+    .coaching-session-history-table th,
+    .coaching-session-history-table td {
+        min-width: 120px
+    }
+}
