@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { Bell, BellRing, CheckCircle2, LoaderCircle } from "lucide-react";
-import { removeCustomerPushSubscription, saveCustomerPushSubscription } from "../server/customer-app-actions";
+import { getCustomerPushSubscriptionStatus, removeCustomerPushSubscription, saveCustomerPushSubscription } from "../server/customer-app-actions";
 
 function urlBase64ToUint8Array(value: string) {
   const padding = "=".repeat((4 - value.length % 4) % 4);
@@ -24,10 +24,29 @@ export default function CustomerNotificationSettings() {
 
     void navigator.serviceWorker.register("/sw.js", { scope: "/", updateViaCache: "none" }).then(async (registration) => {
       const subscription = await registration.pushManager.getSubscription();
-      setStatus(Notification.permission === "denied" ? "disabled" : subscription ? "enabled" : "disabled");
       if (Notification.permission === "denied") {
+        setStatus("disabled");
         setMessage("Notifications are blocked. Enable them in iPhone Settings > Notifications > Ayoub Trader.");
+        return;
       }
+
+      if (subscription) {
+        const json = subscription.toJSON();
+        const publicKey = process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY;
+        if (json.keys?.p256dh && json.keys?.auth && publicKey) {
+          try {
+            await saveCustomerPushSubscription({ endpoint: subscription.endpoint, keys: { p256dh: json.keys.p256dh, auth: json.keys.auth } }, navigator.userAgent);
+          } catch {
+            setStatus("disabled");
+            setMessage("The browser subscription could not be saved. Disable and re-enable notifications.");
+            return;
+          }
+        }
+      }
+
+      const serverStatus = await getCustomerPushSubscriptionStatus();
+      setStatus(subscription && serverStatus.subscribed ? "enabled" : "disabled");
+      if (!subscription) setMessage("Enable notifications to receive lock-screen updates.");
     }).catch(() => setStatus("disabled"));
   }, []);
 
@@ -39,6 +58,14 @@ export default function CustomerNotificationSettings() {
       if (!("Notification" in window) || !("serviceWorker" in navigator) || !("PushManager" in window)) {
         setStatus("unsupported");
         setMessage("Push notifications are not supported by this browser.");
+        return;
+      }
+
+      const isStandalone = window.matchMedia("(display-mode: standalone)").matches || (navigator as Navigator & { standalone?: boolean }).standalone === true;
+      const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent);
+      if (isIOS && !isStandalone) {
+        setStatus("unsupported");
+        setMessage("On iPhone, install Ayoub Trader with Add to Home Screen, then enable notifications from the installed app.");
         return;
       }
 

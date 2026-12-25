@@ -81,6 +81,16 @@ export async function saveCustomerPushSubscription(subscription: { endpoint: str
   });
 }
 
+export async function getCustomerPushSubscriptionStatus() {
+  const client = await getVipClient();
+  if (!client) return { subscribed: false };
+  const subscription = await prisma.pushSubscription.findFirst({
+    where: { userId: client.id },
+    select: { id: true, endpoint: true, updatedAt: true },
+  });
+  return { subscribed: Boolean(subscription), updatedAt: subscription?.updatedAt.toISOString() ?? null };
+}
+
 export async function removeCustomerPushSubscription(endpoint: string) {
   const client = await getVipClient();
   if (!client) return;
