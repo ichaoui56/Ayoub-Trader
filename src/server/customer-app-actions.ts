@@ -1,6 +1,7 @@
 "use server";
 
 import { z } from "zod";
+import { sendCustomerPushNotification } from "./customer-push";
 import { getVipClient } from "./vip-auth";
 import { prisma } from "./prisma";
 
@@ -89,6 +90,16 @@ export async function getCustomerPushSubscriptionStatus() {
     select: { id: true, endpoint: true, updatedAt: true },
   });
   return { subscribed: Boolean(subscription), updatedAt: subscription?.updatedAt.toISOString() ?? null };
+}
+
+export async function sendCustomerPushTest() {
+  const client = await getVipClient();
+  if (!client) return { success: false, message: "Please sign in again." };
+  const result = await sendCustomerPushNotification(client.id, "Ayoub Trader test", "Lock-screen push test from Ayoub Trader.", "/app/profile");
+  if (!result.configured) return { success: false, message: "Push notifications are not configured on the server." };
+  if (!result.subscriptionCount) return { success: false, message: "No push subscription is saved for this account on this device." };
+  if (result.delivered > 0) return { success: true, message: `Test delivered to ${result.delivered} device${result.delivered === 1 ? "" : "s"}.` };
+  return { success: false, message: result.failed ? "The push service rejected the test. Re-enable notifications and verify iPhone Settings." : "The test could not be delivered." };
 }
 
 export async function removeCustomerPushSubscription(endpoint: string) {

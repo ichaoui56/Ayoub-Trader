@@ -7,12 +7,14 @@ export async function sendCustomerPushNotification(customerId: string, title: st
   const publicKey = process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY;
   const privateKey = process.env.VAPID_PRIVATE_KEY;
   const subject = process.env.VAPID_SUBJECT ?? "mailto:contact@ayoubtrader.com";
-  if (!publicKey || !privateKey) return;
+  if (!publicKey || !privateKey) return { configured: false, subscriptionCount: 0, delivered: 0, failed: 0 };
 
   try {
     webPush.setVapidDetails(subject, publicKey, privateKey);
     const subscriptions = await prisma.pushSubscription.findMany({ where: { userId: customerId } });
 
+    let delivered = 0;
+    let failed = 0;
     await Promise.allSettled(subscriptions.map(async (subscription) => {
       try {
         await webPush.sendNotification({
@@ -27,6 +29,7 @@ export async function sendCustomerPushNotification(customerId: string, title: st
           tag: `ayoub-${customerId}-${href}`,
           data: { href: href.startsWith("/") ? href : "/app", notificationId: `${customerId}:${Date.now()}` },
         }));
+        delivered += 1;
       } catch (error) {
         const pushError = error as { statusCode?: number; body?: string };
         const statusCode = pushError.statusCode;
@@ -35,10 +38,13 @@ export async function sendCustomerPushNotification(customerId: string, title: st
           await prisma.pushSubscription.deleteMany({ where: { id: subscription.id } }).catch(() => undefined);
           return;
         }
-        if (statusCode !== 429) console.error("[push] Delivery failed", { statusCode: statusCode ?? null });
+        failed += 1;
+        if (statusCode !== 404 && statusCode !== 410 && statusCode !== 400) console.error("[push] Delivery failed", { statusCode: statusCode ?? null });
       }
     }));
+    return { configured: true, subscriptionCount: subscriptions.length, delivered, failed };
   } catch (error) {
     console.error("[push] Push service unavailable", { statusCode: (error as { statusCode?: number }).statusCode ?? null });
+    return { configured: true, subscriptionCount: 0, delivered: 0, failed: 1 };
   }
 }

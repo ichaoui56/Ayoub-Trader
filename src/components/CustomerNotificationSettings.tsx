@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { Bell, BellRing, CheckCircle2, LoaderCircle } from "lucide-react";
-import { getCustomerPushSubscriptionStatus, removeCustomerPushSubscription, saveCustomerPushSubscription } from "../server/customer-app-actions";
+import { getCustomerPushSubscriptionStatus, removeCustomerPushSubscription, saveCustomerPushSubscription, sendCustomerPushTest } from "../server/customer-app-actions";
 
 function urlBase64ToUint8Array(value: string) {
   const padding = "=".repeat((4 - value.length % 4) % 4);
@@ -106,6 +106,14 @@ export default function CustomerNotificationSettings() {
     }
   }
 
+  async function testNotifications() {
+    setMessage("");
+    setStatus("loading");
+    const result = await sendCustomerPushTest();
+    setStatus(result.success ? "enabled" : "disabled");
+    setMessage(result.message);
+  }
+
   async function disableNotifications() {
     setMessage("");
     try {
@@ -134,9 +142,14 @@ export default function CustomerNotificationSettings() {
       {status === "unsupported" ? (
         <button type="button" className="client-profile-notifications-button" disabled>Not supported on this browser</button>
       ) : status === "enabled" ? (
-        <button type="button" className="client-profile-notifications-button is-enabled" onClick={() => void disableNotifications()}>
-          <CheckCircle2 size={16} /> Disable notifications
-        </button>
+        <>
+          <button type="button" className="client-profile-notifications-button is-enabled" onClick={() => void testNotifications()}>
+            <BellRing size={16} /> Send test notification
+          </button>
+          <button type="button" className="client-profile-notifications-button" onClick={() => void disableNotifications()}>
+            <CheckCircle2 size={16} /> Disable notifications
+          </button>
+        </>
       ) : (
         <button type="button" className="client-profile-notifications-button" onClick={() => void enableNotifications()} disabled={status === "loading"}>
           {status === "loading" ? <LoaderCircle size={16} /> : <Bell size={16} />} Enable notifications
