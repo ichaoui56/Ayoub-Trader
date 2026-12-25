@@ -54,13 +54,16 @@ export default function CustomerNotificationSettings() {
 
       const registration = await navigator.serviceWorker.register("/sw.js", { scope: "/", updateViaCache: "none" });
       await navigator.serviceWorker.ready;
-      let subscription = await registration.pushManager.getSubscription();
-      if (!subscription) {
-        subscription = await registration.pushManager.subscribe({
-          userVisibleOnly: true,
-          applicationServerKey: urlBase64ToUint8Array(publicKey),
-        });
+      const existingSubscription = await registration.pushManager.getSubscription();
+      if (existingSubscription) {
+        await removeCustomerPushSubscription(existingSubscription.endpoint);
+        await existingSubscription.unsubscribe();
       }
+
+      const subscription = await registration.pushManager.subscribe({
+        userVisibleOnly: true,
+        applicationServerKey: urlBase64ToUint8Array(publicKey),
+      });
 
       const json = subscription.toJSON();
       await saveCustomerPushSubscription({

@@ -28,8 +28,10 @@ export async function sendCustomerPushNotification(customerId: string, title: st
           data: { href: href.startsWith("/") ? href : "/app", notificationId: `${customerId}:${Date.now()}` },
         }));
       } catch (error) {
-        const statusCode = (error as { statusCode?: number }).statusCode;
-        if (statusCode === 404 || statusCode === 410) {
+        const pushError = error as { statusCode?: number; body?: string };
+        const statusCode = pushError.statusCode;
+        const invalidVapidKey = statusCode === 400 && typeof pushError.body === "string" && pushError.body.includes("VapidPkHashMismatch");
+        if (statusCode === 404 || statusCode === 410 || invalidVapidKey) {
           await prisma.pushSubscription.deleteMany({ where: { id: subscription.id } }).catch(() => undefined);
           return;
         }
